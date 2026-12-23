@@ -18,7 +18,7 @@ Ten phases, in this order. Larger phases are split into parts.
 ## Phase 1: Constitution and skeleton
 
 - [x] 1a Constitution
-- [ ] 1b Skeleton
+- [x] 1b Skeleton
 
 Done when: mission, tech stack, roadmap and CLAUDE.md are committed; FastAPI, React and PostgreSQL run locally; a health endpoint answers; GitHub Actions runs the tests on every pull request.
 
