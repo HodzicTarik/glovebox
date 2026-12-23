@@ -21,6 +21,8 @@ from app.seed import DEMO_EMAIL, seed
 # The last day of a long month, because going back to a shorter one is special.
 TODAY = date(2026, 3, 31)
 
+PASSWORD = "demo password"
+
 
 def get_car(session, model: str) -> Vehicle:
     return session.scalars(select(Vehicle).where(Vehicle.model == model)).one()
@@ -79,7 +81,7 @@ def row_counts(session) -> dict[str, int]:
 
 
 def test_the_golf_has_the_data_from_the_spec(session):
-    seed(session, TODAY)
+    seed(session, TODAY, PASSWORD)
     golf = get_car(session, "Golf")
 
     assert (golf.make, golf.year, golf.fuel_type) == ("Volkswagen", 2018, "diesel")
@@ -119,7 +121,7 @@ def test_the_golf_has_the_data_from_the_spec(session):
 
 
 def test_the_yaris_has_the_data_from_the_spec(session):
-    seed(session, TODAY)
+    seed(session, TODAY, PASSWORD)
     yaris = get_car(session, "Yaris")
 
     assert (yaris.make, yaris.year, yaris.fuel_type) == ("Toyota", 2015, "petrol")
@@ -148,7 +150,7 @@ def test_the_yaris_has_the_data_from_the_spec(session):
 
 
 def test_some_services_have_a_price_and_a_note_and_some_have_neither(session):
-    seed(session, TODAY)
+    seed(session, TODAY, PASSWORD)
 
     services = session.scalars(select(Service)).all()
     assert any(service.price and service.note for service in services)
@@ -159,7 +161,7 @@ def test_some_services_have_a_price_and_a_note_and_some_have_neither(session):
     "today", [TODAY, date(2028, 2, 29), date(2026, 12, 23), date(2027, 1, 1)]
 )
 def test_the_entries_follow_the_mileage_rules_on_any_day(session, today):
-    seed(session, today)
+    seed(session, today, PASSWORD)
 
     for model in ("Golf", "Yaris"):
         entries = get_entries(session, get_car(session, model))
@@ -169,7 +171,7 @@ def test_the_entries_follow_the_mileage_rules_on_any_day(session, today):
 
 
 def test_reminders_and_manuals_stay_empty(session):
-    seed(session, TODAY)
+    seed(session, TODAY, PASSWORD)
 
     assert ids(session, SentReminder) == set()
     assert ids(session, Manual) == set()
@@ -177,10 +179,10 @@ def test_reminders_and_manuals_stay_empty(session):
 
 
 def test_running_the_seed_twice_leaves_no_duplicates(session):
-    seed(session, TODAY)
+    seed(session, TODAY, PASSWORD)
     counts = row_counts(session)
 
-    seed(session, TODAY)
+    seed(session, TODAY, PASSWORD)
 
     assert row_counts(session) == counts
     assert session.scalars(select(User.email)).all() == [DEMO_EMAIL]
@@ -190,9 +192,34 @@ def test_running_the_seed_twice_leaves_no_duplicates(session):
 def test_the_seed_keeps_other_users(session, user, vehicle):
     item = save(session, new_item(vehicle))
 
-    seed(session, TODAY)
-    seed(session, TODAY)
+    seed(session, TODAY, PASSWORD)
+    seed(session, TODAY, PASSWORD)
 
     assert user.id in ids(session, User)
     assert vehicle.id in ids(session, Vehicle)
     assert item.id in ids(session, MaintenanceItem)
+
+
+def test_the_demo_user_can_log_in(client, session):
+    seed(session, TODAY, PASSWORD)
+
+    response = client.post(
+        "/api/auth/login", json={"email": DEMO_EMAIL, "password": PASSWORD}
+    )
+
+    assert response.status_code == 200
+
+
+@pytest.mark.parametrize("password", ["", "secret7", "secret7" * 20])
+def test_a_missing_or_invalid_password_stops_the_seed(session, password):
+    seed(session, TODAY, PASSWORD)
+    counts = row_counts(session)
+    demo_user = session.execute(select(User.id, User.password_hash)).one()
+
+    with pytest.raises(SystemExit) as error:
+        seed(session, TODAY, password)
+
+    assert "DEMO_PASSWORD" in str(error.value)
+    assert "secret7" not in str(error.value)
+    assert row_counts(session) == counts
+    assert session.execute(select(User.id, User.password_hash)).one() == demo_user

@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     frontend_url: str
     # Signs the login tokens.
     jwt_secret: str = Field(min_length=32)
+    # Only the seed uses it and checks it. The API starts without it.
+    demo_password: str = ""
 
 
 settings = Settings()

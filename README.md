@@ -59,6 +59,8 @@ openssl rand -hex 32
 
 Without it, the backend doesn't start and the migrations don't run. If you change it later, everyone has to log in again.
 
+If you want demo data, also set `DEMO_PASSWORD`. You choose this password yourself, with 8 to 128 characters.
+
 ### 4. Create the tables
 
 ```bash
@@ -77,7 +79,7 @@ cd backend
 cd ..
 ```
 
-It creates the user `demo@example.com` with two cars. Nobody can log in as this user yet. If you run it again, it deletes this user and creates everything again, with dates that fit the current day. It is only for development, so never run it on a live database.
+It creates the user `demo@example.com` with two cars. This user can log in with the password in `DEMO_PASSWORD`. If the password is missing or has the wrong length, the seed stops and changes nothing. If you run it again, it deletes this user and creates everything again, with dates that fit the current day. The demo user then has to log in again. It is only for development, so never run it on a live database.
 
 ### 5. Set up the frontend
 
