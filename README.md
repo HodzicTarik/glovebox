@@ -51,6 +51,14 @@ Open `backend/.env` and change both database addresses:
 - Replace `USER` with your Mac username. The command `whoami` shows it.
 - Remove `:PASSWORD`, unless you set a password in Postgres.app.
 
+Then set `JWT_SECRET`, which signs the login tokens. This command creates a value for it:
+
+```bash
+openssl rand -hex 32
+```
+
+Without it, the backend doesn't start and the migrations don't run. If you change it later, everyone has to log in again.
+
 ### 4. Create the tables
 
 ```bash

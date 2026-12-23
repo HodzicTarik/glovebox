@@ -20,10 +20,10 @@ Registering already returns a token, so hashing and tokens are both in this grou
 1. Add PyJWT 2.15.1, `pwdlib[argon2]` 0.4.2 and email-validator 2.4.0 to `backend/requirements.txt` and install them. Add `email-validator` to `specs/tech-stack.md`.
 2. Add `jwt_secret` with at least 32 characters to `backend/app/config.py`, and `JWT_SECRET` to `backend/.env.example` and to the setup steps in the README. I add the real value to `backend/.env`.
 3. Create `backend/app/auth.py`: hash a password, check a password, create a token.
-4. Create `backend/app/schemas.py`: the input and responses of the auth endpoints, with the rules for email and password.
+4. Create `backend/app/schemas.py`: the input of register with the rules for email and password, and the response with the token.
 5. Create `backend/app/routers/auth.py` with `POST /api/auth/register`.
 6. Update `backend/app/main.py`: add the router, and leave the input out of 422 responses.
-7. Extend `backend/tests/conftest.py`: set a secret for the tests, and let the API use the session of the test, so everything is undone afterwards.
+7. Extend `backend/tests/conftest.py`: set a secret for the tests, and give the API its own session on the connection of the test. Everything is undone afterwards, and a test fails if an endpoint forgets to commit.
 8. Create `backend/tests/test_register.py`.
 9. Run all tests.
 
@@ -32,11 +32,12 @@ Registering already returns a token, so hashing and tokens are both in this grou
 ## 3. Login and protected routes (3a)
 
 1. Add to `backend/app/auth.py`: read a token, and the dependency that returns the logged-in user or answers 401.
-2. Add `POST /api/auth/login` and `GET /api/auth/me` to `backend/app/routers/auth.py`.
-3. Create the tests:
+2. Add the input of the login and the response of `/me` to `backend/app/schemas.py`.
+3. Add `POST /api/auth/login` and `GET /api/auth/me` to `backend/app/routers/auth.py`.
+4. Create the tests:
    - `backend/tests/test_login.py`: the login and its errors
    - `backend/tests/test_protected_routes.py`: `/me`, every kind of invalid token, and the test that goes through all routes
-4. Run all tests.
+5. Run all tests.
 
 **Commit:** login and route protection with their tests.
 

@@ -10,7 +10,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
 BACKEND = Path(__file__).resolve().parent.parent
 
@@ -29,7 +29,10 @@ class DatabaseSettings(BaseSettings):
 
 
 def pytest_configure() -> None:
-    """Point the app to the test database, so tests never touch other data."""
+    """Give the app the test database and other values than in .env.
+
+    This way, tests never touch other data.
+    """
     url = DatabaseSettings().test_database_url
     if not url:
         raise pytest.UsageError("TEST_DATABASE_URL is not set. See .env.example.")
@@ -42,15 +45,7 @@ def pytest_configure() -> None:
 
     os.environ["DATABASE_URL"] = url
     os.environ["FRONTEND_URL"] = "http://frontend.test"
-
-
-@pytest.fixture
-def client() -> Iterator[TestClient]:
-    from app.main import app
-
-    with TestClient(app) as test_client:
-        yield test_client
-    app.dependency_overrides.clear()
+    os.environ["JWT_SECRET"] = "only for tests, not a real secret"
 
 
 @pytest.fixture(scope="session")
@@ -86,6 +81,24 @@ def session(migrated_database) -> Iterator[Session]:
         ) as test_session:
             yield test_session
         transaction.rollback()
+
+
+@pytest.fixture
+def client(session, monkeypatch) -> Iterator[TestClient]:
+    """A client for the API. Everything the API saves is undone after the test.
+
+    The API gets its own sessions on the connection of the test. What it doesn't
+    commit is lost after the request, just like in the real app.
+    """
+    from app.main import app
+
+    api_sessions = sessionmaker(
+        session.get_bind(), join_transaction_mode="create_savepoint"
+    )
+    monkeypatch.setattr("app.database.SessionLocal", api_sessions)
+    with TestClient(app) as test_client:
+        yield test_client
+    app.dependency_overrides.clear()
 
 
 @pytest.fixture
