@@ -50,6 +50,7 @@ Each group ends in one commit. When a group is finished, Claude stops, says what
 3. Create the tests:
    - `backend/tests/test_reminder_table.py`: the rules, especially that the same reminder can't be saved twice, also when the due date or the due mileage is empty
    - `backend/tests/test_manual_tables.py`: the rules and deletions, and one search that finds a page by another form of a word
+   - `backend/tests/test_deletions.py`: deleting a vehicle or a user while every table has rows
 4. Run all tests.
 
 **Commit:** the tables for reminders and manuals with their tests.

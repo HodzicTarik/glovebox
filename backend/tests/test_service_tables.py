@@ -1,8 +1,17 @@
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 from decimal import Decimal
 
 import pytest
-from helpers import MISSING_ID, ids, new_user, new_vehicle, save
+from helpers import (
+    DAY,
+    MISSING_ID,
+    ids,
+    new_item,
+    new_service,
+    new_user,
+    new_vehicle,
+    save,
+)
 from sqlalchemy import delete, insert, select
 from sqlalchemy.exc import IntegrityError
 
@@ -15,18 +24,7 @@ from app.models import (
     Vehicle,
 )
 
-DAY = date(2026, 1, 15)
 NOW = datetime(2026, 1, 15, 8, 30, tzinfo=UTC)
-
-
-def new_item(vehicle: Vehicle, **changes) -> MaintenanceItem:
-    values = {"vehicle_id": vehicle.id, "name": "Brake fluid", "kind": "regular"}
-    return MaintenanceItem(**values | changes)
-
-
-def new_service(vehicle: Vehicle, **changes) -> Service:
-    values = {"vehicle_id": vehicle.id, "service_date": DAY, "mileage": 50_000}
-    return Service(**values | changes)
 
 
 def tick(session, service: Service, item: MaintenanceItem) -> None:

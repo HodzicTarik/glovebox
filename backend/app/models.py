@@ -12,12 +12,15 @@ from sqlalchemy import (
     Numeric,
     Text,
     UniqueConstraint,
+    func,
     text,
 )
+from sqlalchemy.dialects.postgresql import TSVECTOR
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 FUEL_TYPES = ("petrol", "diesel", "hybrid", "electric", "lpg", "cng", "other")
 ITEM_KINDS = ("regular", "expiry")
+REMINDER_STAGES = ("due_soon", "overdue")
 
 IntegerId = Annotated[int, mapped_column(Identity(always=True), primary_key=True)]
 
@@ -168,3 +171,68 @@ class ServiceItem(Base):
         primary_key=True,
         index=True,
     )
+
+
+class SentReminder(Base):
+    """An email that was sent about one item, so it is not sent again.
+
+    The stage is what the email said. It is not the status of the item, which is
+    always calculated.
+    """
+
+    __tablename__ = "sent_reminders"
+    __table_args__ = (
+        CheckConstraint(one_of("stage", REMINDER_STAGES), name="stage_known"),
+        CheckConstraint(
+            "due_date IS NOT NULL OR due_mileage IS NOT NULL", name="due_filled"
+        ),
+        # Without NULLS NOT DISTINCT, a reminder without a due mileage could be
+        # saved twice. The automatic name would be too long for PostgreSQL.
+        UniqueConstraint(
+            "maintenance_item_id",
+            "stage",
+            "due_date",
+            "due_mileage",
+            name="uq_sent_reminders_once",
+            postgresql_nulls_not_distinct=True,
+        ),
+    )
+
+    id: Mapped[IntegerId]
+    maintenance_item_id: Mapped[int] = mapped_column(
+        ForeignKey("maintenance_items.id", ondelete="CASCADE")
+    )
+    stage: Mapped[str]
+    due_date: Mapped[date | None]
+    due_mileage: Mapped[int | None]
+    sent_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class Manual(Base):
+    __tablename__ = "manuals"
+    __table_args__ = (
+        CheckConstraint("language ~ '^[a-z]{2}$'", name="language_code"),
+    )
+
+    id: Mapped[IntegerId]
+    vehicle_id: Mapped[int] = mapped_column(
+        ForeignKey("vehicles.id", ondelete="CASCADE"), unique=True
+    )
+    file_name: Mapped[str]
+    # A two-letter code such as "de" or "hr".
+    language: Mapped[str]
+    uploaded_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class ManualPage(Base):
+    __tablename__ = "manual_pages"
+    __table_args__ = (CheckConstraint("page_number >= 1", name="page_number_positive"),)
+
+    manual_id: Mapped[int] = mapped_column(
+        ForeignKey("manuals.id", ondelete="CASCADE"), primary_key=True
+    )
+    page_number: Mapped[int] = mapped_column(primary_key=True)
+    content: Mapped[str]
+    # Filled with to_tsvector when the page is saved. PostgreSQL can't do it by
+    # itself, because the language is in the manual.
+    search_vector: Mapped[str] = mapped_column(TSVECTOR)
