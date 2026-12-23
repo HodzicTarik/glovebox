@@ -30,11 +30,13 @@ A new vehicle starts with nine items:
 
 Users can add, edit and delete items.
 
-Regular items can have an interval in kilometers, months or both, whichever comes first. The default items start without an interval, and the owner sets it. Registration and insurance have an expiry date instead of an interval.
+Regular items can have an interval in kilometers, months or both, whichever comes first. The default items start without an interval, and the owner sets it.
+
+Registration and insurance are expiry items. They have an expiry date instead of an interval, and an optional price in EUR, which is what was paid last time. At renewal the owner updates the date and the price on the item. Only the latest price is kept. Users can add their own expiry items too, for example a motorway vignette.
 
 ## Services
 
-A service has a date, a mileage, an optional price and an optional note. The user ticks the items that were done, and only those items get a new due date.
+A service has a date, a mileage, an optional price and an optional note. The user ticks the regular items that were done, and only those items get a new due date. Expiry items are never part of a service.
 
 An item counts as last done on the date of its latest service. Adding an older service later does not replace a newer one.
 
@@ -47,11 +49,11 @@ The first row that matches decides the status.
 | none | A regular item was done but has no interval. The app shows when it was last done and offers to set an interval. |
 | overdue | The due date, due mileage or expiry date has passed. |
 | due soon | 30 days or less, or 1,000 km or less, are left. |
-| unknown | The default. A regular item was never done, registration or insurance has no expiry date, or an item has a kilometer interval and the mileage can't be calculated. |
+| unknown | The default. A regular item was never done, an expiry item has no expiry date, or an item has a kilometer interval and the mileage can't be calculated. |
 | ok | A due date, due mileage or expiry date is known and no other row matches. |
 
 - A regular item without an interval never shows "ok".
-- Registration and insurance never use "none". Their status always comes from the expiry date, and it is unknown if no date is entered.
+- Expiry items never use "none". Their status always comes from the expiry date, and it is unknown if no date is entered.
 - If an item has both intervals, its date is fine and its mileage can't be calculated, it is unknown.
 - When a status is based on an estimated mileage, the app and the emails say so.
 
