@@ -1,0 +1,115 @@
+# Glovebox
+
+Glovebox is a car service book for owners who don't remember what was last done on their car and what is due next. It records services, works out what is due and reminds the owner in time.
+
+The app is still being built. So far it has one page, which shows whether the API and the database work. The planned features are in [specs/mission.md](specs/mission.md) and the phases in [specs/roadmap.md](specs/roadmap.md).
+
+The backend is written in Python with FastAPI, the frontend in JavaScript with React, and the data is in PostgreSQL.
+
+## What you need
+
+These steps are for a Mac. Install:
+
+- Python 3.15
+- Node 26
+- PostgreSQL 18 with [Postgres.app](https://postgresapp.com)
+
+The commands assume that Postgres.app is in the Applications folder and that its server is running on port 5432.
+
+## Setup
+
+### 1. Get the code
+
+```bash
+git clone https://github.com/HodzicTarik/glovebox.git
+cd glovebox
+```
+
+### 2. Create the databases
+
+There is one database for development and one for the tests.
+
+```bash
+/Applications/Postgres.app/Contents/Versions/latest/bin/createdb -h localhost glovebox
+/Applications/Postgres.app/Contents/Versions/latest/bin/createdb -h localhost glovebox_test
+```
+
+If a database already exists, `createdb` says so and changes nothing.
+
+### 3. Set up the backend
+
+```bash
+cd backend
+python3.15 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+cp .env.example .env
+cd ..
+```
+
+Open `backend/.env` and change both database addresses:
+
+- Replace `USER` with your Mac username. The command `whoami` shows it.
+- Remove `:PASSWORD`, unless you set a password in Postgres.app.
+
+### 4. Set up the frontend
+
+```bash
+cd frontend
+npm ci
+cp .env.example .env
+cd ..
+```
+
+The values in `frontend/.env` work without changes.
+
+Both `.env` files stay on your computer. Git ignores them, so never put real values in the `.env.example` files.
+
+## Start the app
+
+The backend and the frontend each need their own terminal. Both start in the `glovebox` folder.
+
+Backend:
+
+```bash
+cd backend
+.venv/bin/uvicorn app.main:app --reload
+```
+
+Frontend:
+
+```bash
+cd frontend
+npm run dev
+```
+
+Then open http://localhost:5173. The page should say "Everything works". Use `localhost` and not `127.0.0.1`, because the API only accepts calls from the address in `FRONTEND_URL`.
+
+The API docs are at http://localhost:8000/api/docs.
+
+### If a port is taken
+
+- Frontend: change the port in `FRONTEND_PORT` in `frontend/.env` and in `FRONTEND_URL` in `backend/.env`.
+- Backend: start it with another port, for example `UVICORN_PORT=8001 .venv/bin/uvicorn app.main:app --reload`, and change `VITE_API_URL` in `frontend/.env`.
+
+Restart both after a change.
+
+## Run the checks
+
+Both blocks start in the `glovebox` folder.
+
+The backend tests need PostgreSQL to be running. They only use `glovebox_test`.
+
+```bash
+cd backend
+.venv/bin/pytest
+```
+
+The frontend has a lint and a build:
+
+```bash
+cd frontend
+npm run lint
+npm run build
+```
+
+GitHub Actions runs the same checks on every pull request.

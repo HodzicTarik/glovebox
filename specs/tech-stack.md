@@ -9,7 +9,10 @@ The backend, frontend and database choices are fixed. The rule for everything el
 - Alembic for every schema change, never by hand
 - PyJWT for login tokens, sent in the `Authorization` header
 - `pwdlib` with Argon2 for password hashing
+- `pydantic-settings` for reading settings from the environment
 - `venv` and `requirements.txt` for dependencies
+
+All API routes are under `/api`, including the generated docs at `/api/docs`.
 
 The API returns JSON and meaningful status codes: 401 when not logged in, 404 when something doesn't exist or belongs to someone else, 409 for conflicts and 422 for invalid input. CORS allows the frontend's address, which is read from the environment.
 
@@ -19,6 +22,7 @@ The API returns JSON and meaningful status codes: 401 when not logged in, 404 wh
 - Zustand 5 for state
 - React Router 8 for pages
 - Tailwind CSS 4 for styling
+- Oxlint for linting
 
 All API calls are in `frontend/src/services/api.js`. Every screen has a loading state and an error state, and is designed for phones first.
 
