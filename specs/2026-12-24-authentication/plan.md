@@ -37,6 +37,7 @@ Registering already returns a token, so hashing and tokens are both in this grou
 4. Create the tests:
    - `backend/tests/test_login.py`: the login and its errors
    - `backend/tests/test_protected_routes.py`: `/me`, every kind of invalid token, and the test that goes through all routes
+   - `backend/tests/helpers.py`: a small helper that creates the header of a logged-in user. The tests of later phases use it too.
 5. Run all tests.
 
 **Commit:** login and route protection with their tests.
