@@ -1,11 +1,18 @@
 import os
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
+from alembic import command
+from alembic.config import Config
 from fastapi.testclient import TestClient
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import text
 from sqlalchemy.engine import make_url
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+BACKEND = Path(__file__).resolve().parent.parent
 
 # Nothing from app may be imported at the top of this file. The app reads its
 # settings on import, and pytest_configure has to replace them first.
@@ -13,7 +20,7 @@ from sqlalchemy.engine import make_url
 
 class DatabaseSettings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=Path(__file__).resolve().parent.parent / ".env",
+        env_file=BACKEND / ".env",
         extra="ignore",
         hide_input_in_errors=True,
     )
@@ -44,3 +51,81 @@ def client() -> Iterator[TestClient]:
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture(scope="session")
+def alembic_config() -> Config:
+    return Config(BACKEND / "alembic.ini")
+
+
+@pytest.fixture(scope="session")
+def migrated_database(alembic_config) -> None:
+    """Empty the test database and run all migrations."""
+    from app.database import engine
+
+    with engine.begin() as connection:
+        # pytest_configure has checked the name already. This deletes every
+        # table, so it asks the database itself once more.
+        name = connection.scalar(text("SELECT current_database()"))
+        if not name.endswith("_test"):
+            pytest.exit(f"'{name}' is not a test database.", returncode=1)
+        connection.execute(text("DROP SCHEMA public CASCADE"))
+        connection.execute(text("CREATE SCHEMA public"))
+    command.upgrade(alembic_config, "head")
+
+
+@pytest.fixture
+def session(migrated_database) -> Iterator[Session]:
+    """A database session. Everything it saves is undone after the test."""
+    from app.database import engine
+
+    with engine.connect() as connection:
+        transaction = connection.begin()
+        with Session(
+            connection, join_transaction_mode="create_savepoint"
+        ) as test_session:
+            yield test_session
+        transaction.rollback()
+
+
+@pytest.fixture
+def assert_refused(session) -> Callable[[object, str], None]:
+    """Check that the database refuses a row because of one specific rule.
+
+    The rule is the name of a constraint, or the name of a required column.
+    """
+
+    def check(row: object, rule: str) -> None:
+        with pytest.raises(IntegrityError) as error, session.begin_nested():
+            session.add(row)
+        details = error.value.orig.diag
+        assert rule in (details.constraint_name, details.column_name)
+
+    return check
+
+
+@pytest.fixture
+def user(session):
+    from app.models import User
+
+    user = User(email="owner@example.com", password_hash="not a real hash")
+    session.add(user)
+    session.flush()
+    return user
+
+
+@pytest.fixture
+def vehicle(session, user):
+    from app.models import Vehicle
+
+    vehicle = Vehicle(
+        user_id=user.id,
+        make="Volkswagen",
+        model="Golf",
+        year=2018,
+        fuel_type="diesel",
+        license_plate="W-12345A",
+    )
+    session.add(vehicle)
+    session.flush()
+    return vehicle
