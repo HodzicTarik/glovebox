@@ -1,44 +1,17 @@
 from datetime import date
 
 import pytest
-from sqlalchemy import delete, select
+from helpers import MISSING_ID, ids, new_user, new_vehicle, save
+from sqlalchemy import delete
 
 from app.models import FUEL_TYPES, OdometerReading, User, Vehicle
 
 DAY = date(2026, 1, 15)
-MISSING_ID = 2_000_000_000
-
-
-def new_user(**changes) -> User:
-    values = {"email": "other@example.com", "password_hash": "not a real hash"}
-    return User(**values | changes)
-
-
-def new_vehicle(user: User, **changes) -> Vehicle:
-    values = {
-        "user_id": user.id,
-        "make": "Toyota",
-        "model": "Yaris",
-        "year": 2015,
-        "fuel_type": "petrol",
-        "license_plate": "W-67890B",
-    }
-    return Vehicle(**values | changes)
 
 
 def new_reading(vehicle: Vehicle, **changes) -> OdometerReading:
     values = {"vehicle_id": vehicle.id, "reading_date": DAY, "mileage": 50_000}
     return OdometerReading(**values | changes)
-
-
-def save(session, row):
-    session.add(row)
-    session.flush()
-    return row
-
-
-def ids(session, model) -> set[int]:
-    return set(session.scalars(select(model.id)))
 
 
 # users

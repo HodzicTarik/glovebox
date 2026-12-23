@@ -36,7 +36,9 @@ Each group ends in one commit. When a group is finished, Claude stops, says what
 
 1. Add the models `MaintenanceItem`, `Service` and `ServiceItem`.
 2. Create the second migration: `maintenance_items`, `services` and `service_items`.
-3. Create `backend/tests/test_service_tables.py`: the rules and deletions of the three tables.
+3. Create the tests:
+   - `backend/tests/helpers.py`: small helpers that several test files share. `test_vehicle_tables.py` uses them too.
+   - `backend/tests/test_service_tables.py`: the rules and deletions of the three tables
 4. Run all tests.
 
 **Commit:** the tables for items and services with their tests.
