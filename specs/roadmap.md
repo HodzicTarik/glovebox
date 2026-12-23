@@ -26,7 +26,7 @@ The dated folder for this phase is created at the start of 1b.
 
 ## Phase 2: Database schema
 
-- [ ] 2 Database schema
+- [x] 2 Database schema
 
 Done when: Alembic migrations create users, vehicles, odometer_readings, maintenance_items, services and service_items, with seed data and tests. Services and maintenance items are many-to-many through service_items.
 
