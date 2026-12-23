@@ -31,7 +31,7 @@ Status and estimated mileage are calculated from saved dates and readings, never
 ## Configuration
 
 - All URLs, ports, keys and the model name are read from environment variables from the start, because the hosting provider is chosen later.
-- `backend/.env` and `frontend/.env` hold the local values and are listed in `.gitignore`. Only the `.env.example` files are committed, with placeholders. Part 1b adds `.gitignore` before any `.env` file exists.
+- `backend/.env` and `frontend/.env` hold the local values and are listed in `.gitignore`. Only the `.env.example` files are committed, with placeholders. The `.gitignore` is in the root of the repo and was added in part 1a, before any `.env` file existed.
 - Variables that start with `VITE_` end up in the browser, so they never hold secrets.
 
 ## Tests and CI
