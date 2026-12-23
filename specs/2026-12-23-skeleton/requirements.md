@@ -59,6 +59,8 @@ Both error states have a button to try again. The page is temporary and makes wa
 
 - The backend reads its settings with `pydantic-settings`. If a variable is missing, the app stops at the start and names it.
 - Vite stops if its port is taken. By default it would move to the next port, and CORS would then block every call.
+- `npm run preview` uses the same port as the dev server, so CORS allows it too.
+- The frontend build stops if `VITE_API_URL` is missing, because the page couldn't find the API without it. CI therefore sets this variable for the build.
 - The API port is not in the code. Uvicorn uses 8000 unless `UVICORN_PORT` is set in the shell.
 - I copy both `.env` files from `.env.example` and fill them in myself.
 
