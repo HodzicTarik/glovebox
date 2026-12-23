@@ -13,4 +13,13 @@ The constitution is loaded with every session:
 - Before coding, read the current phase's folder in `specs/`. If it doesn't exist yet, write it first and wait for my review.
 - If a spec is unclear or two files contradict each other, ask me. Don't guess.
 - Follow "Rules for every phase" in the roadmap.
-- Commit locally on the branch of the current part. Never push, and never run `gh pr create`. I do both.
+
+## Git
+
+- You may create and switch branches.
+- When you think something is finished, stop. Tell me what changed, ask
+  if I want to commit, and suggest two or three short commit messages. I
+  can pick one, change it or write my own.
+- Commit only after I approve, with exactly the message I approved. One
+  approval is for one commit. This applies in every mode.
+- Never push, and never create or merge a pull request. I do that.
