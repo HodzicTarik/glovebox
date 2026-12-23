@@ -56,7 +56,7 @@ Registering already returns a token, so hashing and tokens are both in this grou
 
 1. Add Zustand 5.1.1 and React Router 8.5.5 to `frontend/package.json` and install them.
 2. Update `frontend/src/services/api.js`: register, login and get the user, with one shared function that adds the token and reports errors with their status code.
-3. Create `frontend/src/stores/session.js`: the Zustand store with the user and the state of the login, including the start with a saved token.
+3. Create `frontend/src/stores/session.js`: the Zustand store with the user and the state of the login, including the start with a saved token. `frontend/src/main.jsx` starts this check before the app is shown.
 4. Update `frontend/src/App.jsx`: the routes, who can open them, and the loading and error states at the start.
 5. Create first versions of the three pages in `frontend/src/pages/`, with working forms and simple styling: `LoginPage.jsx`, `RegisterPage.jsx` and `HomePage.jsx`. They replace the status page, and `getHealth` is removed from `api.js`.
 6. Run lint and build, then try registering, logging in and logging out.

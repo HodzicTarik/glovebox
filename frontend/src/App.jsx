@@ -1,90 +1,77 @@
-import { useEffect, useState } from 'react'
-import { getHealth } from './services/api.js'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import HomePage from './pages/HomePage.jsx'
+import LoginPage from './pages/LoginPage.jsx'
+import RegisterPage from './pages/RegisterPage.jsx'
+import { useSession } from './stores/session.js'
 
-const STATES = {
-  loading: {
-    title: 'Checking…',
-    text: 'Waiting for an answer from the API.',
-    dot: 'bg-slate-400 motion-safe:animate-pulse',
-  },
-  ok: {
-    title: 'Everything works',
-    text: 'The API and the database answer.',
-    dot: 'bg-green-600',
-  },
-  databaseDown: {
-    title: "The database doesn't answer",
-    text: "The API works, but it can't reach the database.",
-    dot: 'bg-amber-500',
-    canRetry: true,
-  },
-  apiUnreachable: {
-    title: "The API can't be reached",
-    text: 'Check that the backend is running.',
-    dot: 'bg-red-600',
-    canRetry: true,
-  },
+function Loading() {
+  return (
+    <p role="status" className="text-slate-600">
+      Loading…
+    </p>
+  )
 }
 
-async function checkHealth() {
-  try {
-    const health = await getHealth()
-    return health.database === 'ok' ? 'ok' : 'databaseDown'
-  } catch {
-    return 'apiUnreachable'
-  }
+function ServerError() {
+  const loadUser = useSession((session) => session.loadUser)
+
+  return (
+    <div role="alert">
+      <h2 className="text-lg font-medium">We can't reach the server</h2>
+      <p className="mt-1 text-slate-600">Please try again.</p>
+      <button
+        type="button"
+        onClick={loadUser}
+        className="mt-5 min-h-11 w-full cursor-pointer rounded-lg bg-slate-900 px-4 font-medium text-white hover:bg-slate-700"
+      >
+        Try again
+      </button>
+    </div>
+  )
+}
+
+// Logged-out users only have these two pages. Every other address leads to the
+// login, so a new page can't be left unprotected by mistake.
+function LoggedOutRoutes() {
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+      <Route path="*" element={<Navigate to="/login" replace />} />
+    </Routes>
+  )
+}
+
+function LoggedInRoutes() {
+  return (
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  )
+}
+
+const CONTENT = {
+  loading: Loading,
+  error: ServerError,
+  loggedOut: LoggedOutRoutes,
+  loggedIn: LoggedInRoutes,
 }
 
 export default function App() {
-  const [state, setState] = useState('loading')
-  const [attempt, setAttempt] = useState(0)
-
-  useEffect(() => {
-    let ignore = false
-    checkHealth().then((result) => {
-      if (!ignore) setState(result)
-    })
-    return () => {
-      ignore = true
-    }
-  }, [attempt])
-
-  function retry() {
-    setState('loading')
-    setAttempt(attempt + 1)
-  }
-
-  const { title, text, dot, canRetry } = STATES[state]
+  const Content = CONTENT[useSession((session) => session.status)]
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center bg-slate-50 px-4 py-8 text-slate-900">
-      <div className="w-full max-w-sm">
-        <h1 className="text-3xl font-semibold tracking-tight">Glovebox</h1>
-        <p className="mt-1 text-slate-600">Your car service book</p>
-
-        <section className="mt-6 rounded-xl border border-slate-200 bg-white p-5">
-          <div role="status">
-            <h2 className="flex items-center gap-3 text-lg font-medium">
-              <span
-                aria-hidden="true"
-                className={`size-3 shrink-0 rounded-full ${dot}`}
-              />
-              {title}
-            </h2>
-            <p className="mt-1 text-slate-600">{text}</p>
-          </div>
-
-          {canRetry && (
-            <button
-              type="button"
-              onClick={retry}
-              className="mt-5 min-h-11 w-full cursor-pointer rounded-lg bg-slate-900 px-4 font-medium text-white hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-            >
-              Try again
-            </button>
-          )}
-        </section>
-      </div>
-    </main>
+    <BrowserRouter>
+      <main className="flex min-h-dvh flex-col items-center justify-center bg-slate-50 px-4 py-8 text-slate-900">
+        <div className="w-full max-w-sm">
+          <h1 className="text-3xl font-semibold tracking-tight">Glovebox</h1>
+          <p className="mt-1 text-slate-600">Your car service book</p>
+          <section className="mt-6 rounded-xl border border-slate-200 bg-white p-5">
+            <Content />
+          </section>
+        </div>
+      </main>
+    </BrowserRouter>
   )
 }
