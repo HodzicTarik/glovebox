@@ -2,7 +2,7 @@
 
 Glovebox is a car service book for owners who don't remember what was last done on their car and what is due next. It records services, works out what is due and reminds the owner in time.
 
-The app is still being built. So far it has one page, which shows whether the API and the database work. The planned features are in [specs/mission.md](specs/mission.md) and the phases in [specs/roadmap.md](specs/roadmap.md).
+The app is still being built. So far it has one page, which shows whether the API and the database work. The database tables and demo data exist too, but no page shows them yet. The planned features are in [specs/mission.md](specs/mission.md) and the phases in [specs/roadmap.md](specs/roadmap.md).
 
 The backend is written in Python with FastAPI, the frontend in JavaScript with React, and the data is in PostgreSQL.
 
@@ -51,7 +51,27 @@ Open `backend/.env` and change both database addresses:
 - Replace `USER` with your Mac username. The command `whoami` shows it.
 - Remove `:PASSWORD`, unless you set a password in Postgres.app.
 
-### 4. Set up the frontend
+### 4. Create the tables
+
+```bash
+cd backend
+.venv/bin/alembic upgrade head
+cd ..
+```
+
+This runs all migrations on the development database. Run it again after you get new code, because it may contain new migrations.
+
+If you want demo data, load it now:
+
+```bash
+cd backend
+.venv/bin/python -m app.seed
+cd ..
+```
+
+It creates the user `demo@example.com` with two cars. Nobody can log in as this user yet. If you run it again, it deletes this user and creates everything again, with dates that fit the current day. It is only for development, so never run it on a live database.
+
+### 5. Set up the frontend
 
 ```bash
 cd frontend
@@ -97,7 +117,7 @@ Restart both after a change.
 
 Both blocks start in the `glovebox` folder.
 
-The backend tests need PostgreSQL to be running. They only use `glovebox_test`.
+The backend tests need PostgreSQL to be running. They only use `glovebox_test`. At the start of every run they delete everything in it and run all migrations, so never keep your own data there.
 
 ```bash
 cd backend
