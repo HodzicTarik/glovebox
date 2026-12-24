@@ -104,6 +104,12 @@ export const getServices = (vehicleId) =>
 export const createService = (vehicleId, service) =>
   request('POST', `/vehicles/${vehicleId}/services`, service)
 
+export const changeService = (vehicleId, serviceId, service) =>
+  request('PUT', `/vehicles/${vehicleId}/services/${serviceId}`, service)
+
+export const deleteService = (vehicleId, serviceId) =>
+  request('DELETE', `/vehicles/${vehicleId}/services/${serviceId}`)
+
 // The entries come with the newest first and don't contain the services.
 export const getMileageEntries = (vehicleId) =>
   request('GET', `/vehicles/${vehicleId}/mileage`)

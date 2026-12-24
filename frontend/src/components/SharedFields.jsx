@@ -4,8 +4,9 @@ import { FIRST_DATE, formatLastEntry, getToday } from '../format.js'
 import Field from './Field.jsx'
 
 // The date and the mileage of a mileage entry or a service.
+// - entry: the saved values, if there are any
 // - lastEntry: the field of the vehicle, null if there is none
-export function EntryFields({ lastEntry, dateHint }) {
+export function EntryFields({ entry, lastEntry, dateHint }) {
   return (
     <>
       <Field
@@ -13,7 +14,7 @@ export function EntryFields({ lastEntry, dateHint }) {
         hint={dateHint}
         name="date"
         type="date"
-        defaultValue={getToday()}
+        defaultValue={entry?.date ?? getToday()}
         min={FIRST_DATE}
         max={getToday()}
         required
@@ -23,6 +24,7 @@ export function EntryFields({ lastEntry, dateHint }) {
         label="Mileage in km"
         hint={lastEntry ? formatLastEntry(lastEntry) : 'No mileage yet'}
         name="mileage"
+        defaultValue={entry?.mileage}
         inputMode="numeric"
         autoComplete="off"
         pattern="\d{1,7}"

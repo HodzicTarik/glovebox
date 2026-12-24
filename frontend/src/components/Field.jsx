@@ -45,7 +45,7 @@ export function Choice({ children, ...props }) {
   return (
     <label className="flex min-h-11 cursor-pointer items-center gap-2.5 wrap-anywhere lg:min-h-8">
       <input className="size-4 shrink-0 accent-espresso" {...props} />
-      {children}
+      <span>{children}</span>
     </label>
   )
 }

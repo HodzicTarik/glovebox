@@ -2,7 +2,9 @@
 
 Glovebox is a car service book for owners who don't remember what was last done on their car and what is due next. It records services, works out what is due and reminds the owner in time.
 
-The app is still being built. So far, users can register, log in and log out, and a logged-in user sees a simple home page. The API can already do more: users can manage their vehicles, mileage, maintenance items and services, and the API calculates today's mileage and what is due. The pages for this are not built yet. The planned features are in [specs/mission.md](specs/mission.md) and the phases in [specs/roadmap.md](specs/roadmap.md).
+Users can register and log in, manage their vehicles, enter their mileage, keep a list of maintenance items for each vehicle and log services. The app estimates today's mileage and shows which items are overdue or due soon. It works on a phone and on a desktop.
+
+The app is still being built. The reminder emails, the MCP server and the questions about the car manual don't exist yet. All features are in [specs/mission.md](specs/mission.md) and the phases in [specs/roadmap.md](specs/roadmap.md).
 
 The backend is written in Python with FastAPI, the frontend in JavaScript with React, and the data is in PostgreSQL.
 
@@ -116,7 +118,7 @@ Then open http://localhost:5173. The page should show the login. Create an accou
 
 The API docs are at http://localhost:8000/api/docs. To check that the API and the database work, open http://localhost:8000/api/health. It should say `"status":"ok"`.
 
-You can try the API in its docs without a page:
+You can also try the API directly in its docs:
 
 1. Open `POST /api/auth/login`, choose "Try it out" and log in, for example as the demo user.
 2. Copy the `access_token` from the response, without the quotes.

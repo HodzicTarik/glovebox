@@ -44,6 +44,10 @@ function LoggedInRoutes() {
         path="/vehicles/:vehicleId/services/new"
         element={<ServiceFormPage />}
       />
+      <Route
+        path="/vehicles/:vehicleId/services/:serviceId/edit"
+        element={<ServiceFormPage />}
+      />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

@@ -124,7 +124,7 @@ export default function VehiclePage() {
         </Section>
         <div className="space-y-7">
           <Section title="Past services">
-            <ServiceList services={services} />
+            <ServiceList vehicleId={vehicle.id} services={services} />
           </Section>
           <Section title="Mileage entries">
             <MileageList
