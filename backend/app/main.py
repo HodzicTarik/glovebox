@@ -1,8 +1,10 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, status
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.config import settings
-from app.routers import health
+from app.routers import auth, health
 
 API_PREFIX = "/api"
 
@@ -23,3 +25,14 @@ app.add_middleware(
 )
 
 app.include_router(health.router, prefix=API_PREFIX)
+app.include_router(auth.router, prefix=API_PREFIX)
+
+
+@app.exception_handler(RequestValidationError)
+def list_invalid_input(_: Request, error: RequestValidationError) -> JSONResponse:
+    """Answer 422 without the rejected input, because it can be a password."""
+    errors = [
+        {name: details[name] for name in ("type", "loc", "msg")}
+        for details in error.errors()
+    ]
+    return JSONResponse({"detail": errors}, status.HTTP_422_UNPROCESSABLE_CONTENT)

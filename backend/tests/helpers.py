@@ -2,6 +2,7 @@ from datetime import date
 
 from sqlalchemy import select
 
+from app.auth import create_token
 from app.models import MaintenanceItem, Service, User, Vehicle
 
 DAY = date(2026, 1, 15)
@@ -35,6 +36,10 @@ def new_item(vehicle: Vehicle, **changes) -> MaintenanceItem:
 def new_service(vehicle: Vehicle, **changes) -> Service:
     values = {"vehicle_id": vehicle.id, "service_date": DAY, "mileage": 50_000}
     return Service(**values | changes)
+
+
+def login_header(user: User) -> dict[str, str]:
+    return {"Authorization": f"Bearer {create_token(user.id)}"}
 
 
 def save(session, row):

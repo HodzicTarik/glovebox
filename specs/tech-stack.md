@@ -9,6 +9,7 @@ The backend, frontend and database choices are fixed. The rule for everything el
 - Alembic for every schema change, never by hand
 - PyJWT for login tokens, sent in the `Authorization` header
 - `pwdlib` with Argon2 for password hashing
+- `email-validator` for checking the form of email addresses
 - `pydantic-settings` for reading settings from the environment
 - `venv` and `requirements.txt` for dependencies
 

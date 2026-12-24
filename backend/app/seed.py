@@ -1,7 +1,8 @@
 """Create a demo user with two cars: python -m app.seed
 
-This is only for development. Running it again deletes the demo user with
-everything they own and creates it again. Other users are not touched.
+This is only for development. The demo user gets the password DEMO_PASSWORD from
+backend/.env. Running it again deletes the demo user with everything they own and
+creates it again. Other users are not touched.
 
 specs/2026-12-23-database-schema/requirements.md lists the status that every item
 has to show. All dates are calculated from today, so this is right on any day.
@@ -11,9 +12,12 @@ from calendar import monthrange
 from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 
+from pydantic import TypeAdapter, ValidationError
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
+from app.auth import hash_password
+from app.config import settings
 from app.database import SessionLocal
 from app.default_items import DEFAULT_ITEMS
 from app.models import (
@@ -24,11 +28,9 @@ from app.models import (
     User,
     Vehicle,
 )
+from app.schemas import NewPassword
 
 DEMO_EMAIL = "demo@example.com"
-
-# This is not a hash, so no password matches it and nobody can log in.
-NO_PASSWORD = "!"
 
 
 def months_before(day: date, months: int) -> date:
@@ -202,10 +204,20 @@ def add_yaris(session: Session, user: User, today: date) -> None:
     )
 
 
-def seed(session: Session, today: date) -> None:
+def seed(session: Session, today: date, password: str) -> None:
+    try:
+        # The same rules as for registering.
+        TypeAdapter(NewPassword).validate_python(password)
+    except ValidationError:
+        # The original error contains the password, so it isn't shown.
+        raise SystemExit(
+            "DEMO_PASSWORD is missing or has the wrong length. Set it in "
+            "backend/.env, with 8 to 128 characters. Nothing was changed."
+        ) from None
+
     session.execute(delete(User).where(User.email == DEMO_EMAIL))
 
-    user = User(email=DEMO_EMAIL, password_hash=NO_PASSWORD)
+    user = User(email=DEMO_EMAIL, password_hash=hash_password(password))
     session.add(user)
     session.flush()
     add_golf(session, user, today)
@@ -214,5 +226,5 @@ def seed(session: Session, today: date) -> None:
 
 if __name__ == "__main__":
     with SessionLocal.begin() as new_session:
-        seed(new_session, date.today())
+        seed(new_session, date.today(), settings.demo_password)
     print(f"Created the demo user {DEMO_EMAIL} with two cars.")

@@ -5,7 +5,7 @@ Ten phases, in this order. Larger phases are split into parts.
 ## Rules for every phase
 
 - Never merge two phases or change their order.
-- Every part (1a, 1b and so on) has its own branch and at least one pull request. A phase without parts counts as one part.
+- Every phase has one branch and at least one pull request. Parts such as 3a and 3b are steps in that branch, in this order, each with its own commits. Only phase 1 used two branches.
 - Claude commits locally. I push and open the pull requests.
 - Every phase has its own dated folder in `specs/` with `requirements.md`, `plan.md` and `validation.md`. The "Done when" line is the start of `validation.md`.
 - Backend logic always comes with pytest tests in the same pull request.
@@ -39,8 +39,8 @@ To settle in the spec:
 
 ## Phase 3: Authentication
 
-- [ ] 3a API
-- [ ] 3b Pages
+- [x] 3a API
+- [x] 3b Pages
 
 Done when: a user can register, log in and log out; passwords are hashed; API routes and pages are protected; tests pass.
 

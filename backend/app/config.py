@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
@@ -18,6 +19,10 @@ class Settings(BaseSettings):
 
     database_url: str
     frontend_url: str
+    # Signs the login tokens.
+    jwt_secret: str = Field(min_length=32)
+    # Only the seed uses it and checks it. The API starts without it.
+    demo_password: str = ""
 
 
 settings = Settings()
