@@ -7,10 +7,10 @@ import re
 
 import pytest
 from helpers import (
-    DAY,
     MISSING_ID,
     get_all_routes,
     new_item,
+    new_reading,
     new_service,
     new_user,
     new_vehicle,
@@ -18,7 +18,7 @@ from helpers import (
 )
 from sqlalchemy import select
 
-from app.models import Base, OdometerReading, ServiceItem
+from app.models import Base, ServiceItem
 
 
 @pytest.fixture
@@ -28,10 +28,7 @@ def address_ids(session) -> dict[str, int]:
     The names are those in the addresses of the routes.
     """
     vehicle = save(session, new_vehicle(save(session, new_user())))
-    entry = save(
-        session,
-        OdometerReading(vehicle_id=vehicle.id, reading_date=DAY, mileage=50_000),
-    )
+    entry = save(session, new_reading(vehicle))
     item = save(session, new_item(vehicle))
     service = save(session, new_service(vehicle))
     save(session, ServiceItem(service_id=service.id, maintenance_item_id=item.id))

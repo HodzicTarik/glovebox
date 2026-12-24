@@ -1,7 +1,16 @@
 import json
 
 import pytest
-from helpers import DAY, ids, new_item, new_user, new_vehicle, save
+from helpers import (
+    DAY,
+    ids,
+    new_item,
+    new_reading,
+    new_service,
+    new_user,
+    new_vehicle,
+    save,
+)
 from sqlalchemy import select
 
 from app.models import FUEL_TYPES, MaintenanceItem, OdometerReading, Service, Vehicle
@@ -253,11 +262,8 @@ def test_deleting_a_vehicle_deletes_only_what_belongs_to_it(
     other_vehicle = save(session, new_vehicle(user))
     for each in (vehicle, other_vehicle):
         save(session, new_item(each))
-        save(session, Service(vehicle_id=each.id, service_date=DAY, mileage=50_000))
-        save(
-            session,
-            OdometerReading(vehicle_id=each.id, reading_date=DAY, mileage=50_000),
-        )
+        save(session, new_service(each))
+        save(session, new_reading(each))
 
     response = user_client.delete(f"/api/vehicles/{vehicle.id}")
 

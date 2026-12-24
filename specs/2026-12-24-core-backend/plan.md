@@ -36,6 +36,7 @@ Each group ends in one commit. When a group is finished, Claude stops, says what
 2. Add the input and response of a mileage entry to `backend/app/schemas.py`, including the check that a date isn't in the future.
 3. Create `backend/app/routers/mileage.py` with the three endpoints.
 4. Create `backend/tests/test_mileage_entries.py`. Services are saved directly in the database, because their endpoints follow in group 7.
+   The function that creates a mileage entry for a test moves from `test_vehicle_tables.py` to `backend/tests/helpers.py`, because several test files need it.
 5. Run all tests.
 
 **Commit:** the mileage entries with their tests.

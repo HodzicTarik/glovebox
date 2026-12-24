@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Annotated, Literal
 
 from pydantic import (
@@ -9,6 +10,7 @@ from pydantic import (
     StringConstraints,
 )
 
+from app import dates
 from app.models import FUEL_TYPES
 
 # EmailStr also removes spaces around the address.
@@ -35,6 +37,17 @@ LicensePlate = Annotated[Text, Field(min_length=1, max_length=20)]
 
 # The largest number that fits into an integer column.
 Id = Annotated[int, Field(ge=1, le=2_147_483_647)]
+
+
+def refuse_future_date(day: date) -> date:
+    if day > dates.today():
+        raise ValueError("The date can't be in the future")
+    return day
+
+
+# The date and the mileage of a mileage entry or a service.
+EntryDate = Annotated[date, AfterValidator(refuse_future_date)]
+Mileage = Annotated[int, Field(ge=0, le=9_999_999)]
 
 
 class RegisterInput(BaseModel):
@@ -72,3 +85,14 @@ class VehicleResponse(BaseModel):
     year: int
     fuel_type: str
     license_plate: str
+
+
+class MileageInput(BaseModel):
+    date: EntryDate
+    mileage: Mileage
+
+
+class MileageResponse(BaseModel):
+    id: int
+    date: date
+    mileage: int

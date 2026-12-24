@@ -1,15 +1,10 @@
 from datetime import date
 
 import pytest
-from helpers import DAY, MISSING_ID, ids, new_user, new_vehicle, save
+from helpers import DAY, MISSING_ID, ids, new_reading, new_user, new_vehicle, save
 from sqlalchemy import delete
 
 from app.models import FUEL_TYPES, OdometerReading, User, Vehicle
-
-
-def new_reading(vehicle: Vehicle, **changes) -> OdometerReading:
-    values = {"vehicle_id": vehicle.id, "reading_date": DAY, "mileage": 50_000}
-    return OdometerReading(**values | changes)
 
 
 # users
