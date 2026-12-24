@@ -27,6 +27,25 @@ VIGNETTE = EMPTY | {
 }
 
 
+# These have their own tests in test_status.py.
+CALCULATED = {
+    "status",
+    "is_estimated",
+    "last_done_on",
+    "last_done_mileage",
+    "due_date",
+    "due_mileage",
+    "days_left",
+    "km_left",
+}
+
+
+def saved_fields(item: dict) -> dict:
+    """Return an item of a response without the calculated fields."""
+    assert item.keys() >= CALCULATED
+    return {name: value for name, value in item.items() if name not in CALCULATED}
+
+
 def items_url(vehicle) -> str:
     return f"/api/vehicles/{vehicle.id}/items"
 
@@ -69,7 +88,7 @@ def test_add_an_item(user_client, vehicle, values):
     response = add(user_client, vehicle, values)
 
     assert response.status_code == 201
-    assert response.json() == values | {"id": response.json()["id"]}
+    assert saved_fields(response.json()) == values | {"id": response.json()["id"]}
     assert get_list(user_client, vehicle) == [response.json()]
 
 
@@ -80,7 +99,8 @@ def test_only_the_name_and_the_kind_are_required(user_client, vehicle, kind):
     response = user_client.post(items_url(vehicle), json=values)
 
     assert response.status_code == 201
-    assert response.json() == EMPTY | values | {"id": response.json()["id"]}
+    expected = EMPTY | values | {"id": response.json()["id"]}
+    assert saved_fields(response.json()) == expected
     for field in values:
         rest = {name: value for name, value in values.items() if name != field}
         assert_invalid(user_client.post(items_url(vehicle), json=rest), field)
@@ -111,7 +131,7 @@ def test_the_default_items_can_be_changed_and_deleted(user_client):
     }
     vehicle_id = user_client.post("/api/vehicles", json=golf).json()["id"]
     url = f"/api/vehicles/{vehicle_id}/items"
-    items = user_client.get(url).json()
+    items = [saved_fields(item) for item in user_client.get(url).json()]
     assert len(items) == 9
     oil, insurance = items[0], items[8]
 
@@ -120,11 +140,12 @@ def test_the_default_items_can_be_changed_and_deleted(user_client):
     for item in (oil, insurance):
         response = user_client.put(f"{url}/{item['id']}", json=item)
         assert response.status_code == 200
-        assert response.json() == item
+        assert saved_fields(response.json()) == item
     for item in items[1:8]:
         assert user_client.delete(f"{url}/{item['id']}").status_code == 204
 
-    assert user_client.get(url).json() == [oil, insurance]
+    items = [saved_fields(item) for item in user_client.get(url).json()]
+    assert items == [oil, insurance]
 
 
 # Input
@@ -245,7 +266,7 @@ def test_a_field_that_is_left_out_becomes_empty(user_client, vehicle):
     response = user_client.put(f"{items_url(vehicle)}/{item_id}", json=values)
 
     assert response.status_code == 200
-    assert response.json() == EMPTY | values | {"id": item_id}
+    assert saved_fields(response.json()) == EMPTY | values | {"id": item_id}
     assert get_list(user_client, vehicle) == [response.json()]
 
 
@@ -254,7 +275,8 @@ def test_renewing_an_expiry_item_replaces_the_date_and_the_price(user_client, ve
     renewed = VIGNETTE | {"expiry_date": "2028-01-31", "last_price": "106.80"}
 
     assert change(user_client, vehicle, item_id, renewed).status_code == 200
-    assert get_list(user_client, vehicle) == [renewed | {"id": item_id}]
+    items = [saved_fields(item) for item in get_list(user_client, vehicle)]
+    assert items == [renewed | {"id": item_id}]
 
 
 @pytest.mark.parametrize(
@@ -314,7 +336,7 @@ def test_adding_a_deleted_item_brings_it_back_with_its_history(
 
     # It has the new values, also the empty ones, and its old place in the list.
     assert response.status_code == 201
-    assert response.json() == EMPTY | values | {"id": item_id}
+    assert saved_fields(response.json()) == EMPTY | values | {"id": item_id}
     assert get_list(user_client, vehicle) == [response.json(), vignette]
     assert session.scalars(select(ServiceItem.maintenance_item_id)).all() == [item_id]
     assert ids(session, MaintenanceItem) == {item_id, vignette["id"]}
@@ -325,7 +347,8 @@ def test_a_deleted_expiry_item_comes_back_with_the_new_values(user_client, vehic
 
     response = add(user_client, vehicle, VIGNETTE, expiry_date="2028-01-31")
 
-    assert response.json() == VIGNETTE | {"id": item_id, "expiry_date": "2028-01-31"}
+    renewed = VIGNETTE | {"id": item_id, "expiry_date": "2028-01-31"}
+    assert saved_fields(response.json()) == renewed
 
 
 def test_with_another_kind_it_is_a_new_item(user_client, vehicle):
@@ -369,7 +392,7 @@ def test_changing_a_name_does_not_bring_an_item_back(user_client, vehicle):
 
     response = change(user_client, vehicle, item_id, BRAKE_PADS)
 
-    assert response.json() == BRAKE_PADS | {"id": item_id}
+    assert saved_fields(response.json()) == BRAKE_PADS | {"id": item_id}
     assert [item["id"] for item in get_list(user_client, vehicle)] == [item_id]
     assert delete(user_client, vehicle, deleted_id).status_code == 404
 

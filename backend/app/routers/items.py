@@ -6,10 +6,13 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app import dates
 from app.auth import OwnVehicle
 from app.database import get_session
+from app.mileage import calculate_mileage, get_entries
 from app.models import MaintenanceItem, Vehicle
 from app.schemas import Id, ItemInput, ItemResponse
+from app.status import calculate_status, get_last_done
 
 router = APIRouter(
     prefix="/vehicles/{vehicle_id}/items",
@@ -21,6 +24,30 @@ router = APIRouter(
 )
 
 NOT_FOUND = {404: {"description": "The user has no such vehicle or item"}}
+
+
+def to_responses(
+    session: Session, vehicle: Vehicle, items: list[MaintenanceItem]
+) -> list[ItemResponse]:
+    """Calculate the status of each item. All items belong to this vehicle."""
+    today = dates.today()
+    mileage = calculate_mileage(get_entries(session, vehicle), today)
+    last_done = get_last_done(session, vehicle)
+    return [
+        ItemResponse(
+            id=item.id,
+            name=item.name,
+            kind=item.kind,
+            interval_km=item.interval_km,
+            interval_months=item.interval_months,
+            expiry_date=item.expiry_date,
+            last_price=item.last_price,
+            **calculate_status(
+                item, last_done.get(item.id), mileage, today
+            )._asdict(),
+        )
+        for item in items
+    ]
 
 
 def get_item(session: Session, vehicle: Vehicle, item_id: int) -> MaintenanceItem:
@@ -53,7 +80,9 @@ def find_deleted_item(
     )
 
 
-def save_item(session: Session, item: MaintenanceItem, data: ItemInput) -> ItemResponse:
+def save_item(
+    session: Session, vehicle: Vehicle, item: MaintenanceItem, data: ItemInput
+) -> ItemResponse:
     for field, value in data:
         setattr(item, field, value)
     session.add(item)
@@ -64,7 +93,7 @@ def save_item(session: Session, item: MaintenanceItem, data: ItemInput) -> ItemR
         raise HTTPException(
             status.HTTP_409_CONFLICT, "This vehicle already has an item with this name"
         ) from None
-    return ItemResponse.model_validate(item)
+    return to_responses(session, vehicle, [item])[0]
 
 
 @router.get("")
@@ -79,7 +108,7 @@ def list_items(
         )
         .order_by(MaintenanceItem.id)
     )
-    return [ItemResponse.model_validate(item) for item in items]
+    return to_responses(session, vehicle, items.all())
 
 
 @router.post(
@@ -97,7 +126,7 @@ def add_item(
     if item is None:
         item = MaintenanceItem(vehicle_id=vehicle.id)
     item.deleted_at = None
-    return save_item(session, item, data)
+    return save_item(session, vehicle, item, data)
 
 
 @router.put(
@@ -116,7 +145,7 @@ def change_item(
         raise HTTPException(
             status.HTTP_409_CONFLICT, "The kind of an item can't be changed"
         )
-    return save_item(session, item, data)
+    return save_item(session, vehicle, item, data)
 
 
 @router.delete(

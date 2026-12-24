@@ -140,8 +140,6 @@ class ItemInput(BaseModel):
 
 
 class ItemResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
     id: int
     name: str
     kind: str
@@ -149,3 +147,13 @@ class ItemResponse(BaseModel):
     interval_months: int | None
     expiry_date: date | None
     last_price: Decimal | None
+    # Everything below is calculated. A field is empty if there is nothing to
+    # calculate it from.
+    status: Literal["none", "overdue", "due_soon", "unknown", "ok"]
+    is_estimated: bool
+    last_done_on: date | None
+    last_done_mileage: int | None
+    due_date: date | None
+    due_mileage: int | None
+    days_left: int | None
+    km_left: int | None
