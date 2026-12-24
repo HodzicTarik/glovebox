@@ -96,7 +96,7 @@ The automated tests share one connection, so they can't check this. Claude tries
 
 ## Demo cars
 
-I check this by hand in `/api/docs`, after running the seed.
+I checked this myself after running the seed. In `/api/docs` I logged in with "Authorize" and looked at the items. The other steps I ran with a small script against my running API.
 
 - [ ] I can log in as the demo user and use the token with "Authorize".
 - [ ] The items of the Golf and the Yaris have the statuses from the tables in the phase 2 spec.
