@@ -70,6 +70,7 @@ How it works:
 - [ ] On a card, an item has "(estimated)" in gray after its name if its status is based on an estimated mileage, and no other item has it.
 - [ ] A new vehicle says "Nothing overdue or due soon" on its card.
 - [ ] Both kinds of items can be added, edited and deleted, also those from the default list.
+- [ ] In "Add an item", the fields of the kind start empty after every switch, from Regular to Expiry and back. The name stays.
 - [ ] An interval can be set and removed again. An expiry item can be renewed with a new date and price.
 - [ ] The form for an expiry item refuses 31 December 1899 and a year typed as "27", and accepts 1 January 1900.
 - [ ] A name that is taken shows the sentence of the API.

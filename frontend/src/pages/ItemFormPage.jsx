@@ -146,7 +146,8 @@ function AddItem({ vehicleId }) {
           </Choice>
         ))}
       </ChoiceGroup>
-      <KindFields kind={kind} />
+      {/* Without the key, React reuses an input with what was typed in it. */}
+      <KindFields key={kind} kind={kind} />
     </Form>
   )
 }
