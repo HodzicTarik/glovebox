@@ -6,11 +6,13 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pwdlib import PasswordHash
 from pwdlib.exceptions import UnknownHashError
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database import get_session
-from app.models import User
+from app.models import User, Vehicle
+from app.schemas import Id
 
 TOKEN_LIFETIME = timedelta(days=7)
 TOKEN_ALGORITHM = "HS256"
@@ -74,3 +76,23 @@ def get_current_user(
 
 # A route with a parameter of this type needs a login.
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+def get_own_vehicle(
+    vehicle_id: Id,
+    user: CurrentUser,
+    session: Annotated[Session, Depends(get_session)],
+) -> Vehicle:
+    vehicle = session.scalar(
+        select(Vehicle).where(Vehicle.id == vehicle_id, Vehicle.user_id == user.id)
+    )
+    if vehicle is None:
+        # The same answer for someone else's vehicle, so nobody learns that it
+        # exists.
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Vehicle not found")
+    return vehicle
+
+
+# A route with a parameter of this type needs a login and a vehicle_id in its
+# address. The vehicle always belongs to the logged-in user.
+OwnVehicle = Annotated[Vehicle, Depends(get_own_vehicle)]

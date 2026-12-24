@@ -1,5 +1,6 @@
 import os
 from collections.abc import Callable, Iterator
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -99,6 +100,23 @@ def client(session, monkeypatch) -> Iterator[TestClient]:
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def user_client(client, user) -> TestClient:
+    """The client, logged in as the user of the fixture `user`."""
+    from helpers import login_header
+
+    client.headers.update(login_header(user))
+    return client
+
+
+@pytest.fixture
+def today(monkeypatch) -> date:
+    """Set today to the day of all examples in the phase 4 spec."""
+    day = date(2026, 12, 24)
+    monkeypatch.setattr("app.dates.today", lambda: day)
+    return day
 
 
 @pytest.fixture

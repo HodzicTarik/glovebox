@@ -3,11 +3,9 @@ from datetime import UTC, datetime, timedelta
 
 import jwt
 import pytest
-from fastapi.routing import iter_route_contexts
-from helpers import MISSING_ID, login_header, new_user, save
+from helpers import MISSING_ID, get_all_routes, login_header, new_user, save
 
 from app.config import settings
-from app.main import app
 
 # The only routes that work without a login. Every new route needs one, unless
 # the spec says something else.
@@ -18,17 +16,6 @@ PUBLIC_ROUTES = {
     ("POST", "/api/auth/register"),
     ("POST", "/api/auth/login"),
 }
-
-
-def get_all_routes() -> set[tuple[str, str]]:
-    """Return the method and path of every route, also of those not in the docs."""
-    return {
-        (method, route.path)
-        for route in iter_route_contexts(app.routes)
-        # A mounted app has no methods.
-        for method in route.methods or {"GET"}
-        if method != "HEAD"
-    }
 
 
 def new_token(secret=settings.jwt_secret, algorithm="HS256", **claims) -> str:

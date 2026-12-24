@@ -1,3 +1,4 @@
+import runpy
 from datetime import date
 from decimal import Decimal
 
@@ -16,6 +17,7 @@ from app.models import (
     User,
     Vehicle,
 )
+from app import seed as seed_script
 from app.seed import DEMO_EMAIL, seed
 
 # The last day of a long month, because going back to a shorter one is special.
@@ -198,6 +200,17 @@ def test_the_seed_keeps_other_users(session, user, vehicle):
     assert user.id in ids(session, User)
     assert vehicle.id in ids(session, Vehicle)
     assert item.id in ids(session, MaintenanceItem)
+
+
+def test_the_script_uses_the_date_in_sarajevo(client, session, monkeypatch):
+    # The fixture client makes the script save on the connection of the test.
+    monkeypatch.setattr("app.dates.today", lambda: TODAY)
+    monkeypatch.setattr("app.config.settings.demo_password", PASSWORD)
+
+    runpy.run_path(seed_script.__file__, run_name="__main__")
+
+    golf = get_car(session, "Golf")
+    assert get_items(session, golf)["Registration"][3] == date(2026, 4, 20)
 
 
 def test_the_demo_user_can_log_in(client, session):
