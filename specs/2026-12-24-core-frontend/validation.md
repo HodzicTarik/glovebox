@@ -1,0 +1,127 @@
+# Phase 5: Core frontend, validation
+
+Done when: everything from phase 4 can be done in the React app, on a phone and on a desktop, with loading and error states.
+
+A box is ticked only after the check was really done. If one fails, it is fixed and repeated before phase 5 counts as finished.
+
+## My part
+
+In Chrome with my running app, once at 375 px and once at 1280 px. The second time, I log in with the account from the first time instead of registering.
+
+1. Register a new account. My vehicles says that there are no vehicles yet.
+2. Add a vehicle. Its page opens with "No mileage yet" and nine items.
+3. Enter the mileage of today. The page shows it.
+4. Set an interval for "Engine oil and filter", for example 15,000 km and 12 months.
+5. Log a service of today with this item and a price. The item is OK, and the service is in the list.
+6. Edit the service: change the price. The list shows the new one.
+7. Delete the service. The app asks first, and then the item is Unknown again.
+8. Go back to My vehicles with the back button of the browser. No form opens again.
+9. Log out, log in as the demo user and look at both cars. The statuses are easy to understand.
+10. Log out. The login appears.
+
+- [ ] All ten steps work at 375 px.
+- [ ] All ten steps work at 1280 px.
+
+## Claude's part
+
+Claude checks everything below and tells me what it couldn't check. Such a box stays open until I decide what happens with it.
+
+How it works:
+
+- The API and the frontend run on other ports and use `glovebox_test`, with a demo password that Claude chooses. My data and my password are not touched.
+- A script controls the installed Chrome at 375 px and 1280 px. It needs no package and is not committed.
+- The script holds back or replaces answers of the API to show the loading and error states.
+- `pytest` empties `glovebox_test`, so it doesn't run at the same time.
+
+### All checks, run locally
+
+- [ ] `pytest` passes in `backend/` with all tests. None are skipped.
+- [ ] `npm run lint` passes in `frontend/` without warnings.
+- [ ] `npm run build` passes in `frontend/`.
+- [ ] `git diff main` shows no change in `backend/`, `frontend/package.json`, `frontend/package-lock.json` and `.github/`.
+
+### 5a Vehicles and mileage
+
+- [ ] A vehicle can be added, edited and deleted. After deleting it, My vehicles opens without it.
+- [ ] A card shows the name, year, license plate and today's mileage.
+- [ ] Each of the four situations under "Today's mileage" shows the text in the table, on the card and on the vehicle page.
+- [ ] A mileage can be entered for today and for a past date. A second one for the same date replaces the first.
+- [ ] A mileage that doesn't fit shows the sentence of the API, with dates like 1 Oct 2026. The form keeps the input.
+- [ ] The field for the mileage is empty at the start, and the last entry stands below it.
+- [ ] Today's date is right when the browser is in a time zone where it is already or still another day.
+- [ ] "84.000" is refused as a mileage, and tomorrow can't be chosen.
+- [ ] With 5 entries there is no button to show all. With 6 there is one, and it shows all of them.
+
+### 5b Items and statuses
+
+- [ ] The items of the demo Golf have the order, labels, lines and links from the table in `requirements.md`.
+- [ ] The items of the demo Yaris have the statuses from the phase 2 spec, and each unknown item says why.
+- [ ] When the mileage can't be calculated, an item that is overdue because of its date but hasn't reached its kilometers says "Due at". It says "Was due at" only if the last mileage entry is higher than the due mileage.
+- [ ] The cards say "2 overdue" and "3 due soon" for the Golf, and "1 due soon" for the Yaris.
+- [ ] A new vehicle says "Nothing overdue or due soon" on its card.
+- [ ] Both kinds of items can be added, edited and deleted, also those from the default list.
+- [ ] An interval can be set and removed again. An expiry item can be renewed with a new date and price.
+- [ ] A name that is taken shows the sentence of the API.
+- [ ] The prices 62.50 and 62,50 are both saved as €62.50.
+- [ ] A vehicle without items says so.
+
+### 5c Services
+
+- [ ] A service can be logged with items, and with only a note. Without both, the form says what is missing and sends nothing.
+- [ ] Only regular items can be ticked.
+- [ ] After logging, editing or deleting a service, the vehicle page shows the new statuses.
+- [ ] The demo Golf's service with "Wiper blades" shows this item as ticked and "(deleted)". Changing only the price keeps it.
+- [ ] After unticking "Wiper blades" and saving, it is gone from this service and from the form.
+- [ ] With 6 services there is a button to show all.
+
+### Deleting
+
+- [ ] A vehicle, mileage entry, item and service each ask first, with the text from `requirements.md`.
+- [ ] Cancel and the Escape key close the window, and nothing is deleted.
+- [ ] If deleting fails, the message is shown in the window. If it was already deleted in another tab, the app goes on.
+
+### Loading, errors and login
+
+- [ ] Every page shows its loading state, and every form its sending state with a disabled button.
+- [ ] With the API stopped, every page shows the error, and "Try again" works after the API is started again. Every form keeps its input.
+- [ ] The addresses of a vehicle, item and service that don't exist, and `/vehicles/abc`, show that it doesn't exist, with a link that works.
+- [ ] The address of someone else's vehicle shows the same as one that doesn't exist.
+- [ ] With an invalid token, loading a page, saving a form and deleting each lead to the login, and the token is gone.
+- [ ] A wrong password still shows "Wrong email or password."
+- [ ] After saving, the back button doesn't open the form again. A form that was opened directly leads to the vehicle after saving.
+- [ ] Every logged-in address still works after a reload.
+
+### Look and use
+
+- [ ] The colors are the ones in `requirements.md`, and `frontend/src/` contains no slate anymore.
+- [ ] Status colors are used only for statuses. Red is also used for errors and delete buttons.
+- [ ] There are no gradients, shadows, emoji or decorative icons.
+- [ ] The license plate looks the same on every page and comes from one component.
+- [ ] No page scrolls sideways at 375 px, also with a name of 100 characters without spaces and a plate of 20 characters.
+- [ ] Every page can be used with only the keyboard, the focus is always visible, and every field has a label.
+- [ ] The login and registration pages work as before.
+
+### Spec review
+
+- [ ] Every page has the address, content and API calls from `requirements.md`.
+- [ ] Every endpoint of phase 4 is used by a page.
+- [ ] All API calls are in `frontend/src/services/api.js`.
+- [ ] `mission.md` and `tech-stack.md` are unchanged.
+- [ ] `git ls-files` lists no `.env` file, and no password or token is written in `frontend/src/`.
+
+### README
+
+- [ ] It says what the app can do now, and the steps for setup, start and tests still work.
+
+## Not checked in this phase
+
+- Safari. iPhones use its engine, and its date field looks and behaves differently.
+- A real phone. I check this in phase 9 on the live URL.
+
+## GitHub
+
+- [ ] The jobs `backend` and `frontend` run on the pull request and are green.
+
+## Merge
+
+When every box is ticked, 5a, 5b and 5c are changed to `[x]` in `specs/roadmap.md` in the last commit. After the push, both jobs run again. I merge once both are green.
