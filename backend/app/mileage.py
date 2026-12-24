@@ -33,27 +33,46 @@ class VehicleMileage(NamedTuple):
     is_estimated: bool = False
 
 
-def get_entries(session: Session, vehicle: Vehicle) -> list[Entry]:
+def lock_vehicle(session: Session, vehicle: Vehicle) -> None:
+    """Let other requests that lock this vehicle wait until the commit.
+
+    Answer 404 if another request has deleted the vehicle in the meantime.
+    """
+    row = select(Vehicle.id).where(Vehicle.id == vehicle.id)
+    if session.scalar(row.with_for_update()) is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Vehicle not found")
+
+
+def get_entries(
+    session: Session, vehicle: Vehicle, ignored_service: Service | None = None
+) -> list[Entry]:
     readings = select(OdometerReading.mileage, OdometerReading.reading_date).where(
         OdometerReading.vehicle_id == vehicle.id
     )
     services = select(Service.mileage, Service.service_date).where(
         Service.vehicle_id == vehicle.id
     )
+    if ignored_service is not None:
+        services = services.where(Service.id != ignored_service.id)
     return [Entry(*row) for row in session.execute(readings.union_all(services))]
 
 
-def check_mileage_fits(session: Session, vehicle: Vehicle, new: Entry) -> None:
+def check_mileage_fits(
+    session: Session,
+    vehicle: Vehicle,
+    new: Entry,
+    changed_service: Service | None = None,
+) -> None:
     """Answer 409 if the mileage contradicts an earlier or a later date.
 
-    Entries of the same date are not compared with each other.
+    Entries of the same date are not compared with each other. If a service is
+    changed, its old date and mileage don't count.
     """
-    # Until the commit, a second request for this vehicle waits here. Otherwise
-    # both could pass the check and contradict each other.
-    row = select(Vehicle.id).where(Vehicle.id == vehicle.id)
-    session.execute(row.with_for_update())
+    # Without the lock, two requests at the same time could both pass the check
+    # and contradict each other.
+    lock_vehicle(session, vehicle)
 
-    entries = get_entries(session, vehicle)
+    entries = get_entries(session, vehicle, ignored_service=changed_service)
     # An entry starts with its mileage, so this finds the highest and the lowest
     # one. If several are equal, it is the one with the closest date.
     lower = max((entry for entry in entries if entry.date < new.date), default=None)

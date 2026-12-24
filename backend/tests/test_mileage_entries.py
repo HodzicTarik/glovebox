@@ -1,10 +1,13 @@
 from datetime import date, timedelta
 
 import pytest
+from fastapi import HTTPException
 from helpers import ids, new_reading, new_service, new_vehicle, save
+from sqlalchemy import delete as delete_rows
 from sqlalchemy import select
 
-from app.models import OdometerReading, Service
+from app.mileage import Entry, check_mileage_fits
+from app.models import OdometerReading, Service, Vehicle
 
 # Today is 24 December 2026 in all tests of this file.
 pytestmark = pytest.mark.usefixtures("today")
@@ -128,6 +131,19 @@ def test_entries_of_another_vehicle_do_not_count(user_client, session, user, veh
     save(session, reading(other_vehicle, OCTOBER, 200_000))
 
     assert_saved(enter(user_client, vehicle, NOVEMBER, 83_000), NOVEMBER, 83_000)
+
+
+def test_a_vehicle_that_was_just_deleted_is_not_found(session, vehicle):
+    # Another request deleted it after this one had found it.
+    session.execute(
+        delete_rows(Vehicle).where(Vehicle.id == vehicle.id),
+        execution_options={"synchronize_session": False},
+    )
+
+    with pytest.raises(HTTPException) as error:
+        check_mileage_fits(session, vehicle, Entry(83_000, NOVEMBER))
+
+    assert (error.value.status_code, error.value.detail) == (404, "Vehicle not found")
 
 
 # Several entries on one date

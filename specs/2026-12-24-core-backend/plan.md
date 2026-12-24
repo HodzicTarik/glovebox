@@ -81,10 +81,10 @@ Each group ends in one commit. When a group is finished, Claude stops, says what
 
 ## 8. Edit and delete services (4c)
 
-1. Add `PUT` and `DELETE` to `backend/app/routers/services.py`.
+1. Add `PUT` and `DELETE` to `backend/app/routers/services.py`. The lock from group 3 becomes its own function in `backend/app/mileage.py`, and both endpoints use it first.
 2. Extend `backend/tests/test_services.py`: the effect on the statuses, and deleted items in an old service.
-3. Update the README: what the API can do so far, and that the pages for it follow.
-4. Run all tests, then the seed on `glovebox`.
+3. Update the README: what the API can do so far, that the pages for it follow, and how to try it in `/api/docs`.
+4. Run all tests. I run the seed on `glovebox` myself.
 
 **Commit:** editing and deleting services with their tests and the README.
 

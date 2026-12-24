@@ -2,7 +2,7 @@
 
 Glovebox is a car service book for owners who don't remember what was last done on their car and what is due next. It records services, works out what is due and reminds the owner in time.
 
-The app is still being built. So far, users can register, log in and log out, and a logged-in user sees a simple home page. The database tables and demo data for vehicles exist too, but no page shows them yet. The planned features are in [specs/mission.md](specs/mission.md) and the phases in [specs/roadmap.md](specs/roadmap.md).
+The app is still being built. So far, users can register, log in and log out, and a logged-in user sees a simple home page. The API can already do more: users can manage their vehicles, mileage, maintenance items and services, and the API calculates today's mileage and what is due. The pages for this are not built yet. The planned features are in [specs/mission.md](specs/mission.md) and the phases in [specs/roadmap.md](specs/roadmap.md).
 
 The backend is written in Python with FastAPI, the frontend in JavaScript with React, and the data is in PostgreSQL.
 
@@ -115,6 +115,12 @@ npm run dev
 Then open http://localhost:5173. The page should show the login. Create an account there, or log in as the demo user. Use `localhost` and not `127.0.0.1`, because the API only accepts calls from the address in `FRONTEND_URL`.
 
 The API docs are at http://localhost:8000/api/docs. To check that the API and the database work, open http://localhost:8000/api/health. It should say `"status":"ok"`.
+
+You can try the API in its docs without a page:
+
+1. Open `POST /api/auth/login`, choose "Try it out" and log in, for example as the demo user.
+2. Copy the `access_token` from the response, without the quotes.
+3. Choose "Authorize" at the top of the page and paste it.
 
 ### If a port is taken
 
