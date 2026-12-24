@@ -126,11 +126,11 @@ The fuel types are Petrol, Diesel, Hybrid, Electric, LPG, CNG and Other.
 
 | | |
 |---|---|
-| Shows | In the band: the link "← My vehicles"; the make and model with the license plate, and below them the year, the fuel type and the link "Edit"; today's mileage with its small text; and the buttons "Log a service" and "Enter mileage". Below the band: three white areas with the titles "Maintenance", "Past services" and "Mileage entries" above them. The items are in "Maintenance", and the link "Add an item" is on the right in the line of this title. On a big screen, the three areas are in two columns, see "Widths and columns" under "Look". |
+| Shows | In the band: the link "← My vehicles"; the make and model with the license plate, and below them the year, the fuel type and the link "Edit"; today's mileage with its small text; and the buttons "Log a service" and "Enter mileage". Below the band: three white areas with the titles "Maintenance", "Past services" and "Mileage entries" above them. The items are in "Maintenance", and the link "Add an item" is on the right in the line of this title. Below the title "Mileage entries", a sentence always says: "The mileage of a service is listed with the service." On a big screen, the three areas are in two columns, see "Widths and columns" under "Look". |
 | Actions | Edit the vehicle, enter the mileage, log a service, add an item, follow the link of an item, edit a service, delete a mileage entry, show all services or entries |
 | API calls | `GET ...`, `GET .../mileage`, from 5b `GET .../items`, from 5c `GET .../services`; `DELETE .../mileage/{entry_id}` |
 | Loading | "Loading…". After an entry was deleted, the page loads again and keeps showing the old data until the answers are there. |
-| Empty | Mileage: "No mileage yet". Items: "No items yet." Services: "No services yet." Entries: "No entries yet. The mileage of a service is saved with the service." |
+| Empty | Mileage: "No mileage yet". Items: "No items yet." Services: "No services yet." Entries: "No entries yet." |
 | Errors | as shared. An error while deleting is shown in the confirmation. |
 
 - A past service has its date in bold, and below it the items, the mileage and the note. The price is on the right, with the link "Edit" below it. A price or note that is missing is left out.
@@ -357,7 +357,7 @@ It also gets four sizes for text: `title` with 28 px, and 24 px on a phone, `hea
 | White area | white with `rounded-xl` and without a border. Every card on My vehicles, each of the three lists on the page of a vehicle, every form and the confirmation is one. |
 | Title of a page | 28 px and bold, 24 px on a phone, in the band. A form shows the name and license plate of the vehicle below it. |
 | Today's mileage on the page of a vehicle | the same size as the name of the vehicle, also for the sentence "We can't calculate today's mileage. Please enter it." What belongs to it is small and stone-600. |
-| Title of a list | 18 px and bold, on canvas above its white area. The titles of the login, the registration and the confirmation have the same size. |
+| Title of a list | 18 px and bold, on canvas above its white area. The sentence below "Mileage entries" is small and stone-600, and also on canvas. The titles of the login, the registration and the confirmation have the same size. |
 | Row in a list | The name in bold, its lines small and stone-600 below it. The price of a service is on the right with the link below it. Rows are separated by a thin line in `sand`. |
 | Row of an item from `xl` on | Three parts next to each other: the name with "Last done" or "Last price" below it, the lines about what is left with the bar, and the status with the link below it on the right. |
 | Row of an item below `xl` | The name on the left, the status with the link below it on the right. Below them the lines about what is left with the bar, and then "Last done" or "Last price". |

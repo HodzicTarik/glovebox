@@ -11,11 +11,7 @@ export default function MileageList({ vehicleId, entries, onDeleted }) {
   const [entryToDelete, setEntryToDelete] = useState(null)
 
   if (entries.length === 0) {
-    return (
-      <p className="py-4 text-sm text-stone-600">
-        No entries yet. The mileage of a service is saved with the service.
-      </p>
-    )
+    return <p className="py-4 text-sm text-stone-600">No entries yet.</p>
   }
 
   const rows = entries.map((entry) => (

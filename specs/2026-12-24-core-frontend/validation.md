@@ -51,6 +51,7 @@ How it works:
 - [ ] Today's date is right when the browser is in a time zone where it is already or still another day.
 - [ ] "84.000" is refused as a mileage, and tomorrow can't be chosen.
 - [ ] The form for a mileage refuses 31 December 1899 and a year typed as "27", and accepts 1 January 1900.
+- [ ] "The mileage of a service is listed with the service." always stands below the title "Mileage entries", small and in stone-600. Without entries, the list says only "No entries yet." below it.
 - [ ] With 5 entries there is no button to show all. With 6 there is one, and it shows all of them.
 
 ### 5b Items and statuses

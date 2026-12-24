@@ -44,12 +44,18 @@ function TodaysMileage({ mileage }) {
 
 // A white area with its title above it.
 // - link: stands on the right in the line of the title
-function Section({ title, link, children }) {
+// - hint: a sentence below the title
+function Section({ title, link, hint, children }) {
   return (
     <section>
-      <div className="mb-3.5 flex items-baseline justify-between gap-4">
-        <h2 className="text-heading font-bold">{title}</h2>
-        {link}
+      <div className="mb-3.5">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="text-heading font-bold">{title}</h2>
+          {link}
+        </div>
+        {hint && (
+          <p className="mt-0.5 text-sm/5.25 text-pretty text-stone-600">{hint}</p>
+        )}
       </div>
       <div className="rounded-xl bg-white px-4 py-0.5 lg:px-6 lg:py-1.5">{children}</div>
     </section>
@@ -127,7 +133,10 @@ export default function VehiclePage() {
           <Section title="Past services">
             <ServiceList vehicleId={vehicle.id} services={services} />
           </Section>
-          <Section title="Mileage entries">
+          <Section
+            title="Mileage entries"
+            hint="The mileage of a service is listed with the service."
+          >
             <MileageList
               vehicleId={vehicle.id}
               entries={entries}
