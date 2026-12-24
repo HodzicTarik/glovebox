@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.auth import OwnVehicle
 from app.database import get_session
-from app.mileage import Entry, check_mileage_fits
+from app.mileage import Entry, check_mileage_fits, lock_vehicle
 from app.models import OdometerReading
 from app.schemas import Id, MileageInput, MileageResponse
 
@@ -61,8 +61,11 @@ def enter_mileage(
         reading = OdometerReading(vehicle_id=vehicle.id, reading_date=data.date)
         session.add(reading)
     reading.mileage = data.mileage
+    session.flush()
+    # Right after the commit, another request could delete the entry.
+    response = to_response(reading)
     session.commit()
-    return to_response(reading)
+    return response
 
 
 @router.delete(
@@ -75,6 +78,7 @@ def delete_mileage_entry(
     vehicle: OwnVehicle,
     session: Annotated[Session, Depends(get_session)],
 ) -> None:
+    lock_vehicle(session, vehicle)
     reading = session.scalar(
         select(OdometerReading).where(
             OdometerReading.id == entry_id, OdometerReading.vehicle_id == vehicle.id

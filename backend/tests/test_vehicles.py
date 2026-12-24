@@ -11,8 +11,11 @@ from helpers import (
     new_vehicle,
     save,
 )
-from sqlalchemy import select
+from sqlalchemy import delete, select
+from sqlalchemy.orm import Session
 
+from app.auth import get_own_vehicle
+from app.main import app
 from app.models import FUEL_TYPES, MaintenanceItem, OdometerReading, Service, Vehicle
 
 GOLF = {
@@ -278,3 +281,58 @@ def test_deleting_a_vehicle_deletes_only_what_belongs_to_it(
     assert ids(session, Vehicle) == {other_vehicle.id}
     for model in (MaintenanceItem, Service, OdometerReading):
         assert session.scalars(select(model.vehicle_id)).all() == [other_vehicle.id]
+
+
+# Another request deletes the vehicle at the same time
+
+SAVING = [
+    ("PUT", "", YARIS),
+    ("POST", "/mileage", {"date": "2026-01-15", "mileage": 50_000}),
+    ("POST", "/items", {"name": "Wiper blades", "kind": "regular"}),
+    ("POST", "/services", {"date": "2026-01-15", "mileage": 50_000, "note": "Wash"}),
+]
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "values"),
+    [
+        *SAVING,
+        ("DELETE", "/mileage/1", None),
+        ("PUT", "/items/1", {"name": "Wiper blades", "kind": "regular"}),
+        ("DELETE", "/items/1", None),
+    ],
+)
+def test_a_vehicle_that_is_deleted_just_before_saving_is_not_found(
+    user_client, session, vehicle, method, path, values
+):
+    vehicle_id = vehicle.id
+    session.execute(delete(Vehicle))
+    # The request has already found the vehicle when it is deleted.
+    app.dependency_overrides[get_own_vehicle] = lambda: Vehicle(id=vehicle_id)
+
+    response = user_client.request(
+        method, f"/api/vehicles/{vehicle_id}{path}", json=values
+    )
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Vehicle not found"}
+
+
+@pytest.mark.parametrize(("method", "path", "values"), SAVING)
+def test_a_vehicle_that_is_deleted_right_after_saving_still_gives_a_response(
+    user_client, session, vehicle, monkeypatch, method, path, values
+):
+    commit = Session.commit
+
+    def commit_and_delete_vehicle(api_session):
+        commit(api_session)
+        session.execute(delete(Vehicle))
+
+    monkeypatch.setattr(Session, "commit", commit_and_delete_vehicle)
+
+    response = user_client.request(
+        method, f"/api/vehicles/{vehicle.id}{path}", json=values
+    )
+
+    assert response.status_code in (200, 201)
+    assert response.json().items() >= values.items()

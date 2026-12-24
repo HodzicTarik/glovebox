@@ -8,7 +8,7 @@ from app import dates
 from app.auth import CurrentUser, OwnVehicle
 from app.database import get_session
 from app.default_items import DEFAULT_ITEMS
-from app.mileage import calculate_mileage, get_entries
+from app.mileage import calculate_mileage, get_entries, lock_vehicle
 from app.models import MaintenanceItem, Vehicle
 from app.schemas import VehicleInput, VehicleMileageResponse, VehicleResponse
 
@@ -75,10 +75,13 @@ def change_vehicle(
     vehicle: OwnVehicle,
     session: Annotated[Session, Depends(get_session)],
 ) -> VehicleResponse:
+    lock_vehicle(session, vehicle)
     for field, value in data:
         setattr(vehicle, field, value)
+    # Right after the commit, another request could delete the vehicle.
+    response = to_response(session, vehicle)
     session.commit()
-    return to_response(session, vehicle)
+    return response
 
 
 @router.delete(

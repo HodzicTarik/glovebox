@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app import dates
 from app.auth import OwnVehicle
 from app.database import get_session
-from app.mileage import calculate_mileage, get_entries
+from app.mileage import calculate_mileage, get_entries, lock_vehicle
 from app.models import MaintenanceItem, Vehicle
 from app.schemas import Id, ItemInput, ItemResponse
 from app.status import calculate_status, get_last_done
@@ -88,12 +88,17 @@ def save_item(
     session.add(item)
     try:
         # The database checks that no other current item has this name.
-        session.commit()
+        session.flush()
     except IntegrityError:
         raise HTTPException(
             status.HTTP_409_CONFLICT, "This vehicle already has an item with this name"
         ) from None
-    return to_responses(session, vehicle, [item])[0]
+    # Right after the commit, another request could delete the vehicle. The
+    # refresh reads the price as it was saved, with two decimals.
+    session.refresh(item)
+    response = to_responses(session, vehicle, [item])[0]
+    session.commit()
+    return response
 
 
 @router.get("")
@@ -122,6 +127,7 @@ def add_item(
     session: Annotated[Session, Depends(get_session)],
 ) -> ItemResponse:
     """Add an item. A deleted item with this name and kind comes back instead."""
+    lock_vehicle(session, vehicle)
     item = find_deleted_item(session, vehicle, data)
     if item is None:
         item = MaintenanceItem(vehicle_id=vehicle.id)
@@ -140,6 +146,7 @@ def change_item(
     vehicle: OwnVehicle,
     session: Annotated[Session, Depends(get_session)],
 ) -> ItemResponse:
+    lock_vehicle(session, vehicle)
     item = get_item(session, vehicle, item_id)
     if data.kind != item.kind:
         raise HTTPException(
@@ -157,6 +164,7 @@ def delete_item(
     session: Annotated[Session, Depends(get_session)],
 ) -> None:
     """Hide an item. Its row stays, because past services still show it."""
+    lock_vehicle(session, vehicle)
     item = get_item(session, vehicle, item_id)
     item.deleted_at = datetime.now(UTC)
     session.commit()

@@ -88,6 +88,18 @@ Each group ends in one commit. When a group is finished, Claude stops, says what
 
 **Commit:** editing and deleting services with their tests and the README.
 
+### Fix after group 8
+
+Testing group 8 with two requests at the same time showed a few rare errors in earlier groups. They happened when an owner deleted something within milliseconds of saving it:
+
+- replacing and deleting the same mileage entry
+- changing a vehicle or entering a mileage, and deleting the vehicle
+- adding, changing or deleting an item, and deleting the vehicle
+
+These endpoints now lock the vehicle first, with the function from group 8, and build their response before the commit. The tests are in `backend/tests/test_vehicles.py`.
+
+**Commit:** the fix with its tests.
+
 ## 9. Finish
 
 1. Claude goes through the local checks in `validation.md` and reports the results. I check the demo cars in `/api/docs`.
