@@ -83,6 +83,10 @@ export const changeVehicle = (vehicleId, vehicle) =>
 export const deleteVehicle = (vehicleId) =>
   request('DELETE', `/vehicles/${vehicleId}`)
 
+// The items in the order they were added, each with its calculated status.
+export const getItems = (vehicleId) =>
+  request('GET', `/vehicles/${vehicleId}/items`)
+
 // The entries come with the newest first and don't contain the services.
 export const getMileageEntries = (vehicleId) =>
   request('GET', `/vehicles/${vehicleId}/mileage`)

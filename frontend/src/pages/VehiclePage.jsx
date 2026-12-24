@@ -1,19 +1,21 @@
 import { useParams } from 'react-router'
 import Button from '../components/Button.jsx'
+import ItemList from '../components/ItemList.jsx'
 import Layout from '../components/Layout.jsx'
 import LicensePlate from '../components/LicensePlate.jsx'
 import MileageList from '../components/MileageList.jsx'
 import PageState from '../components/PageState.jsx'
 import { FUEL_TYPES, formatLastEntry, formatTodaysMileage } from '../format.js'
 import { useLoad } from '../hooks/useLoad.js'
-import { getMileageEntries, getVehicle } from '../services/api.js'
+import { getItems, getMileageEntries, getVehicle } from '../services/api.js'
 
 async function loadPage(vehicleId) {
-  const [vehicle, entries] = await Promise.all([
+  const [vehicle, items, entries] = await Promise.all([
     getVehicle(vehicleId),
+    getItems(vehicleId),
     getMileageEntries(vehicleId),
   ])
-  return { vehicle, entries }
+  return { vehicle, items, entries }
 }
 
 function TodaysMileage({ mileage }) {
@@ -35,6 +37,16 @@ function TodaysMileage({ mileage }) {
   )
 }
 
+// A white area with its title above it.
+function Section({ title, children }) {
+  return (
+    <section>
+      <h2 className="mb-3 text-heading font-semibold">{title}</h2>
+      <div className="rounded-lg bg-white px-4 py-1 lg:px-5">{children}</div>
+    </section>
+  )
+}
+
 export default function VehiclePage() {
   const { vehicleId } = useParams()
   const { status, data, error, reload } = useLoad(loadPage, vehicleId)
@@ -46,7 +58,7 @@ export default function VehiclePage() {
       </Layout>
     )
   }
-  const { vehicle, entries } = data
+  const { vehicle, items, entries } = data
   const address = `/vehicles/${vehicle.id}`
 
   const band = (
@@ -85,18 +97,17 @@ export default function VehiclePage() {
 
   return (
     <Layout title={band}>
-      {/* The left column is for the items. */}
-      <div className="mt-2 lg:grid lg:grid-cols-[1.55fr_1fr] lg:gap-6">
-        <section className="lg:col-start-2">
-          <h2 className="mb-3 text-heading font-semibold">Mileage entries</h2>
-          <div className="rounded-lg bg-white px-4 py-1 lg:px-5">
-            <MileageList
-              vehicleId={vehicle.id}
-              entries={entries}
-              onDeleted={reload}
-            />
-          </div>
-        </section>
+      <div className="mt-2 grid gap-7 lg:grid-cols-[1.55fr_1fr] lg:gap-6">
+        <Section title="Maintenance">
+          <ItemList vehicle={vehicle} items={items} />
+        </Section>
+        <Section title="Mileage entries">
+          <MileageList
+            vehicleId={vehicle.id}
+            entries={entries}
+            onDeleted={reload}
+          />
+        </Section>
       </div>
     </Layout>
   )

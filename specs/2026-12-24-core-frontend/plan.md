@@ -60,7 +60,7 @@ All paths without a folder in front are in `frontend/src/`.
 
 1. Add the call that lists the items to `services/api.js`.
 2. Create `components/StatusLabel.jsx`: a small dot and a bold word in the color of the status. The cards use it too.
-3. Create `components/ItemList.jsx`: the order, the lines and the link of each item, as in the tables under "Texts" in `requirements.md`. The cards use the same order.
+3. Create `components/ItemList.jsx` with the items as in the tables under "Texts" in `requirements.md`. Their order and their lines are in a small helper file, `items.js`, because the cards use the same order.
 4. Add the items to `pages/VehiclePage.jsx`, in a white area with the title "Maintenance": in the left column from `lg` on, and above the mileage entries below `lg`. Until group 6, they have no link. Add the overdue and due soon items to the cards in `pages/VehiclesPage.jsx`, at most three by name.
 5. From the `lg` breakpoint on, split each card on My vehicles in two halves, with the items on the right.
 6. Run lint and build, then compare both demo cars with `requirements.md`.
