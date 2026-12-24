@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import Button from './components/Button.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
@@ -18,14 +19,8 @@ function ServerError() {
   return (
     <div role="alert">
       <h2 className="text-lg font-medium">We can't reach the server</h2>
-      <p className="mt-1 text-slate-600">Please try again.</p>
-      <button
-        type="button"
-        onClick={loadUser}
-        className="mt-5 min-h-11 w-full cursor-pointer rounded-lg bg-slate-900 px-4 font-medium text-white hover:bg-slate-700"
-      >
-        Try again
-      </button>
+      <p className="mt-1 mb-5 text-slate-600">Please try again.</p>
+      <Button onClick={loadUser}>Try again</Button>
     </div>
   )
 }

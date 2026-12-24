@@ -1,3 +1,4 @@
+import Button from '../components/Button.jsx'
 import { useSession } from '../stores/session.js'
 
 // Temporary. Phase 5 replaces it with the real pages.
@@ -7,15 +8,9 @@ export default function HomePage() {
 
   return (
     <>
-      <p className="break-words">{user.email}</p>
-      <p className="mt-4 text-slate-600">Your vehicles will appear here.</p>
-      <button
-        type="button"
-        onClick={logOut}
-        className="mt-5 min-h-11 w-full cursor-pointer rounded-lg bg-slate-900 px-4 font-medium text-white hover:bg-slate-700"
-      >
-        Log out
-      </button>
+      <p className="font-medium break-words">{user.email}</p>
+      <p className="mt-1 mb-5 text-slate-600">Your vehicles will appear here.</p>
+      <Button onClick={logOut}>Log out</Button>
     </>
   )
 }

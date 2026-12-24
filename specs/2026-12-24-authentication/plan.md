@@ -65,7 +65,7 @@ Registering already returns a token, so hashing and tokens are both in this grou
 
 ## 6. Pages (3b)
 
-1. Finish the three pages: phone-first layout, the button to show the password, the sending state, all error messages, and the marks for password managers. The form that login and registration share goes into `frontend/src/components/AuthForm.jsx`.
+1. Finish the three pages: phone-first layout, the button to show the password, the sending state, all error messages, and the marks for password managers. The form that login and registration share goes into `frontend/src/components/AuthForm.jsx`, and the button that all pages share into `frontend/src/components/Button.jsx`.
 2. Update the README: what the app can do so far, and what opens at the start instead of the status page.
 3. Run lint and build, then try every state at phone and desktop width.
 

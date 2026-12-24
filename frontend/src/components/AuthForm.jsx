@@ -1,0 +1,100 @@
+import { useId, useState } from 'react'
+import Button from './Button.jsx'
+
+const INPUT_STYLE =
+  'min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3'
+
+// The form that login and registration share.
+// - isNewPassword: the user chooses a password instead of entering an old one
+// - errors: the message for each status code that has its own explanation
+// - children: the link to the other page
+export default function AuthForm({
+  title,
+  sendingText,
+  isNewPassword = false,
+  errors,
+  onSubmit,
+  children,
+}) {
+  const id = useId()
+  const [isSending, setIsSending] = useState(false)
+  const [isPasswordShown, setIsPasswordShown] = useState(false)
+  const [error, setError] = useState(null)
+
+  async function submit(event) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    setIsSending(true)
+    setError(null)
+    try {
+      // After a success, the app shows another page instead of this form.
+      await onSubmit(form.get('email'), form.get('password'))
+    } catch ({ status }) {
+      setError(errors[status] ?? "We can't reach the server. Please try again.")
+      setIsSending(false)
+    }
+  }
+
+  return (
+    <form onSubmit={submit}>
+      <h2 className="text-lg font-medium">{title}</h2>
+
+      <label htmlFor={`${id}-email`} className="mt-4 mb-1 block">
+        Email
+      </label>
+      {/* Password managers save the email as the username. */}
+      <input
+        id={`${id}-email`}
+        name="email"
+        type="email"
+        autoComplete="username"
+        required
+        className={INPUT_STYLE}
+      />
+
+      <label htmlFor={`${id}-password`} className="mt-4 mb-1 block">
+        Password
+      </label>
+      <div className="relative">
+        <input
+          id={`${id}-password`}
+          name="password"
+          type={isPasswordShown ? 'text' : 'password'}
+          autoComplete={isNewPassword ? 'new-password' : 'current-password'}
+          autoCapitalize="none"
+          spellCheck={false}
+          required
+          minLength={isNewPassword ? 8 : undefined}
+          aria-describedby={isNewPassword ? `${id}-hint` : undefined}
+          className={`${INPUT_STYLE} pr-18`}
+        />
+        <button
+          type="button"
+          onClick={() => setIsPasswordShown(!isPasswordShown)}
+          aria-label={isPasswordShown ? 'Hide password' : 'Show password'}
+          className="absolute inset-y-0 right-0 w-16 cursor-pointer rounded-lg text-sm font-medium text-slate-700 hover:text-slate-900"
+        >
+          {isPasswordShown ? 'Hide' : 'Show'}
+        </button>
+      </div>
+      {isNewPassword && (
+        <p id={`${id}-hint`} className="mt-1 text-sm text-slate-600">
+          At least 8 characters
+        </p>
+      )}
+
+      {error && (
+        <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-red-800">
+          {error}
+        </p>
+      )}
+
+      <div className="mt-5">
+        <Button type="submit" disabled={isSending}>
+          {isSending ? sendingText : title}
+        </Button>
+      </div>
+      <p className="mt-3 text-slate-600">{children}</p>
+    </form>
+  )
+}
