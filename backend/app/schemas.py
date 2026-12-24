@@ -1,6 +1,6 @@
 from datetime import date
 from decimal import Decimal
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 
 from pydantic import (
     AfterValidator,
@@ -11,6 +11,7 @@ from pydantic import (
     StringConstraints,
     ValidationInfo,
     field_validator,
+    model_validator,
 )
 
 from app import dates
@@ -37,6 +38,10 @@ Text = Annotated[
 ]
 ShortText = Annotated[Text, Field(min_length=1, max_length=100)]
 LicensePlate = Annotated[Text, Field(min_length=1, max_length=20)]
+# An empty note, or one with only spaces, counts as no note.
+Note = Annotated[
+    Text, Field(max_length=2_000), AfterValidator(lambda text: text or None)
+]
 
 # The largest number that fits into an integer column.
 Id = Annotated[int, Field(ge=1, le=2_147_483_647)]
@@ -157,3 +162,33 @@ class ItemResponse(BaseModel):
     due_mileage: int | None
     days_left: int | None
     km_left: int | None
+
+
+class ServiceInput(BaseModel):
+    date: EntryDate
+    mileage: Mileage
+    price: Price | None = None
+    note: Note | None = None
+    # A set, so an id that is sent twice counts once.
+    item_ids: set[Id] = set()
+
+    @model_validator(mode="after")
+    def refuse_without_item_and_note(self) -> Self:
+        if not self.item_ids and self.note is None:
+            raise ValueError("A service needs at least one item or a note")
+        return self
+
+
+class ServiceItemResponse(BaseModel):
+    id: int
+    name: str
+    is_deleted: bool
+
+
+class ServiceResponse(BaseModel):
+    id: int
+    date: date
+    mileage: int
+    price: Decimal | None
+    note: str | None
+    items: list[ServiceItemResponse]

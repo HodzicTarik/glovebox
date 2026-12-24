@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import settings
-from app.routers import auth, health, items, mileage, vehicles
+from app.routers import auth, health, items, mileage, services, vehicles
 
 API_PREFIX = "/api"
 
@@ -29,6 +29,7 @@ app.include_router(auth.router, prefix=API_PREFIX)
 app.include_router(vehicles.router, prefix=API_PREFIX)
 app.include_router(mileage.router, prefix=API_PREFIX)
 app.include_router(items.router, prefix=API_PREFIX)
+app.include_router(services.router, prefix=API_PREFIX)
 
 
 @app.exception_handler(RequestValidationError)
