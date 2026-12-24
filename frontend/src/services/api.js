@@ -87,6 +87,16 @@ export const deleteVehicle = (vehicleId) =>
 export const getItems = (vehicleId) =>
   request('GET', `/vehicles/${vehicleId}/items`)
 
+// A deleted item with the same name and kind comes back instead.
+export const createItem = (vehicleId, item) =>
+  request('POST', `/vehicles/${vehicleId}/items`, item)
+
+export const changeItem = (vehicleId, itemId, item) =>
+  request('PUT', `/vehicles/${vehicleId}/items/${itemId}`, item)
+
+export const deleteItem = (vehicleId, itemId) =>
+  request('DELETE', `/vehicles/${vehicleId}/items/${itemId}`)
+
 // The entries come with the newest first and don't contain the services.
 export const getMileageEntries = (vehicleId) =>
   request('GET', `/vehicles/${vehicleId}/mileage`)

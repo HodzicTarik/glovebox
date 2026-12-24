@@ -50,6 +50,7 @@ How it works:
 - [ ] The field for the mileage is empty at the start, and the last entry stands below it.
 - [ ] Today's date is right when the browser is in a time zone where it is already or still another day.
 - [ ] "84.000" is refused as a mileage, and tomorrow can't be chosen.
+- [ ] The form for a mileage refuses 31 December 1899 and a year typed as "27", and accepts 1 January 1900.
 - [ ] With 5 entries there is no button to show all. With 6 there is one, and it shows all of them.
 
 ### 5b Items and statuses
@@ -64,6 +65,7 @@ How it works:
 - [ ] A new vehicle says "Nothing overdue or due soon" on its card.
 - [ ] Both kinds of items can be added, edited and deleted, also those from the default list.
 - [ ] An interval can be set and removed again. An expiry item can be renewed with a new date and price.
+- [ ] The form for an expiry item refuses 31 December 1899 and a year typed as "27", and accepts 1 January 1900.
 - [ ] A name that is taken shows the sentence of the API.
 - [ ] The prices 62.50 and 62,50 are both saved as €62.50.
 - [ ] A vehicle without items says so.
@@ -72,6 +74,7 @@ How it works:
 
 - [ ] A service can be logged with items, and with only a note. Without both, the form says what is missing and sends nothing.
 - [ ] Only regular items can be ticked.
+- [ ] The form for a service refuses 31 December 1899 and a year typed as "27", and accepts 1 January 1900.
 - [ ] After logging, editing or deleting a service, the vehicle page shows the new statuses.
 - [ ] The demo Golf's service with "Wiper blades" shows this item as ticked and "(deleted)". Changing only the price keeps it.
 - [ ] After unticking "Wiper blades" and saving, it is gone from this service and from the form.

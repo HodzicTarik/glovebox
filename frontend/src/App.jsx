@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
 import { Band } from './components/Layout.jsx'
 import PageState from './components/PageState.jsx'
+import ItemFormPage from './pages/ItemFormPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import MileageFormPage from './pages/MileageFormPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
@@ -32,6 +33,11 @@ function LoggedInRoutes() {
       <Route
         path="/vehicles/:vehicleId/mileage/new"
         element={<MileageFormPage />}
+      />
+      <Route path="/vehicles/:vehicleId/items/new" element={<ItemFormPage />} />
+      <Route
+        path="/vehicles/:vehicleId/items/:itemId/edit"
+        element={<ItemFormPage />}
       />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

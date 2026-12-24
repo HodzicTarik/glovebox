@@ -406,6 +406,7 @@ I was not asked about these. They count as decided once I approve this file.
 - After a vehicle was deleted, the back button can lead to its old address. The page then says that the vehicle doesn't exist.
 - Every page starts at the top, also after going back.
 - "Today" in the forms is the date in Europe/Sarajevo, like in the API. Later dates can't be chosen for a mileage or a service.
+- The forms for a mileage, an item and a service refuse dates before 1 January 1900. If someone types only "27" as the year, Chrome reads it as the year 27 and calls it valid. 1900 is also the first year that a vehicle can have.
 - The months have a fixed short name with three letters. The browser's own British format would write "24 Sept 2026".
 - A date field looks the way the browser shows it, for example 24/12/2026. An app can't change that.
 - The mileage, the intervals and the year accept only digits. "84.000" is refused with a hint, because a number field would read it as 84.
@@ -436,3 +437,5 @@ From the phase 4 spec: a 204 has no content, but the shared function in `fronten
 Not tried yet: the calls with `PUT` and `DELETE` from the browser.
 
 For phase 6: the confirmation for an item already speaks of reminders, although the first emails come in phase 6.
+
+For phase 7: only the forms refuse dates before 1 January 1900. The API itself still accepts them, so the MCP server has to keep this in mind.

@@ -33,6 +33,10 @@ export const FUEL_TYPES = {
   other: 'Other',
 }
 
+// The first date that a form accepts. If someone types only 27 as the year,
+// browsers read it as the year 27, and the API would save it.
+export const FIRST_DATE = '1900-01-01'
+
 // Today's date as the API sees it, for example 2026-12-24.
 export const getToday = () => API_DATE.format(new Date())
 

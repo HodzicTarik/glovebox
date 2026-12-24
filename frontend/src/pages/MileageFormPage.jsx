@@ -3,7 +3,7 @@ import Field from '../components/Field.jsx'
 import Form from '../components/Form.jsx'
 import Layout from '../components/Layout.jsx'
 import PageState from '../components/PageState.jsx'
-import { formatLastEntry, getToday } from '../format.js'
+import { FIRST_DATE, formatLastEntry, getToday } from '../format.js'
 import { useLoad } from '../hooks/useLoad.js'
 import { enterMileage, getVehicle } from '../services/api.js'
 
@@ -40,6 +40,7 @@ export default function MileageFormPage() {
         name="date"
         type="date"
         defaultValue={getToday()}
+        min={FIRST_DATE}
         max={getToday()}
         required
       />

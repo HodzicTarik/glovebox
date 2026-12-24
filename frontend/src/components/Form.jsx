@@ -19,6 +19,7 @@ function explain({ status, sentence }) {
 // - backTo: where it leads if it was opened directly, without a page before it
 // - onSave: gets the FormData and returns the promise of the API call
 // - onSaved: gets the answer of the API and replaces going back
+// - onNotFound: runs when saving gives 404, if it is about more than a vehicle
 // - deletion: adds a red button, as { label, question, explanation, onDelete,
 //   onDeleted }
 export default function Form({
@@ -27,6 +28,7 @@ export default function Form({
   backTo,
   onSave,
   onSaved,
+  onNotFound,
   deletion,
   children,
 }) {
@@ -61,7 +63,8 @@ export default function Form({
     try {
       answer = await onSave(fields)
     } catch (saveError) {
-      setError(saveError)
+      if (saveError.status === 404 && onNotFound) onNotFound()
+      else setError(saveError)
       setIsSaving(false)
       return
     }
@@ -70,7 +73,7 @@ export default function Form({
     else leave()
   }
 
-  // What the form is about was deleted in the meantime, so it can't be saved.
+  // The vehicle was deleted in the meantime, so the form can't be saved.
   if (error?.status === 404) {
     return (
       <Layout>

@@ -5,7 +5,7 @@ export function NotFound({ what, to, children }) {
   return (
     <div role="alert">
       <h2 className="mb-1 text-heading font-semibold">This {what} doesn't exist.</h2>
-      <Button look="link" to={to}>
+      <Button look="link" to={to} className="wrap-anywhere">
         {children}
       </Button>
     </div>

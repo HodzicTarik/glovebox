@@ -16,6 +16,16 @@ function Reason({ item, vehicleId }) {
   )
 }
 
+// All of them open the edit page of the item.
+function getLinkText({ kind, status, expiry_date, interval_km, interval_months }) {
+  if (kind === 'expiry') {
+    if (expiry_date === null) return 'Set expiry date'
+    return status === 'overdue' || status === 'due_soon' ? 'Renew' : 'Edit'
+  }
+  const hasInterval = interval_km !== null || interval_months !== null
+  return hasInterval ? 'Edit' : 'Set interval'
+}
+
 // The maintenance items of a vehicle, with the most urgent ones first.
 export default function ItemList({ vehicle, items }) {
   if (items.length === 0) {
@@ -42,7 +52,16 @@ export default function ItemList({ vehicle, items }) {
               ))}
             </div>
           </div>
-          <StatusLabel status={item.status} />
+          <div className="flex shrink-0 flex-col items-end text-sm/5.25">
+            <StatusLabel status={item.status} />
+            <Button
+              look="link"
+              to={`/vehicles/${vehicle.id}/items/${item.id}/edit`}
+              aria-label={`${getLinkText(item)}: ${item.name}`}
+            >
+              {getLinkText(item)}
+            </Button>
+          </div>
         </li>
       ))}
     </ul>

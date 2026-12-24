@@ -38,10 +38,14 @@ function TodaysMileage({ mileage }) {
 }
 
 // A white area with its title above it.
-function Section({ title, children }) {
+// - link: stands on the right in the line of the title
+function Section({ title, link, children }) {
   return (
     <section>
-      <h2 className="mb-3 text-heading font-semibold">{title}</h2>
+      <div className="mb-3 flex items-baseline justify-between gap-4">
+        <h2 className="text-heading font-semibold">{title}</h2>
+        {link}
+      </div>
       <div className="rounded-lg bg-white px-4 py-1 lg:px-5">{children}</div>
     </section>
   )
@@ -98,7 +102,14 @@ export default function VehiclePage() {
   return (
     <Layout title={band}>
       <div className="mt-2 grid gap-7 lg:grid-cols-[1.55fr_1fr] lg:gap-6">
-        <Section title="Maintenance">
+        <Section
+          title="Maintenance"
+          link={
+            <Button look="link" to={`${address}/items/new`} className="text-sm">
+              Add an item
+            </Button>
+          }
+        >
           <ItemList vehicle={vehicle} items={items} />
         </Section>
         <Section title="Mileage entries">
