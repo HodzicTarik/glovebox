@@ -4,21 +4,41 @@ const TIMEOUT_MS = 10_000
 // The name under which the browser keeps the login token in localStorage.
 export const TOKEN_KEY = 'glovebox-token'
 
-// status is the status code of the response, or null if there was no answer.
+// - status: the status code of the response, or null if there was no answer
+// - sentence: the explanation of the API, or null if there is none
 export class ApiError extends Error {
-  constructor(status) {
+  constructor(status, sentence = null) {
     super(status ? `The API answered with ${status}` : "The API didn't answer")
     this.name = 'ApiError'
     this.status = status
+    this.sentence = sentence
   }
 }
 
-// Sends the token if there is one. Returns the JSON of the response and throws
-// an ApiError for everything that isn't a success.
-async function request(method, path, body) {
+// The session sets this function, because it can't be imported here: it already
+// imports this file.
+let handleRefusedLogin = () => {}
+export const onRefusedLogin = (handler) => {
+  handleRefusedLogin = handler
+}
+
+// A 422 has a list of errors instead of a sentence.
+async function readSentence(response) {
+  try {
+    const { detail } = await response.json()
+    return typeof detail === 'string' ? detail : null
+  } catch {
+    return null
+  }
+}
+
+// Returns the JSON of the response, or null if it has no content. Throws an
+// ApiError for everything that isn't a success.
+// - needsLogin: the call sends the token, and a 401 logs the user out
+async function request(method, path, body, needsLogin = true) {
   const headers = {}
   // Read again for every call, because another tab may have logged out.
-  const token = localStorage.getItem(TOKEN_KEY)
+  const token = needsLogin && localStorage.getItem(TOKEN_KEY)
   if (token) headers.Authorization = `Bearer ${token}`
   if (body) headers['Content-Type'] = 'application/json'
 
@@ -33,16 +53,32 @@ async function request(method, path, body) {
   } catch {
     throw new ApiError(null)
   }
-  if (!response.ok) throw new ApiError(response.status)
-  return response.json()
+  if (!response.ok) {
+    if (response.status === 401 && needsLogin) handleRefusedLogin()
+    throw new ApiError(response.status, await readSentence(response))
+  }
+  return response.status === 204 ? null : response.json()
 }
 
-// Both return { access_token }.
+// Both return { access_token }. A wrong password also gives 401, but it must not
+// log out another tab.
 export const register = (email, password) =>
-  request('POST', '/auth/register', { email, password })
+  request('POST', '/auth/register', { email, password }, false)
 
 export const logIn = (email, password) =>
-  request('POST', '/auth/login', { email, password })
+  request('POST', '/auth/login', { email, password }, false)
 
 // Returns { email }.
 export const getMe = () => request('GET', '/auth/me')
+
+export const getVehicles = () => request('GET', '/vehicles')
+
+export const getVehicle = (vehicleId) => request('GET', `/vehicles/${vehicleId}`)
+
+export const createVehicle = (vehicle) => request('POST', '/vehicles', vehicle)
+
+export const changeVehicle = (vehicleId, vehicle) =>
+  request('PUT', `/vehicles/${vehicleId}`, vehicle)
+
+export const deleteVehicle = (vehicleId) =>
+  request('DELETE', `/vehicles/${vehicleId}`)

@@ -43,7 +43,7 @@ How it works:
 ### 5a Vehicles and mileage
 
 - [ ] A vehicle can be added, edited and deleted. After deleting it, My vehicles opens without it.
-- [ ] A card shows the name, year, license plate and today's mileage.
+- [ ] A card shows the name, the license plate and the year in one line, and today's mileage.
 - [ ] Each of the four situations under "Today's mileage" shows the text in the table, on the card and on the vehicle page.
 - [ ] A mileage can be entered for today and for a past date. A second one for the same date replaces the first.
 - [ ] A mileage that doesn't fit shows the sentence of the API, with dates like 1 Oct 2026. The form keeps the input.
@@ -57,7 +57,8 @@ How it works:
 - [ ] The items of the demo Golf have the order, labels, lines and links from the table in `requirements.md`.
 - [ ] The items of the demo Yaris have the statuses from the phase 2 spec, and each unknown item says why.
 - [ ] When the mileage can't be calculated, an item that is overdue because of its date but hasn't reached its kilometers says "Due at". It says "Was due at" only if the last mileage entry is higher than the due mileage.
-- [ ] The cards say "2 overdue" and "3 due soon" for the Golf, and "1 due soon" for the Yaris.
+- [ ] The cards of the demo Golf and the demo Yaris list the items from `requirements.md`, with their labels and in the same order as on the vehicle page.
+- [ ] A card with 3 overdue or due soon items shows all of them and no "more". With 4, it shows three and "and 1 more".
 - [ ] A new vehicle says "Nothing overdue or due soon" on its card.
 - [ ] Both kinds of items can be added, edited and deleted, also those from the default list.
 - [ ] An interval can be set and removed again. An expiry item can be renewed with a new date and price.
@@ -99,7 +100,9 @@ How it works:
 - [ ] The license plate looks the same on every page and comes from one component.
 - [ ] At 1920 px, the content of the header, My vehicles and the page of a vehicle are 1024 px wide. Every form of a logged-in page is 576 px wide and centered.
 - [ ] At 1024 px, the page of a vehicle has the items on the left with two thirds, and the past services and mileage entries on the right with one third. At 1023 px it has one column in the order from `requirements.md`.
-- [ ] My vehicles has one column of cards at 375 px and two at 1280 px.
+- [ ] The cards on My vehicles are in one column at 375 px and 1280 px, each as wide as the page.
+- [ ] At 1024 px, a card has the overdue and due soon items in its right half. At 1023 px, they are under the mileage.
+- [ ] "Add a vehicle" is on the right in the line of the title. Without vehicles, it is below "No vehicles yet. Add your first one." and appears only once.
 - [ ] "Glovebox" in the header is espresso, bold and not underlined, and leads to My vehicles.
 - [ ] No page scrolls sideways at 375 px and 1024 px, also with a name of 100 characters without spaces and a plate of 20 characters.
 - [ ] Every page can be used with only the keyboard, the focus is always visible, and every field has a label.

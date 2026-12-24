@@ -14,7 +14,7 @@ The pages for vehicles, mileage, maintenance items and services. After this phas
 5b, vehicle page with items and statuses:
 
 - The items on the page of a vehicle, with the most urgent ones first
-- The number of overdue and due soon items on My vehicles
+- The overdue and due soon items on the cards of My vehicles
 - The forms to add and edit an item
 
 5c, logging a service:
@@ -55,7 +55,7 @@ These were open:
 | Where are the delete buttons? | On the edit page of a vehicle, item or service. A mileage entry has no edit page, so its button is in the list. |
 | How does the confirmation look? | A small window over the page. All four kinds use the same component. |
 | What can the owner tap on an item? | One link that says what to do: "Set expiry date", "Renew", "Set interval" or "Edit". All of them open the edit page. |
-| What does a card show when nothing is overdue or due soon? | "Nothing overdue or due soon" in gray. A label appears only for a count above zero. |
+| What does a card show about its items? | The overdue and due soon items by name, each with its status label, because numbers alone don't say what is urgent. It shows at most three, and then, for example, "and 2 more". If there are none, it says "Nothing overdue or due soon" in gray. |
 | What is filled in when a form for a mileage or a service opens? | Only today's date. The last entry stands below the empty mileage field, so nobody saves an estimate as a real entry by accident. |
 | Where is the loaded data kept? | Every page loads its own data with one shared hook, so a status is never outdated after a save. Zustand stays for the login, which all pages share. |
 | How many pull requests? | One, after 5c. |
@@ -64,7 +64,7 @@ These were open:
 
 | Address | Page | Part |
 |---|---|---|
-| `/` | My vehicles | 5a, counts in 5b |
+| `/` | My vehicles | 5a, items on the cards in 5b |
 | `/vehicles/new` | Add a vehicle | 5a |
 | `/vehicles/:vehicleId` | Vehicle | 5a mileage, 5b items, 5c services |
 | `/vehicles/:vehicleId/edit` | Edit vehicle | 5a |
@@ -102,11 +102,11 @@ After an error, a form keeps what the user typed. If a page needs several calls,
 
 | | |
 |---|---|
-| Shows | A card for each vehicle, in the order they were added: make and model, year, license plate, today's mileage, and from 5b the labels "1 overdue" and "3 due soon". Below the cards: "Logged in as demo@example.com". |
+| Shows | The title "My vehicles", with the button "Add a vehicle" on the right in the same line. Below it, a card for each vehicle, in the order they were added: make and model, the license plate and the year in one line, today's mileage, and from 5b the overdue and due soon items as described under "Texts". Below the cards: "Logged in as demo@example.com". |
 | Actions | Open a vehicle by tapping its card. Add a vehicle. |
 | API calls | `GET /api/vehicles`, from 5b also `GET .../items` for each vehicle |
 | Loading | "Loading…" |
-| Empty | "No vehicles yet. Add your first one." with the button to add it |
+| Empty | "No vehicles yet. Add your first one." with the button below this text and not in the line of the title |
 | Errors | as shared |
 
 ### Add a vehicle
@@ -225,7 +225,7 @@ In all examples, today is 24 December 2026.
 | `last_entry` is empty | No mileage yet | No mileage yet |
 | `today` is filled, `is_estimated` is `true` | About 85,000 km | About 85,000 km, and below: "Estimated. Last entry: 84,800 km on 19 Dec 2026" |
 | `today` is filled, `is_estimated` is `false` | 50,390 km | 50,390 km, and below: "Last entry: 50,390 km on 14 Dec 2026" |
-| `today` is empty, `last_entry` is filled | We can't calculate this. Enter your mileage. | the same, and below: "Last entry: 121,000 km on 15 Oct 2026" |
+| `today` is empty, `last_entry` is filled | We can't calculate today's mileage. Please enter it. | the same, and below: "Last entry: 121,000 km on 15 Oct 2026" |
 
 ### An item on the vehicle page
 
@@ -256,7 +256,7 @@ An item that is unknown also says why. The reasons are the ones from the phase 4
 |---|---|
 | Expiry item | No expiry date |
 | Regular item, `last_done_on` is empty | Never done |
-| Regular item, `last_done_on` is filled | We can't calculate this. Enter your mileage. The second sentence is a link to the form. |
+| Regular item, `last_done_on` is filled | We can't calculate today's mileage. Please enter it. The second sentence is a link to the form. |
 
 The first row that matches decides the link:
 
@@ -269,7 +269,7 @@ The first row that matches decides the link:
 
 ### Example: the items of the demo Golf
 
-This is the order on the page. The card on My vehicles says "2 overdue" and "3 due soon".
+This is the order on the page.
 
 | Item | Label | Lines | Link |
 |---|---|---|---|
@@ -284,7 +284,22 @@ This is the order on the page. The card on My vehicles says "2 overdue" and "3 d
 | Engine oil and filter | OK | 274 days left, due 24 Sep 2027. About 11,400 km left, due at 96,400 km. Based on an estimated mileage. Last done 24 Sep 2026 at 81,400 km | Edit |
 | Insurance | OK | 200 days left, expires 12 Jul 2027. Last price €640.00 | Edit |
 
-The card of the demo Yaris says "1 due soon". On its page, Brake pads come first with "Due at 121,500 km".
+On the page of the demo Yaris, Brake pads come first with "Due at 121,500 km".
+
+### The items on a card
+
+A card on My vehicles lists the overdue and due soon items in the same order as the vehicle page. Each one has its name and its label, without the other lines and without a link.
+
+| Items that are overdue or due soon | What the card shows |
+|---|---|
+| none | Nothing overdue or due soon |
+| 1 to 3 | all of them |
+| 4 or more | the first three, and below them, for example, "and 2 more" |
+
+| Card | Items |
+|---|---|
+| Demo Golf | Brake fluid: Overdue. Motorway vignette: Overdue. Cabin filter: Due soon. And below: "and 2 more" |
+| Demo Yaris | Brake pads: Due soon |
 
 ### Confirmations
 
@@ -335,7 +350,7 @@ Everything else comes from Tailwind's own palette. The gray is stone instead of 
 | `unknown` | Unknown | stone-100 with stone-700 text |
 | `none` | No interval | stone-100 with stone-700 text |
 
-- The status colors are used only for statuses, which includes the counts on the cards. Red is also for errors and delete buttons.
+- The status colors are used only for statuses, on the vehicle page and on the cards. Red is also for errors and delete buttons.
 - There are no gradients, shadows, emoji or decorative icons.
 - The pages are designed for phones first.
 
@@ -344,7 +359,7 @@ Everything else comes from Tailwind's own palette. The gray is stone instead of 
 | Part | Width | Columns |
 |---|---|---|
 | Header | The content is at most 1024 px. The white bar goes across the whole window. | |
-| My vehicles | at most 1024 px | One column of cards on a phone, two on a desktop |
+| My vehicles | at most 1024 px | The cards are always in one column, each as wide as the page. From `lg` on, a card has two halves: the name, license plate, year and mileage on the left, the overdue and due soon items on the right. Below `lg`, the items are under the mileage. |
 | Vehicle | at most 1024 px | One column. From Tailwind's `lg` breakpoint on, which is a window of 1024 px, there are two columns below today's mileage: the items on the left with two thirds, the past services and the mileage entries on the right with one third. |
 | Every form | at most 576 px and centered | One column |
 
@@ -354,7 +369,7 @@ Below `lg`, the page of a vehicle keeps the order from its table under "Pages". 
 
 Nothing is missing, and the backend stays unchanged. Three things take a small step in the frontend:
 
-- The list of vehicles has no number of overdue and due soon items. My vehicles loads the items of every vehicle and counts them. With two cars, these are three calls.
+- The list of vehicles doesn't contain the items. My vehicles loads the items of every vehicle and takes the overdue and due soon ones. With two cars, these are three calls.
 - The 409 for a mileage that doesn't fit has dates like `2026-10-01`. The app changes them to the look of all other dates, so the sentence reads "The mileage has to be between 82,000 km (1 Oct 2026) and 84,000 km (1 Dec 2026)."
 - There is no endpoint for a single item or service. The edit pages load the list and take the right one from it.
 

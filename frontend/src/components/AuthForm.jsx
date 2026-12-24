@@ -1,8 +1,6 @@
 import { useId, useState } from 'react'
 import Button from './Button.jsx'
-
-const INPUT_STYLE =
-  'min-h-11 w-full rounded-lg border border-stone-500 bg-white px-3'
+import { FIELD_STYLE } from './Field.jsx'
 
 // The form that login and registration share.
 // - isNewPassword: the user chooses a password instead of entering an old one
@@ -49,7 +47,7 @@ export default function AuthForm({
         type="email"
         autoComplete="username"
         required
-        className={INPUT_STYLE}
+        className={FIELD_STYLE}
       />
 
       <label htmlFor={`${id}-password`} className="mt-4 mb-1 block">
@@ -66,7 +64,7 @@ export default function AuthForm({
           required
           minLength={isNewPassword ? 8 : undefined}
           aria-describedby={isNewPassword ? `${id}-hint` : undefined}
-          className={`${INPUT_STYLE} pr-18`}
+          className={`${FIELD_STYLE} pr-18`}
         />
         <button
           type="button"

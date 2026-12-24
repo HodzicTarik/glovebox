@@ -21,8 +21,8 @@ export const useSession = create((set, get) => ({
     try {
       set({ status: 'loggedIn', user: await api.getMe() })
     } catch (error) {
-      if (error.status === 401) get().logOut()
-      else set({ status: 'error' })
+      // After a 401, the user is already logged out.
+      if (error.status !== 401) set({ status: 'error' })
     }
   },
 
@@ -44,3 +44,5 @@ export const useSession = create((set, get) => ({
     set({ status: 'loggedOut', user: null })
   },
 }))
+
+api.onRefusedLogin(() => useSession.getState().logOut())

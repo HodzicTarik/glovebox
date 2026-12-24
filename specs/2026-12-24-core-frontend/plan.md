@@ -38,7 +38,7 @@ All paths without a folder in front are in `frontend/src/`.
    - `components/LicensePlate.jsx`
    - `components/Field.jsx`: a label with its field and a hint
    - `components/Form.jsx`: sending, error messages, Save and Cancel, and going back after saving. It is at most 576 px wide and centered.
-5. Create `pages/VehiclesPage.jsx` and `pages/VehicleFormPage.jsx`, and add their routes. `pages/HomePage.jsx` is removed. Until group 4, saving a new vehicle leads to My vehicles.
+5. Create `pages/VehiclesPage.jsx` with the cards in one column, and `pages/VehicleFormPage.jsx`, and add their routes. `pages/HomePage.jsx` is removed. Until group 4, saving a new vehicle leads to My vehicles.
 6. Run lint and build, then try both pages with all their states.
 
 **Commit:** My vehicles and adding a vehicle.
@@ -58,10 +58,10 @@ All paths without a folder in front are in `frontend/src/`.
 ## 5. Items and statuses (5b)
 
 1. Add the call that lists the items to `services/api.js`.
-2. Create `components/StatusLabel.jsx`. The cards use it too, with a number.
-3. Create `components/ItemList.jsx`: the order, the lines and the link of each item, as in the tables under "Texts" in `requirements.md`.
-4. Add the items to `pages/VehiclePage.jsx`, and the counts to `pages/VehiclesPage.jsx`. Until group 6, the items have no link.
-5. Put the page of a vehicle in two columns from the `lg` breakpoint on: the items on the left, the mileage entries on the right.
+2. Create `components/StatusLabel.jsx`. The cards use it too.
+3. Create `components/ItemList.jsx`: the order, the lines and the link of each item, as in the tables under "Texts" in `requirements.md`. The cards use the same order.
+4. Add the items to `pages/VehiclePage.jsx`. Until group 6, they have no link. Add the overdue and due soon items to the cards in `pages/VehiclesPage.jsx`, at most three by name.
+5. From the `lg` breakpoint on, put the page of a vehicle in two columns, with the items on the left and the mileage entries on the right, and split each card on My vehicles in two halves, with the items on the right.
 6. Run lint and build, then compare both demo cars with `requirements.md`.
 
 **Commit:** the items with their statuses.
