@@ -1,1 +1,55 @@
 @import "tailwindcss";
+
+/* All other colors and sizes come from Tailwind. */
+@theme {
+  --color-canvas: #f7f5f1;
+  --color-espresso: #3d2b1f;
+  --color-caramel: #8a5a2b;
+  --color-sand: #f1ece4;
+  --color-line: #eae4db;
+
+  /* 24, 18, 17 and 15 px */
+  --text-title: 1.5rem;
+  --text-title--line-height: 2rem;
+  --text-heading: 1.125rem;
+  --text-heading--line-height: 1.6875rem;
+  --text-logo: 1.0625rem;
+  --text-logo--line-height: 1.5rem;
+  --text-label: 0.9375rem;
+  --text-label--line-height: 1.375rem;
+}
+
+/* On a big screen, a title has 28 px. */
+@layer theme {
+  :root {
+    @variant lg {
+      --text-title: 1.75rem;
+      --text-title--line-height: 2.25rem;
+    }
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-canvas text-stone-900;
+  }
+
+  /* The same outline for every button, link and field. */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-caramel;
+  }
+}
+
+/* A link is only as high as its text. On a phone, this makes the area to tap
+   at least 44 px high without moving anything. */
+@utility tap-area {
+  position: relative;
+
+  @variant max-lg {
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -0.75rem 0;
+    }
+  }
+}

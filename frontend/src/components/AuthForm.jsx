@@ -1,8 +1,6 @@
 import { useId, useState } from 'react'
 import Button from './Button.jsx'
-
-const INPUT_STYLE =
-  'min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3'
+import { FIELD_STYLE, LABEL_STYLE } from './Field.jsx'
 
 // The form that login and registration share.
 // - isNewPassword: the user chooses a password instead of entering an old one
@@ -37,9 +35,9 @@ export default function AuthForm({
 
   return (
     <form onSubmit={submit}>
-      <h2 className="text-lg font-medium">{title}</h2>
+      <h2 className="text-heading font-bold">{title}</h2>
 
-      <label htmlFor={`${id}-email`} className="mt-4 mb-1 block">
+      <label htmlFor={`${id}-email`} className={LABEL_STYLE}>
         Email
       </label>
       {/* Password managers save the email as the username. */}
@@ -49,10 +47,10 @@ export default function AuthForm({
         type="email"
         autoComplete="username"
         required
-        className={INPUT_STYLE}
+        className={FIELD_STYLE}
       />
 
-      <label htmlFor={`${id}-password`} className="mt-4 mb-1 block">
+      <label htmlFor={`${id}-password`} className={LABEL_STYLE}>
         Password
       </label>
       <div className="relative">
@@ -66,19 +64,19 @@ export default function AuthForm({
           required
           minLength={isNewPassword ? 8 : undefined}
           aria-describedby={isNewPassword ? `${id}-hint` : undefined}
-          className={`${INPUT_STYLE} pr-18`}
+          className={`${FIELD_STYLE} pr-18`}
         />
         <button
           type="button"
           onClick={() => setIsPasswordShown(!isPasswordShown)}
           aria-label={isPasswordShown ? 'Hide password' : 'Show password'}
-          className="absolute inset-y-0 right-0 w-16 cursor-pointer rounded-lg text-sm font-medium text-slate-700 hover:text-slate-900"
+          className="absolute inset-y-0 right-0 w-16 cursor-pointer rounded-lg text-sm font-medium text-stone-700 hover:text-stone-900"
         >
           {isPasswordShown ? 'Hide' : 'Show'}
         </button>
       </div>
       {isNewPassword && (
-        <p id={`${id}-hint`} className="mt-1 text-sm text-slate-600">
+        <p id={`${id}-hint`} className="mt-1.25 text-sm text-stone-600">
           At least 8 characters
         </p>
       )}
@@ -94,7 +92,7 @@ export default function AuthForm({
           {isSending ? sendingText : title}
         </Button>
       </div>
-      <p className="mt-3 text-slate-600">{children}</p>
+      <p className="mt-3 text-stone-600">{children}</p>
     </form>
   )
 }

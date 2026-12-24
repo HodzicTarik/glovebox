@@ -54,9 +54,9 @@ Done when: CRUD endpoints for vehicles, maintenance items and services are valid
 
 ## Phase 5: Core frontend
 
-- [ ] 5a Vehicles and mileage
-- [ ] 5b Vehicle page with items and statuses
-- [ ] 5c Logging a service
+- [x] 5a Vehicles and mileage
+- [x] 5b Vehicle page with items and statuses
+- [x] 5c Logging a service
 
 Done when: everything from phase 4 can be done in the React app, on a phone and on a desktop, with loading and error states.
 

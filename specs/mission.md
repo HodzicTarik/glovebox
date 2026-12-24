@@ -65,7 +65,7 @@ Owners enter their mileage about once a month and with every service. They can a
 2. The current mileage is the entry with the latest date.
 3. The daily average is the distance between the oldest and newest entry of the last 12 months, divided by the days between them. It needs at least two entries that are 14 or more days apart. Newer owners have a shorter period.
 4. With an average, the app estimates today's mileage and labels it as an estimate. Without one, it uses the last entered mileage.
-5. If the last entry is older than 60 days, the app stops calculating and shows "We can't calculate this. Enter your mileage." Mileage-based items become unknown, unless the last entered mileage or the date already makes them due soon or overdue.
+5. If the last entry is older than 60 days, the app stops calculating and shows "We can't calculate today's mileage. Please enter it." Mileage-based items become unknown, unless the last entered mileage or the date already makes them due soon or overdue.
 6. Date-based intervals always work, with or without mileage.
 
 Status and estimated mileage are calculated from saved dates and readings. They are never stored.
