@@ -19,7 +19,9 @@ Each group ends in one commit. When a group is finished, Claude stops, says what
 3. Add to `backend/app/auth.py`: the dependency that returns the vehicle from the address if it belongs to the logged-in user, and answers 404 otherwise. All later routes use it.
 4. Add to `backend/app/schemas.py`: the shared types for texts and ids, and the input and response of a vehicle. The field `mileage` follows in group 4.
 5. Create `backend/app/routers/vehicles.py` with the five endpoints. A new vehicle gets the items from `backend/app/default_items.py`. Add the router to `backend/app/main.py`.
-6. Extend `backend/tests/conftest.py`: a fixture that sets today to 24 December 2026, the day of all examples.
+6. Extend the shared test code:
+   - `backend/tests/conftest.py`: a fixture that sets today to 24 December 2026, the day of all examples, and one with a client that is already logged in
+   - `backend/tests/helpers.py`: the function that lists all routes moves here from `test_protected_routes.py`, because `test_ownership.py` needs it too
 7. Create the tests:
    - `backend/tests/test_dates.py`: the day around midnight in winter and summer, and the ends of months
    - `backend/tests/test_vehicles.py`: the five endpoints

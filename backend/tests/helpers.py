@@ -1,8 +1,10 @@
 from datetime import date
 
+from fastapi.routing import iter_route_contexts
 from sqlalchemy import select
 
 from app.auth import create_token
+from app.main import app
 from app.models import MaintenanceItem, Service, User, Vehicle
 
 DAY = date(2026, 1, 15)
@@ -40,6 +42,17 @@ def new_service(vehicle: Vehicle, **changes) -> Service:
 
 def login_header(user: User) -> dict[str, str]:
     return {"Authorization": f"Bearer {create_token(user.id)}"}
+
+
+def get_all_routes() -> set[tuple[str, str]]:
+    """Return the method and path of every route, also of those not in the docs."""
+    return {
+        (method, route.path)
+        for route in iter_route_contexts(app.routes)
+        # A mounted app has no methods.
+        for method in route.methods or {"GET"}
+        if method != "HEAD"
+    }
 
 
 def save(session, row):

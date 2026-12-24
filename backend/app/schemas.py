@@ -1,6 +1,15 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, EmailStr, Field
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    StringConstraints,
+)
+
+from app.models import FUEL_TYPES
 
 # EmailStr also removes spaces around the address.
 Email = Annotated[EmailStr, AfterValidator(str.lower)]
@@ -8,6 +17,24 @@ NewPassword = Annotated[str, Field(min_length=8, max_length=128)]
 # A password that is too short is just a wrong password. The maximum stays,
 # because hashing a huge text would slow down the server.
 EnteredPassword = Annotated[str, Field(max_length=128)]
+
+
+def refuse_null_character(text: str) -> str:
+    """PostgreSQL can't save this character."""
+    if "\0" in text:
+        raise ValueError("The text can't contain the null character")
+    return text
+
+
+# Spaces around a text are removed before its length is checked.
+Text = Annotated[
+    str, StringConstraints(strip_whitespace=True), AfterValidator(refuse_null_character)
+]
+ShortText = Annotated[Text, Field(min_length=1, max_length=100)]
+LicensePlate = Annotated[Text, Field(min_length=1, max_length=20)]
+
+# The largest number that fits into an integer column.
+Id = Annotated[int, Field(ge=1, le=2_147_483_647)]
 
 
 class RegisterInput(BaseModel):
@@ -26,3 +53,22 @@ class TokenResponse(BaseModel):
 
 class UserResponse(BaseModel):
     email: str
+
+
+class VehicleInput(BaseModel):
+    make: ShortText
+    model: ShortText
+    year: Annotated[int, Field(ge=1900, le=2100)]
+    fuel_type: Literal[*FUEL_TYPES]
+    license_plate: LicensePlate
+
+
+class VehicleResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    make: str
+    model: str
+    year: int
+    fuel_type: str
+    license_plate: str
