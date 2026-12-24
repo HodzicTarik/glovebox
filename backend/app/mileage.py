@@ -7,7 +7,13 @@ from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app import dates
 from app.models import OdometerReading, Service, Vehicle
+
+# After this many days without an entry, today's mileage isn't calculated.
+MAX_DAYS_WITHOUT_ENTRY = 60
+# The daily average needs two entries that are at least this far apart.
+MIN_DAYS_FOR_AVERAGE = 14
 
 
 class Entry(NamedTuple):
@@ -18,6 +24,13 @@ class Entry(NamedTuple):
 
     def __str__(self) -> str:
         return f"{self.mileage:,} km ({self.date})"
+
+
+class VehicleMileage(NamedTuple):
+    last_entry: Entry | None = None
+    # Empty if it can't be calculated.
+    today: int | None = None
+    is_estimated: bool = False
 
 
 def get_entries(session: Session, vehicle: Vehicle) -> list[Entry]:
@@ -57,3 +70,29 @@ def check_mileage_fits(session: Session, vehicle: Vehicle, new: Entry) -> None:
     else:
         allowed = f"between {lower} and {upper}"
     raise HTTPException(status.HTTP_409_CONFLICT, f"The mileage has to be {allowed}")
+
+
+def calculate_mileage(entries: list[Entry], today: date) -> VehicleMileage:
+    """Return the last entry and today's mileage, estimated if possible."""
+    if not entries:
+        return VehicleMileage()
+
+    # If a day has several entries, the highest one counts.
+    days: dict[date, int] = {}
+    for mileage, day in entries:
+        days[day] = max(mileage, days.get(day, 0))
+    newest = max(days)
+    last_entry = Entry(days[newest], newest)
+
+    days_since = (today - newest).days
+    if days_since > MAX_DAYS_WITHOUT_ENTRY:
+        return VehicleMileage(last_entry)
+
+    oldest = min(day for day in days if day >= dates.add_months(today, -12))
+    days_between = (newest - oldest).days
+    if days_since == 0 or days_between < MIN_DAYS_FOR_AVERAGE:
+        return VehicleMileage(last_entry, last_entry.mileage)
+
+    daily_average = (last_entry.mileage - days[oldest]) / days_between
+    estimate = round(last_entry.mileage + daily_average * days_since)
+    return VehicleMileage(last_entry, estimate, is_estimated=True)

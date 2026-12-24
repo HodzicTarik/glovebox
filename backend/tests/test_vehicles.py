@@ -30,6 +30,10 @@ YARIS = {
     "license_plate": "W-67890B",
 }
 
+NO_MILEAGE = {
+    "mileage": {"last_entry": None, "today": None, "is_estimated": False}
+}
+
 # The last allowed values, and the first ones that are refused.
 ALLOWED = [
     ("make", "a"),
@@ -73,7 +77,7 @@ def test_a_new_vehicle_belongs_to_the_logged_in_user(user_client, session, user)
 
     assert response.status_code == 201
     vehicle = session.scalars(select(Vehicle)).one()
-    assert response.json() == {"id": vehicle.id} | GOLF
+    assert response.json() == {"id": vehicle.id} | GOLF | NO_MILEAGE
     assert vehicle.user_id == user.id
 
 
@@ -203,7 +207,7 @@ def test_get_one_vehicle(user_client, session, user, vehicle):
     response = user_client.get(f"/api/vehicles/{vehicle.id}")
 
     assert response.status_code == 200
-    assert response.json() == {"id": vehicle.id} | GOLF
+    assert response.json() == {"id": vehicle.id} | GOLF | NO_MILEAGE
 
 
 @pytest.mark.parametrize("method", ["GET", "PUT", "DELETE"])
@@ -235,7 +239,7 @@ def test_changing_a_vehicle_saves_all_fields(user_client, session, user, vehicle
     response = user_client.put(f"/api/vehicles/{vehicle.id}", json=YARIS)
 
     assert response.status_code == 200
-    assert response.json() == {"id": vehicle.id} | YARIS
+    assert response.json() == {"id": vehicle.id} | YARIS | NO_MILEAGE
     assert user_client.get(f"/api/vehicles/{vehicle.id}").json() == response.json()
     # Everything else stays.
     session.expire_all()
@@ -250,7 +254,7 @@ def test_an_invalid_change_saves_nothing(user_client, vehicle, field, value):
     url = f"/api/vehicles/{vehicle.id}"
 
     assert_invalid(user_client.put(url, json=YARIS | {field: value}), field)
-    assert user_client.get(url).json() == {"id": vehicle.id} | GOLF
+    assert user_client.get(url).json() == {"id": vehicle.id} | GOLF | NO_MILEAGE
 
 
 # Delete

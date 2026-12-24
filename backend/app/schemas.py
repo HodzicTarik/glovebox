@@ -76,15 +76,30 @@ class VehicleInput(BaseModel):
     license_plate: LicensePlate
 
 
-class VehicleResponse(BaseModel):
+class LastEntryResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
+    date: date
+    mileage: int
+
+
+class VehicleMileageResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    last_entry: LastEntryResponse | None
+    # Empty if it can't be calculated.
+    today: int | None
+    is_estimated: bool
+
+
+class VehicleResponse(BaseModel):
     id: int
     make: str
     model: str
     year: int
     fuel_type: str
     license_plate: str
+    mileage: VehicleMileageResponse
 
 
 class MileageInput(BaseModel):

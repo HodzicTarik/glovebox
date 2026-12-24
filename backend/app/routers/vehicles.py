@@ -4,11 +4,13 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app import dates
 from app.auth import CurrentUser, OwnVehicle
 from app.database import get_session
 from app.default_items import DEFAULT_ITEMS
+from app.mileage import calculate_mileage, get_entries
 from app.models import MaintenanceItem, Vehicle
-from app.schemas import VehicleInput, VehicleResponse
+from app.schemas import VehicleInput, VehicleMileageResponse, VehicleResponse
 
 router = APIRouter(
     prefix="/vehicles",
@@ -19,6 +21,19 @@ router = APIRouter(
 NOT_FOUND = {404: {"description": "The user has no such vehicle"}}
 
 
+def to_response(session: Session, vehicle: Vehicle) -> VehicleResponse:
+    mileage = calculate_mileage(get_entries(session, vehicle), dates.today())
+    return VehicleResponse(
+        id=vehicle.id,
+        make=vehicle.make,
+        model=vehicle.model,
+        year=vehicle.year,
+        fuel_type=vehicle.fuel_type,
+        license_plate=vehicle.license_plate,
+        mileage=VehicleMileageResponse.model_validate(mileage),
+    )
+
+
 @router.get("")
 def list_vehicles(
     user: CurrentUser, session: Annotated[Session, Depends(get_session)]
@@ -26,7 +41,7 @@ def list_vehicles(
     vehicles = session.scalars(
         select(Vehicle).where(Vehicle.user_id == user.id).order_by(Vehicle.id)
     )
-    return [VehicleResponse.model_validate(vehicle) for vehicle in vehicles]
+    return [to_response(session, vehicle) for vehicle in vehicles]
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
@@ -44,12 +59,14 @@ def create_vehicle(
         for name, kind in DEFAULT_ITEMS
     )
     session.commit()
-    return VehicleResponse.model_validate(vehicle)
+    return to_response(session, vehicle)
 
 
 @router.get("/{vehicle_id}", responses=NOT_FOUND)
-def get_vehicle(vehicle: OwnVehicle) -> VehicleResponse:
-    return VehicleResponse.model_validate(vehicle)
+def get_vehicle(
+    vehicle: OwnVehicle, session: Annotated[Session, Depends(get_session)]
+) -> VehicleResponse:
+    return to_response(session, vehicle)
 
 
 @router.put("/{vehicle_id}", responses=NOT_FOUND)
@@ -61,7 +78,7 @@ def change_vehicle(
     for field, value in data:
         setattr(vehicle, field, value)
     session.commit()
-    return VehicleResponse.model_validate(vehicle)
+    return to_response(session, vehicle)
 
 
 @router.delete(
