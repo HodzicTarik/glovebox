@@ -46,9 +46,9 @@ Done when: a user can register, log in and log out; passwords are hashed; API ro
 
 ## Phase 4: Core backend
 
-- [ ] 4a Vehicles and mileage
-- [ ] 4b Maintenance items and status
-- [ ] 4c Services
+- [x] 4a Vehicles and mileage
+- [x] 4b Maintenance items and status
+- [x] 4c Services
 
 Done when: CRUD endpoints for vehicles, maintenance items and services are validated and tested; tests cover every status and the mileage rules in mission.md, including the 60-day limit; tests prove that a user cannot see or change someone else's car.
 
