@@ -29,18 +29,16 @@ function TodaysMileage({ mileage }) {
   const { last_entry, is_estimated } = mileage
 
   return (
-    <>
+    <div>
       <h2 className="sr-only">Today's mileage</h2>
-      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-0.5">
-        <p className="text-title font-semibold">{formatTodaysMileage(mileage)}</p>
-        {last_entry && (
-          <p className="text-sm text-stone-600">
-            {is_estimated && 'Estimated. '}
-            {formatLastEntry(last_entry)}
-          </p>
-        )}
-      </div>
-    </>
+      <p className="text-title font-bold">{formatTodaysMileage(mileage)}</p>
+      {last_entry && (
+        <p className="mt-1 text-sm/5.25 text-stone-600">
+          {is_estimated && 'Estimated. '}
+          {formatLastEntry(last_entry)}
+        </p>
+      )}
+    </div>
   )
 }
 
@@ -49,11 +47,11 @@ function TodaysMileage({ mileage }) {
 function Section({ title, link, children }) {
   return (
     <section>
-      <div className="mb-3 flex items-baseline justify-between gap-4">
-        <h2 className="text-heading font-semibold">{title}</h2>
+      <div className="mb-3.5 flex items-baseline justify-between gap-4">
+        <h2 className="text-heading font-bold">{title}</h2>
         {link}
       </div>
-      <div className="rounded-lg bg-white px-4 py-1 lg:px-5">{children}</div>
+      <div className="rounded-xl bg-white px-4 py-0.5 lg:px-6 lg:py-1.5">{children}</div>
     </section>
   )
 }
@@ -73,18 +71,22 @@ export default function VehiclePage() {
   const address = `/vehicles/${vehicle.id}`
 
   const band = (
-    <div className="flex flex-col items-start gap-3.5 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
-      <div className="flex max-w-full flex-col items-start">
-        <Button look="link" to="/" className="text-sm">
+    <>
+      <div className="flex">
+        <Button look="link" to="/" className="text-sm/5.25">
           <span aria-hidden="true">← </span>
           My vehicles
         </Button>
-        <div className="mt-1 flex max-w-full flex-wrap items-center gap-x-3 gap-y-2">
-          <h1 className="text-title font-semibold wrap-anywhere">
-            {vehicle.make} {vehicle.model}
-          </h1>
-          <LicensePlate>{vehicle.license_plate}</LicensePlate>
-          <div className="flex items-center gap-3">
+      </div>
+      <div className="mt-0.75 grid gap-x-6 gap-y-2.5 lg:mt-1.25 lg:grid-cols-[1fr_1fr_auto]">
+        <div>
+          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
+            <h1 className="text-title font-bold wrap-anywhere">
+              {vehicle.make} {vehicle.model}
+            </h1>
+            <LicensePlate>{vehicle.license_plate}</LicensePlate>
+          </div>
+          <div className="mt-0.5 flex gap-2 text-label">
             <span className="text-stone-600">
               {vehicle.year}, {FUEL_TYPES[vehicle.fuel_type]}
             </span>
@@ -92,26 +94,25 @@ export default function VehiclePage() {
               look="link"
               to={`${address}/edit`}
               aria-label={`Edit ${vehicle.make} ${vehicle.model}`}
-              className="text-sm"
             >
               Edit
             </Button>
           </div>
         </div>
         <TodaysMileage mileage={vehicle.mileage} />
+        <div className="mt-0.5 flex gap-2.5 lg:mt-0 lg:self-center">
+          <Button to={`${address}/services/new`}>Log a service</Button>
+          <Button look="second" to={`${address}/mileage/new`}>
+            Enter mileage
+          </Button>
+        </div>
       </div>
-      <div className="flex shrink-0 gap-2.5">
-        <Button to={`${address}/services/new`}>Log a service</Button>
-        <Button look="second" to={`${address}/mileage/new`}>
-          Enter mileage
-        </Button>
-      </div>
-    </div>
+    </>
   )
 
   return (
     <Layout title={band}>
-      <div className="mt-2 grid gap-7 lg:grid-cols-[1.55fr_1fr] lg:gap-6">
+      <div className="grid gap-8 lg:mt-1 lg:grid-cols-[2fr_1fr]">
         <Section
           title="Maintenance"
           link={
@@ -122,7 +123,7 @@ export default function VehiclePage() {
         >
           <ItemList vehicle={vehicle} items={items} />
         </Section>
-        <div className="space-y-7">
+        <div className="space-y-8">
           <Section title="Past services">
             <ServiceList vehicleId={vehicle.id} services={services} />
           </Section>

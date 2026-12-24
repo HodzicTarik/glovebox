@@ -1,6 +1,6 @@
 # Phase 5: Core frontend, plan
 
-Nine task groups, in this order, on the branch `feature/phase-5-core-frontend`. Groups 2 to 4 are part 5a, groups 5 and 6 are part 5b, groups 7 and 8 are part 5c. There is one pull request, which I open after 5c.
+Ten task groups, in this order, on the branch `feature/phase-5-core-frontend`. Groups 2 to 4 are part 5a, groups 5 and 6 are part 5b, groups 7 and 8 are part 5c. Group 9 changes the look of all three. There is one pull request, which I open after 5c.
 
 Each group ends in one commit. When a group is finished, Claude stops, says what changed and suggests commit messages. Claude commits only after I approve the message.
 
@@ -94,7 +94,20 @@ All paths without a folder in front are in `frontend/src/`.
 
 **Commit:** editing and deleting services with the README.
 
-## 9. Finish
+## 9. Wider look and the bar (5a to 5c)
+
+I asked for this after group 8, with new pictures. It replaces the sizes, widths and distances from the groups before.
+
+1. Change the color `canvas` and the sizes for text in `index.css`, and the widths, corners and distances in the components and pages, to the new ones in `requirements.md`.
+2. Center the login and the registration form in `App.jsx`.
+3. Change `pages/VehiclePage.jsx`: the band in three parts, and the columns with two thirds and one third.
+4. Change `components/ItemList.jsx`: the row of an item in three parts from `xl` on.
+5. Add the bar. How much of the interval is used is calculated in `items.js`. The bar itself is in `components/StatusLabel.jsx`, because it has the color of the status.
+6. Run lint and build, compare the pages with the pictures, and repeat every check of Claude's part that this can affect at 375, 1023, 1280 and 1920 px.
+
+**Commit:** the wider look and the bar.
+
+## 10. Finish
 
 1. Claude goes through its part of `validation.md`, reports the results and lists what it couldn't check. I go through my ten steps.
 2. I push the branch and open the pull request. Both jobs run.

@@ -35,7 +35,7 @@ export default function AuthForm({
 
   return (
     <form onSubmit={submit}>
-      <h2 className="text-heading font-semibold">{title}</h2>
+      <h2 className="text-heading font-bold">{title}</h2>
 
       <label htmlFor={`${id}-email`} className={LABEL_STYLE}>
         Email
@@ -70,19 +70,19 @@ export default function AuthForm({
           type="button"
           onClick={() => setIsPasswordShown(!isPasswordShown)}
           aria-label={isPasswordShown ? 'Hide password' : 'Show password'}
-          className="absolute inset-y-0 right-0 w-16 cursor-pointer rounded-md text-sm font-medium text-stone-700 hover:text-stone-900"
+          className="absolute inset-y-0 right-0 w-16 cursor-pointer rounded-lg text-sm font-medium text-stone-700 hover:text-stone-900"
         >
           {isPasswordShown ? 'Hide' : 'Show'}
         </button>
       </div>
       {isNewPassword && (
-        <p id={`${id}-hint`} className="mt-1 text-sm text-stone-600">
+        <p id={`${id}-hint`} className="mt-1.25 text-sm text-stone-600">
           At least 8 characters
         </p>
       )}
 
       {error && (
-        <p role="alert" className="mt-4 rounded-md bg-red-50 p-3 text-red-800">
+        <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-red-800">
           {error}
         </p>
       )}

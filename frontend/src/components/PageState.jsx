@@ -4,7 +4,7 @@ import Button from './Button.jsx'
 export function NotFound({ what, to, children }) {
   return (
     <div role="alert">
-      <h2 className="mb-1 text-heading font-semibold">This {what} doesn't exist.</h2>
+      <h2 className="mb-1 text-heading font-bold">This {what} doesn't exist.</h2>
       <Button look="link" to={to} className="wrap-anywhere">
         {children}
       </Button>
@@ -36,7 +36,7 @@ export default function PageState({ status, error, onRetry }) {
 
   return (
     <div role="alert">
-      <h2 className="text-heading font-semibold">We can't reach the server.</h2>
+      <h2 className="text-heading font-bold">We can't reach the server.</h2>
       <p className="mt-1 mb-5 text-stone-600">Please try again.</p>
       <Button onClick={onRetry}>Try again</Button>
     </div>

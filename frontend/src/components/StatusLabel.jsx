@@ -19,3 +19,20 @@ export default function StatusLabel({ status }) {
     </span>
   )
 }
+
+// A thin bar that shows how much of an interval is used. The lines above it say
+// the same, so screen readers skip it.
+// - share: from 0 to 1
+export function StatusBar({ status, share }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="mt-1.75 mb-0.5 h-1 overflow-hidden rounded-full bg-sand"
+    >
+      <div
+        className={`h-full rounded-full bg-current ${STATUSES[status].color}`}
+        style={{ width: `${share * 100}%` }}
+      />
+    </div>
+  )
+}

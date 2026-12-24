@@ -46,8 +46,8 @@ export function formatDate(date) {
   return `${day} ${MONTHS[month - 1]} ${year}`
 }
 
-// 84800 becomes 84,800 km.
-export const formatKm = (km) => `${NUMBER.format(km)} km`
+// 84800 becomes 84,800 km. \u00a0 is a space that keeps both in the same line.
+export const formatKm = (km) => `${NUMBER.format(km)}\u00a0km`
 
 // "189.90" becomes €189.90.
 export const formatPrice = (price) => EUR.format(price)
@@ -55,9 +55,12 @@ export const formatPrice = (price) => EUR.format(price)
 // Reads a price that was typed with a dot or a comma. An empty one is null.
 export const readPrice = (text) => text.replace(',', '.') || null
 
-// Changes the dates in a sentence of the API and adds the period it doesn't have.
+// Changes the dates in a sentence of the API, keeps each number and its km in the
+// same line, and adds the period it doesn't have.
 export const formatSentence = (sentence) =>
-  `${sentence.replace(/\d{4}-\d{2}-\d{2}/g, formatDate)}.`
+  `${sentence
+    .replace(/\d{4}-\d{2}-\d{2}/g, formatDate)
+    .replace(/(\d) km/g, '$1\u00a0km')}.`
 
 export const formatLastEntry = ({ mileage, date }) =>
   `Last entry: ${formatKm(mileage)} on ${formatDate(date)}`

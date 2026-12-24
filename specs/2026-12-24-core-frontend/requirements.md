@@ -126,7 +126,7 @@ The fuel types are Petrol, Diesel, Hybrid, Electric, LPG, CNG and Other.
 
 | | |
 |---|---|
-| Shows | In the band: the link "← My vehicles"; the make and model, the license plate, the year, the fuel type and the link "Edit" in one line; today's mileage; and the buttons "Log a service" and "Enter mileage". Below the band: three white areas with the titles "Maintenance", "Past services" and "Mileage entries" above them. The items are in "Maintenance", and the link "Add an item" is on the right in the line of this title. On a big screen, the three areas are in two columns, see "Widths and columns" under "Look". |
+| Shows | In the band: the link "← My vehicles"; the make and model with the license plate, and below them the year, the fuel type and the link "Edit"; today's mileage with its small text; and the buttons "Log a service" and "Enter mileage". Below the band: three white areas with the titles "Maintenance", "Past services" and "Mileage entries" above them. The items are in "Maintenance", and the link "Add an item" is on the right in the line of this title. On a big screen, the three areas are in two columns, see "Widths and columns" under "Look". |
 | Actions | Edit the vehicle, enter the mileage, log a service, add an item, follow the link of an item, edit a service, delete a mileage entry, show all services or entries |
 | API calls | `GET ...`, `GET .../mileage`, from 5b `GET .../items`, from 5c `GET .../services`; `DELETE .../mileage/{entry_id}` |
 | Loading | "Loading…". After an entry was deleted, the page loads again and keeps showing the old data until the answers are there. |
@@ -229,7 +229,7 @@ In all examples, today is 24 December 2026.
 
 ### An item on the vehicle page
 
-Every item has its name in bold and the lines that apply below it. Its status is on the right, with its link below it.
+Every item has its name in bold, the lines that apply, its status and its link. A bar below the lines about what is left shows how much of the interval is used. "Look" says where each part stands.
 
 | Line | When | Example |
 |---|---|---|
@@ -267,24 +267,41 @@ The first row that matches decides the link:
 | Regular item without an interval | Set interval |
 | Any other item | Edit |
 
+### The bar of an item
+
+The bar shows how much of the interval is used, as a share of its length. It is calculated in the frontend from what the API sends.
+
+| Interval | Share |
+|---|---|
+| Months | The days since the item was last done, compared with the days from then until it is due |
+| Kilometers | The kilometers since the item was last done, compared with the kilometers from then until it is due |
+| Both | The higher of the two shares |
+
+- An overdue item has a full bar.
+- An expiry item and an item with the status Unknown or No interval have no bar.
+- If today's mileage can't be calculated, an item can still be overdue or due soon because of the last entry. The bar then uses the mileage of the last entry too.
+- Screen readers skip the bar, because the text says the same.
+
+For example, "Engine oil and filter" of the demo Golf was last done 91 days and 3,600 km ago. These are 25 percent of 365 days and 24 percent of 15,000 km, so the bar shows 25 percent.
+
 ### Example: the items of the demo Golf
 
 This is the order on the page.
 
-| Item | Status | Lines | Link |
-|---|---|---|---|
-| Brake fluid | Overdue | 30 days overdue, was due 24 Nov 2026. Last done 24 Nov 2024 at 55,500 km | Edit |
-| Motorway vignette | Overdue | Expired 10 days ago, on 14 Dec 2026. Last price €103.80 | Renew |
-| Cabin filter | Due soon | 20 days left, due 13 Jan 2027. Last done 13 Jan 2026 at 71,200 km | Edit |
-| Brake pads | Due soon | About 500 km left, due at 85,500 km (estimated). Last done 24 Nov 2024 at 55,500 km | Edit |
-| Registration | Due soon | 20 days left, expires 13 Jan 2027. Last price €62.50 | Renew |
-| Timing belt and water pump | Unknown | Never done | Edit |
-| Tires | Unknown | Never done | Set interval |
-| Air filter | No interval | Last done 24 Oct 2025 at 68,000 km | Set interval |
-| Engine oil and filter | OK | 274 days left, due 24 Sep 2027. About 11,400 km left, due at 96,400 km (estimated). Last done 24 Sep 2026 at 81,400 km | Edit |
-| Insurance | OK | 200 days left, expires 12 Jul 2027. Last price €640.00 | Edit |
+| Item | Status | Lines | Link | Bar |
+|---|---|---|---|---|
+| Brake fluid | Overdue | 30 days overdue, was due 24 Nov 2026. Last done 24 Nov 2024 at 55,500 km | Edit | full |
+| Motorway vignette | Overdue | Expired 10 days ago, on 14 Dec 2026. Last price €103.80 | Renew | none |
+| Cabin filter | Due soon | 20 days left, due 13 Jan 2027. Last done 13 Jan 2026 at 71,200 km | Edit | 95 percent |
+| Brake pads | Due soon | About 500 km left, due at 85,500 km (estimated). Last done 24 Nov 2024 at 55,500 km | Edit | 98 percent |
+| Registration | Due soon | 20 days left, expires 13 Jan 2027. Last price €62.50 | Renew | none |
+| Timing belt and water pump | Unknown | Never done | Edit | none |
+| Tires | Unknown | Never done | Set interval | none |
+| Air filter | No interval | Last done 24 Oct 2025 at 68,000 km | Set interval | none |
+| Engine oil and filter | OK | 274 days left, due 24 Sep 2027. About 11,400 km left, due at 96,400 km (estimated). Last done 24 Sep 2026 at 81,400 km | Edit | 25 percent |
+| Insurance | OK | 200 days left, expires 12 Jul 2027. Last price €640.00 | Edit | none |
 
-On the page of the demo Yaris, Brake pads come first with "Due at 121,500 km".
+On the page of the demo Yaris, Brake pads come first with "Due at 121,500 km" and a bar of 98 percent. Only Brake fluid has a bar too, with 22 percent.
 
 ### The items on a card
 
@@ -324,25 +341,29 @@ The look follows my pictures of the vehicle page, My vehicles and a form. They a
 
 | Name | Value | Used for |
 |---|---|---|
-| `canvas` | #FAF8F4 | Page background |
+| `canvas` | #F7F5F1 | Page background |
 | `espresso` | #3D2B1F | Main buttons, links on hover, "Glovebox" |
 | `caramel` | #8A5A2B | Links, focus outline |
-| `sand` | #F1ECE4 | Second buttons, "Delete vehicle", the lines between rows |
+| `sand` | #F1ECE4 | Second buttons, "Delete vehicle", the lines between rows, the unused part of a bar |
 | `line` | #EAE4DB | The line below the band, second buttons on hover |
 
-It also gets three sizes for text: `title` with 22 px, `heading` with 17 px and `label` with 15 px. Everything else comes from Tailwind. The gray is stone instead of slate, also on the login and registration pages. The font is the system font of the device.
+It also gets four sizes for text: `title` with 28 px, and 24 px on a phone, `heading` with 18 px, `logo` with 17 px and `label` with 15 px. Everything else comes from Tailwind. The gray is stone instead of slate, also on the login and registration pages. The font is the system font of the device.
 
-"On a phone" means in a window below Tailwind's `lg` breakpoint, which is 1024 px.
+"On a phone" means in a window below Tailwind's `lg` breakpoint, which is 1024 px. The breakpoint `xl` is 1280 px.
 
 | Element | Look |
 |---|---|
-| Band | white, over the whole window, with a thin `line` below it. It is as low as possible: on a desktop about 160 px for a vehicle and 110 px for My vehicles. |
-| White area | white with `rounded-lg` and without a border. Every card on My vehicles, each of the three lists on the page of a vehicle, every form and the confirmation is one. |
-| Title of a page | 22 px and bold, in the band. A form shows the name and license plate of the vehicle below it. |
+| Band | white, over the whole window, with a thin `line` below it. It is as low as possible: on a desktop about 165 px for a vehicle and 122 px for My vehicles. |
+| White area | white with `rounded-xl` and without a border. Every card on My vehicles, each of the three lists on the page of a vehicle, every form and the confirmation is one. |
+| Title of a page | 28 px and bold, 24 px on a phone, in the band. A form shows the name and license plate of the vehicle below it. |
 | Today's mileage on the page of a vehicle | the same size as the name of the vehicle, also for the sentence "We can't calculate today's mileage. Please enter it." What belongs to it is small and stone-600. |
-| Title of a list | 17 px and bold, on canvas above its white area |
-| Row in a list | The name in bold, its lines small and stone-600 below it. The status, or the price of a service, is on the right with the link below it. Rows are separated by a thin line in `sand`. |
-| Card on My vehicles | The name in bold and stone-900, because the whole card is the link. It is underlined on hover and focus. |
+| Title of a list | 18 px and bold, on canvas above its white area. The titles of the login, the registration and the confirmation have the same size. |
+| Row in a list | The name in bold, its lines small and stone-600 below it. The price of a service is on the right with the link below it. Rows are separated by a thin line in `sand`. |
+| Row of an item from `xl` on | Three parts next to each other: the name with "Last done" or "Last price" below it, the lines about what is left with the bar, and the status with the link below it on the right. |
+| Row of an item below `xl` | The name on the left, the status with the link below it on the right. Below them the lines about what is left with the bar, and then "Last done" or "Last price". |
+| Lines of an item | small. What is left, and why an item is unknown, is stone-900. "Last done" and "Last price" are stone-600. |
+| Bar | 4 px high with round ends, as wide as its part of the row. The used part has the color of the status, the rest is `sand`. |
+| Card on My vehicles | The name in 20 px, bold and stone-900, because the whole card is the link. It is underlined on hover and focus. |
 | Text | stone-900, less important text stone-600 |
 | Main button, for example Save, Add a vehicle and Log a service | espresso with white text, espresso/90 on hover |
 | Second button, for example Enter mileage, Cancel and Show all | `sand` without a border, stone-900 text, `line` on hover |
@@ -354,7 +375,7 @@ It also gets three sizes for text: `title` with 22 px, `heading` with 17 px and 
 | "Glovebox" | espresso, bold and never underlined. It looks like a logo and not like a link. |
 | Focus outline | caramel, on every button, link and field |
 | Field | white with a stone-500 border |
-| Corners of buttons, fields and error messages | `rounded-md` |
+| Corners of buttons, fields and error messages | `rounded-lg` |
 | Error message | red-50 with red-800 text |
 | License plate | white, a thin stone-900 border, slightly rounded corners, bold monospace text. One small component, used everywhere a plate is shown. |
 
@@ -368,34 +389,36 @@ A status is a small dot and a bold word in the same color, without a background:
 | `unknown` | Unknown | stone-600 |
 | `none` | No interval | stone-600 |
 
-- The status colors are used only for statuses, on the vehicle page and on the cards. Red is also for errors and for deleting.
+- The status colors are used only for statuses and their bars, on the vehicle page and on the cards. Red is also for errors and for deleting.
 - There are no gradients, shadows, emoji or decorative icons.
 - The pages are designed for phones first.
 
 ### Sizes
 
-- Buttons are 44 px high on a phone and 36 px from `lg` on. They are only as wide as their text.
-- Fields are 44 px high on a phone and 40 px from `lg` on.
-- On a phone, every link and button that stands alone has an area to tap that is at least 44 px high. For a link, this area is bigger than what is visible.
+- Buttons are 44 px high on a phone and 40 px from `lg` on. They are only as wide as their text.
+- Fields are 44 px high on a phone and 42 px from `lg` on.
+- On a phone, every link and button that stands alone has an area to tap that is at least 44 px high. For a link, this area is bigger than what is visible. It must not cover the link in a sentence below it.
 
 ### Widths and columns
 
+The content is at most 1280 px wide. This includes a margin on both sides, which is 16 px on a phone and 24 px from `lg` on.
+
 | Part | Width | Below `lg` | From `lg` on |
 |---|---|---|---|
-| Band | The content is at most 1024 px. | "Glovebox" on the left, "Log out" on the right, the title below them | the same |
-| My vehicles | at most 1024 px | One column of cards. On a card, the items are under the mileage. | Still one column of cards. A card has two halves: the name, license plate, year and mileage on the left, the overdue and due soon items on the right. |
-| Vehicle, band | at most 1024 px | The buttons are below today's mileage. | The buttons are on the right. |
-| Vehicle, white areas | at most 1024 px | One column: Maintenance, Past services, Mileage entries | Two columns: Maintenance on the left with about 60 percent, Past services and Mileage entries on the right |
+| Band | at most 1280 px | "Glovebox" on the left, "Log out" on the right, the title below them | the same |
+| My vehicles | at most 1280 px | One column of cards. On a card, the items are under the mileage. | Still one column of cards. A card has two halves: the name, license plate, year and mileage on the left, the overdue and due soon items on the right. |
+| Vehicle, band | at most 1280 px | The name with the plate, the year, the fuel type and "Edit", then today's mileage with its small text, then the buttons | The same three parts next to each other, with the buttons on the right |
+| Vehicle, white areas | at most 1280 px | One column: Maintenance, Past services, Mileage entries | Two columns: Maintenance on the left with two thirds, Past services and Mileage entries on the right with one third |
 | Every form | at most 576 px and centered | One column | the same |
 
-The login and registration pages have the same band, with "Glovebox" and "Your car service book". Their form is below it, centered and at most 384 px wide, with its title in the white area.
+The login and registration pages have the same band, with "Glovebox" and "Your car service book". Their form is at most 384 px wide, with its title in the white area. It is in the middle of the space below the band, from left to right and from top to bottom. If the window is too low for that, the page scrolls and nothing is cut off. Below the band, "Loading…" and the error of these pages stand in the same place.
 
 ## What the API doesn't give directly
 
 Nothing is missing, and the backend stays unchanged. Three things take a small step in the frontend:
 
 - The list of vehicles doesn't contain the items. My vehicles loads the items of every vehicle and takes the overdue and due soon ones. With two cars, these are three calls.
-- The 409 for a mileage that doesn't fit has dates like `2026-10-01`. The app changes them to the look of all other dates, so the sentence reads "The mileage has to be between 82,000 km (1 Oct 2026) and 84,000 km (1 Dec 2026)."
+- The 409 for a mileage that doesn't fit has dates like `2026-10-01`. The app changes them to the look of all other dates, so the sentence reads "The mileage has to be between 82,000 km (1 Oct 2026) and 84,000 km (1 Dec 2026)." It also keeps each number and its "km" in the same line.
 - There is no endpoint for a single item or service. The edit pages load the list and take the right one from it.
 
 ## Other decisions
@@ -424,7 +447,7 @@ Checked on the development Mac on 2026-12-24:
 
 - React 19.3.1, React Router 8.5.5, Zustand 5.1.1 and Tailwind CSS 4.3.5 are installed. This phase needs nothing else.
 - All Tailwind colors in this file exist in the installed version.
-- The usual minimum for the contrast of text is 4.5 to 1, and every text has more. Caramel has 5.9 to 1 on white and 5.5 to 1 on canvas, and stone-600 has 7.6 to 1 and 7.2 to 1. Red-700 has 6.4 to 1 on white, 5.5 to 1 on sand and 5.1 to 1 on sand while the mouse is over it. White has 13.4 to 1 on espresso, 6.4 to 1 on red-700 and 4.8 to 1 on a disabled button.
+- The usual minimum for the contrast of text is 4.5 to 1, and every text has more. Caramel has 5.9 to 1 on white and 5.4 to 1 on canvas, and stone-600 has 7.6 to 1 and 7.0 to 1. Red-700 has 6.4 to 1 on white, 5.5 to 1 on sand and 5.1 to 1 on sand while the mouse is over it. White has 13.4 to 1 on espresso, 6.4 to 1 on red-700 and 4.8 to 1 on a disabled button.
 - The statuses on white: Overdue has 6.4 to 1, Due soon 5.2 to 1, OK 4.9 to 1, Unknown and No interval 7.6 to 1.
 - Chrome 159 reads "84.000" in a number field as 84 and calls it valid. A text field that allows only digits refuses it.
 - Chrome and Node write September as "Sept" in the British format.

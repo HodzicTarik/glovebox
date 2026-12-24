@@ -13,7 +13,7 @@ export default function ShortList({ rows }) {
     <>
       <ul className="divide-y divide-sand">{visibleRows}</ul>
       {visibleRows.length < rows.length && (
-        <Button look="second" onClick={() => setIsLong(true)} className="mb-3.5">
+        <Button look="second" onClick={() => setIsLong(true)} className="mb-4">
           Show all {rows.length}
         </Button>
       )}

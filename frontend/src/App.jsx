@@ -71,13 +71,15 @@ function StartPage({ status }) {
   const loadUser = useSession((session) => session.loadUser)
 
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <Band>
-        <h1 className="font-bold text-espresso">Glovebox</h1>
+        <h1 className="text-logo font-bold text-espresso">Glovebox</h1>
         <p className="mt-1 text-sm text-stone-600">Your car service book</p>
       </Band>
-      <main className="px-4 pt-6 pb-8">
-        <section className="mx-auto max-w-sm rounded-lg bg-white p-4 lg:p-5">
+      {/* The margins of the section center it. If the window is too low, they
+          are 0, so the page scrolls and nothing is cut off. */}
+      <main className="flex flex-1 px-4 py-6">
+        <section className="m-auto w-full max-w-sm rounded-xl bg-white p-4 lg:p-6">
           {status === 'loggedOut' ? (
             <LoggedOutRoutes />
           ) : (
@@ -85,7 +87,7 @@ function StartPage({ status }) {
           )}
         </section>
       </main>
-    </>
+    </div>
   )
 }
 

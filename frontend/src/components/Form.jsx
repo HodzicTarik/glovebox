@@ -93,10 +93,10 @@ export default function Form({
 
   const band = (
     <>
-      <h1 className="text-title font-semibold">{title}</h1>
+      <h1 className="text-title font-bold">{title}</h1>
       {vehicle && (
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <span className="wrap-anywhere text-stone-600">
+        <div className="mt-2.5 flex flex-wrap items-center gap-2">
+          <span className="text-label wrap-anywhere text-stone-600">
             {vehicle.make} {vehicle.model}
           </span>
           <LicensePlate>{vehicle.license_plate}</LicensePlate>
@@ -109,17 +109,17 @@ export default function Form({
     <Layout title={band}>
       <form
         onSubmit={submit}
-        className="mx-auto mt-1 max-w-xl rounded-lg bg-white px-4 pt-0.5 pb-4 lg:px-5 lg:pt-1.5 lg:pb-5"
+        className="mx-auto max-w-xl rounded-xl bg-white px-4 pt-0.5 pb-4 lg:px-6 lg:pt-2.5 lg:pb-6"
       >
         {children}
 
         {error && (
-          <p role="alert" className="mt-4 rounded-md bg-red-50 p-3 text-red-800">
+          <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-red-800">
             {explain(error)}
           </p>
         )}
 
-        <div className="mt-5 flex gap-2.5">
+        <div className="mt-5.5 flex gap-2.5">
           <Button type="submit" disabled={isSaving}>
             {isSaving ? 'Saving…' : 'Save'}
           </Button>

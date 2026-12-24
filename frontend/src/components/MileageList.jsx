@@ -12,7 +12,7 @@ export default function MileageList({ vehicleId, entries, onDeleted }) {
 
   if (entries.length === 0) {
     return (
-      <p className="py-3.5 text-sm text-stone-600">
+      <p className="py-4 text-sm text-stone-600">
         No entries yet. The mileage of a service is saved with the service.
       </p>
     )
@@ -21,7 +21,7 @@ export default function MileageList({ vehicleId, entries, onDeleted }) {
   const rows = entries.map((entry) => (
     <li
       key={entry.id}
-      className="flex items-baseline justify-between gap-4 py-3.5"
+      className="flex items-baseline justify-between gap-4 py-4"
     >
       <p>
         <span className="mr-2 font-semibold">{formatKm(entry.mileage)}</span>

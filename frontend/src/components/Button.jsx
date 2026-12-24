@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 
 const BOX =
-  'inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center rounded-md px-4 text-label font-medium disabled:cursor-default disabled:bg-stone-500 disabled:text-white lg:min-h-9 lg:px-3.5 lg:text-sm'
+  'inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center rounded-lg px-4 text-sm font-semibold disabled:cursor-default disabled:bg-stone-500 disabled:text-white lg:min-h-10'
 
 const TEXT =
   'tap-area inline-block shrink-0 cursor-pointer hover:underline focus-visible:underline'

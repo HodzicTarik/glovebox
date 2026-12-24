@@ -60,9 +60,9 @@ function UrgentItems({ items }) {
 
 function VehicleCard({ vehicle, items }) {
   return (
-    <li className="relative rounded-lg bg-white p-4 lg:grid lg:grid-cols-2 lg:gap-8 lg:px-5 lg:py-4.5">
+    <li className="relative rounded-xl bg-white px-4 py-4.5 lg:grid lg:grid-cols-2 lg:gap-10 lg:px-6 lg:py-5.5">
       <div>
-        <h2 className="text-lg font-semibold wrap-anywhere">
+        <h2 className="text-xl font-bold wrap-anywhere">
           {/* The link covers the whole card. */}
           <Link
             to={`/vehicles/${vehicle.id}`}
@@ -71,13 +71,13 @@ function VehicleCard({ vehicle, items }) {
             {vehicle.make} {vehicle.model}
           </Link>
         </h2>
-        <div className="mt-2 flex items-center gap-3">
+        <div className="mt-2.5 flex items-center gap-2">
           <LicensePlate>{vehicle.license_plate}</LicensePlate>
-          <span className="text-stone-600">{vehicle.year}</span>
+          <span className="text-label text-stone-600">{vehicle.year}</span>
         </div>
-        <p className="mt-2">{formatTodaysMileage(vehicle.mileage)}</p>
+        <p className="mt-2 text-label">{formatTodaysMileage(vehicle.mileage)}</p>
       </div>
-      <div className="mt-3.5 lg:mt-0.75">
+      <div className="mt-3.75 lg:mt-0.5">
         <UrgentItems items={items} />
       </div>
     </li>
@@ -102,8 +102,8 @@ export default function VehiclesPage() {
   const addButton = <Button to="/vehicles/new">Add a vehicle</Button>
 
   const band = (
-    <div className="flex items-center justify-between gap-4">
-      <h1 className="text-title font-semibold">My vehicles</h1>
+    <div className="flex items-center justify-between gap-4 pt-1">
+      <h1 className="text-title font-bold">My vehicles</h1>
       {!isEmpty && addButton}
     </div>
   )
@@ -116,14 +116,14 @@ export default function VehiclesPage() {
           {addButton}
         </>
       ) : (
-        <ul className="space-y-5">
+        <ul className="mt-2 space-y-5 lg:mt-1">
           {cards.map(({ vehicle, items }) => (
             <VehicleCard key={vehicle.id} vehicle={vehicle} items={items} />
           ))}
         </ul>
       )}
 
-      <p className="mt-6 text-sm wrap-anywhere text-stone-600">
+      <p className="mt-7 text-sm wrap-anywhere text-stone-600">
         Logged in as {user.email}
       </p>
     </Layout>

@@ -52,9 +52,9 @@ export default function ConfirmDialog({
       closedby={isDeleting ? 'none' : 'closerequest'}
       onCancel={(event) => isDeleting && event.preventDefault()}
       onClose={onClose}
-      className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-lg bg-white p-5 text-stone-900 backdrop:bg-stone-900/40"
+      className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-xl bg-white p-5 text-stone-900 backdrop:bg-stone-900/40"
     >
-      <h2 id={`${id}-question`} className="text-heading font-semibold wrap-anywhere">
+      <h2 id={`${id}-question`} className="text-heading font-bold wrap-anywhere">
         {question}
       </h2>
       <p id={`${id}-explanation`} className="mt-1 text-stone-600">
@@ -62,7 +62,7 @@ export default function ConfirmDialog({
       </p>
 
       {hasFailed && (
-        <p role="alert" className="mt-4 rounded-md bg-red-50 p-3 text-red-800">
+        <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-red-800">
           We can't reach the server. Please try again.
         </p>
       )}
