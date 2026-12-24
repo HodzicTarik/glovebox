@@ -7,7 +7,8 @@ import Layout from './Layout.jsx'
 import LicensePlate from './LicensePlate.jsx'
 import PageState from './PageState.jsx'
 
-function explain({ status, sentence }) {
+function explain({ problem, status, sentence }) {
+  if (problem) return problem
   if (status === 409 && sentence) return formatSentence(sentence)
   if (status === 422) return "We can't save this. Please check the fields."
   return "We can't reach the server. Please try again."
@@ -17,6 +18,8 @@ function explain({ status, sentence }) {
 // before it, so the back button doesn't open the form again.
 // - title: stands in the band at the top, and vehicle below it, so the owner sees which one it is about
 // - backTo: where it leads if it was opened directly, without a page before it
+// - findProblem: gets the FormData and returns a sentence if something is
+//   missing that the fields can't check themselves. Nothing is sent then.
 // - onSave: gets the FormData and returns the promise of the API call
 // - onSaved: gets the answer of the API and replaces going back
 // - onNotFound: runs when saving gives 404, if it is about more than a vehicle
@@ -26,6 +29,7 @@ export default function Form({
   title,
   vehicle,
   backTo,
+  findProblem,
   onSave,
   onSaved,
   onNotFound,
@@ -57,6 +61,11 @@ export default function Form({
   async function submit(event) {
     event.preventDefault()
     const fields = new FormData(event.currentTarget)
+    const problem = findProblem?.(fields)
+    if (problem) {
+      setError({ problem })
+      return
+    }
     setIsSaving(true)
     setError(null)
     let answer

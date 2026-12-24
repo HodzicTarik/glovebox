@@ -52,6 +52,9 @@ export const formatKm = (km) => `${NUMBER.format(km)} km`
 // "189.90" becomes €189.90.
 export const formatPrice = (price) => EUR.format(price)
 
+// Reads a price that was typed with a dot or a comma. An empty one is null.
+export const readPrice = (text) => text.replace(',', '.') || null
+
 // Changes the dates in a sentence of the API and adds the period it doesn't have.
 export const formatSentence = (sentence) =>
   `${sentence.replace(/\d{4}-\d{2}-\d{2}/g, formatDate)}.`

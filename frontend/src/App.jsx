@@ -6,6 +6,7 @@ import ItemFormPage from './pages/ItemFormPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import MileageFormPage from './pages/MileageFormPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
+import ServiceFormPage from './pages/ServiceFormPage.jsx'
 import VehicleFormPage from './pages/VehicleFormPage.jsx'
 import VehiclePage from './pages/VehiclePage.jsx'
 import VehiclesPage from './pages/VehiclesPage.jsx'
@@ -38,6 +39,10 @@ function LoggedInRoutes() {
       <Route
         path="/vehicles/:vehicleId/items/:itemId/edit"
         element={<ItemFormPage />}
+      />
+      <Route
+        path="/vehicles/:vehicleId/services/new"
+        element={<ServiceFormPage />}
       />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

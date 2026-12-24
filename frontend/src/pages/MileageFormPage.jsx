@@ -1,9 +1,8 @@
 import { useParams } from 'react-router'
-import Field from '../components/Field.jsx'
 import Form from '../components/Form.jsx'
 import Layout from '../components/Layout.jsx'
 import PageState from '../components/PageState.jsx'
-import { FIRST_DATE, formatLastEntry, getToday } from '../format.js'
+import { EntryFields } from '../components/SharedFields.jsx'
 import { useLoad } from '../hooks/useLoad.js'
 import { enterMileage, getVehicle } from '../services/api.js'
 
@@ -18,7 +17,6 @@ export default function MileageFormPage() {
       </Layout>
     )
   }
-  const { last_entry } = vehicle.mileage
 
   function save(fields) {
     return enterMileage(vehicle.id, {
@@ -34,26 +32,9 @@ export default function MileageFormPage() {
       backTo={`/vehicles/${vehicle.id}`}
       onSave={save}
     >
-      <Field
-        label="Date"
-        hint="If there is already an entry for this date, it is replaced."
-        name="date"
-        type="date"
-        defaultValue={getToday()}
-        min={FIRST_DATE}
-        max={getToday()}
-        required
-      />
-      {/* Not a number field, because that one reads 84.000 as 84. */}
-      <Field
-        label="Mileage in km"
-        hint={last_entry ? formatLastEntry(last_entry) : 'No mileage yet'}
-        name="mileage"
-        inputMode="numeric"
-        autoComplete="off"
-        pattern="\d{1,7}"
-        title="Only digits, for example 84800"
-        required
+      <EntryFields
+        lastEntry={vehicle.mileage.last_entry}
+        dateHint="If there is already an entry for this date, it is replaced."
       />
     </Form>
   )

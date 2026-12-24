@@ -79,7 +79,7 @@ All paths without a folder in front are in `frontend/src/`.
 ## 7. Log a service (5c)
 
 1. Add the calls that list and log services to `services/api.js`.
-2. Create `pages/ServiceFormPage.jsx` for a new service.
+2. Create `pages/ServiceFormPage.jsx` for a new service. The fields for the date, the mileage and the price move from the other two forms to `components/SharedFields.jsx`, so their limits are only written once.
 3. Create `components/ServiceList.jsx`, and add it to `pages/VehiclePage.jsx` in a white area with the title "Past services", above the mileage entries. The main button "Log a service" stands in the band, before "Enter mileage".
 4. Run lint and build, then log services with items, with only a note, and with a mileage that doesn't fit.
 

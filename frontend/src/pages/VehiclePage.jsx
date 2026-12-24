@@ -5,17 +5,24 @@ import Layout from '../components/Layout.jsx'
 import LicensePlate from '../components/LicensePlate.jsx'
 import MileageList from '../components/MileageList.jsx'
 import PageState from '../components/PageState.jsx'
+import ServiceList from '../components/ServiceList.jsx'
 import { FUEL_TYPES, formatLastEntry, formatTodaysMileage } from '../format.js'
 import { useLoad } from '../hooks/useLoad.js'
-import { getItems, getMileageEntries, getVehicle } from '../services/api.js'
+import {
+  getItems,
+  getMileageEntries,
+  getServices,
+  getVehicle,
+} from '../services/api.js'
 
 async function loadPage(vehicleId) {
-  const [vehicle, items, entries] = await Promise.all([
+  const [vehicle, items, services, entries] = await Promise.all([
     getVehicle(vehicleId),
     getItems(vehicleId),
+    getServices(vehicleId),
     getMileageEntries(vehicleId),
   ])
-  return { vehicle, items, entries }
+  return { vehicle, items, services, entries }
 }
 
 function TodaysMileage({ mileage }) {
@@ -62,7 +69,7 @@ export default function VehiclePage() {
       </Layout>
     )
   }
-  const { vehicle, items, entries } = data
+  const { vehicle, items, services, entries } = data
   const address = `/vehicles/${vehicle.id}`
 
   const band = (
@@ -93,9 +100,12 @@ export default function VehiclePage() {
         </div>
         <TodaysMileage mileage={vehicle.mileage} />
       </div>
-      <Button look="second" to={`${address}/mileage/new`}>
-        Enter mileage
-      </Button>
+      <div className="flex shrink-0 gap-2.5">
+        <Button to={`${address}/services/new`}>Log a service</Button>
+        <Button look="second" to={`${address}/mileage/new`}>
+          Enter mileage
+        </Button>
+      </div>
     </div>
   )
 
@@ -112,13 +122,18 @@ export default function VehiclePage() {
         >
           <ItemList vehicle={vehicle} items={items} />
         </Section>
-        <Section title="Mileage entries">
-          <MileageList
-            vehicleId={vehicle.id}
-            entries={entries}
-            onDeleted={reload}
-          />
-        </Section>
+        <div className="space-y-7">
+          <Section title="Past services">
+            <ServiceList services={services} />
+          </Section>
+          <Section title="Mileage entries">
+            <MileageList
+              vehicleId={vehicle.id}
+              entries={entries}
+              onDeleted={reload}
+            />
+          </Section>
+        </div>
       </div>
     </Layout>
   )

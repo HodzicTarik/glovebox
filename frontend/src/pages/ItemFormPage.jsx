@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { useParams } from 'react-router'
-import Field from '../components/Field.jsx'
+import Field, { Choice, ChoiceGroup } from '../components/Field.jsx'
 import Form from '../components/Form.jsx'
 import Layout from '../components/Layout.jsx'
 import PageState, { NotFound } from '../components/PageState.jsx'
-import { FIRST_DATE } from '../format.js'
+import { PriceField } from '../components/SharedFields.jsx'
+import { FIRST_DATE, readPrice } from '../format.js'
 import { useLoad } from '../hooks/useLoad.js'
 import {
   changeItem,
@@ -44,7 +45,7 @@ function readFields(fields, kind) {
     name,
     kind,
     expiry_date: fields.get('expiry_date') || null,
-    last_price: fields.get('last_price').replace(',', '.') || null,
+    last_price: readPrice(fields.get('last_price')),
   }
 }
 
@@ -101,15 +102,11 @@ function KindFields({ kind, item }) {
         min={FIRST_DATE}
         max="9999-12-31"
       />
-      <Field
+      <PriceField
         label="Last price in EUR"
         hint="Both are optional."
         name="last_price"
         defaultValue={item?.last_price}
-        inputMode="decimal"
-        autoComplete="off"
-        pattern="\d{1,8}([.,]\d{1,2})?"
-        title="Only digits, with a dot or a comma for cents, for example 62.50"
       />
     </>
   )
@@ -135,25 +132,20 @@ function AddItem({ vehicleId }) {
       onSave={(fields) => createItem(vehicle.id, readFields(fields, kind))}
     >
       <NameField />
-      <fieldset className="mt-3.5">
-        <legend className="mb-1.25 text-label font-medium">Kind</legend>
+      <ChoiceGroup title="Kind">
         {Object.entries(KINDS).map(([value, name]) => (
-          <label
+          <Choice
             key={value}
-            className="flex min-h-11 cursor-pointer items-center gap-2.5 lg:min-h-8"
+            type="radio"
+            name="kind"
+            value={value}
+            checked={kind === value}
+            onChange={() => setKind(value)}
           >
-            <input
-              type="radio"
-              name="kind"
-              value={value}
-              checked={kind === value}
-              onChange={() => setKind(value)}
-              className="size-4 accent-espresso"
-            />
             {name}
-          </label>
+          </Choice>
         ))}
-      </fieldset>
+      </ChoiceGroup>
       <KindFields kind={kind} />
     </Form>
   )
