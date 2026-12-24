@@ -1,4 +1,5 @@
 from datetime import date
+from decimal import Decimal
 from typing import Annotated, Literal
 
 from pydantic import (
@@ -8,10 +9,12 @@ from pydantic import (
     EmailStr,
     Field,
     StringConstraints,
+    ValidationInfo,
+    field_validator,
 )
 
 from app import dates
-from app.models import FUEL_TYPES
+from app.models import FUEL_TYPES, ITEM_KINDS
 
 # EmailStr also removes spaces around the address.
 Email = Annotated[EmailStr, AfterValidator(str.lower)]
@@ -48,6 +51,9 @@ def refuse_future_date(day: date) -> date:
 # The date and the mileage of a mileage entry or a service.
 EntryDate = Annotated[date, AfterValidator(refuse_future_date)]
 Mileage = Annotated[int, Field(ge=0, le=9_999_999)]
+
+# In EUR, up to 99,999,999.99.
+Price = Annotated[Decimal, Field(ge=0, max_digits=10, decimal_places=2)]
 
 
 class RegisterInput(BaseModel):
@@ -111,3 +117,35 @@ class MileageResponse(BaseModel):
     id: int
     date: date
     mileage: int
+
+
+class ItemInput(BaseModel):
+    name: ShortText
+    # The check below needs the kind, so it comes before the other fields.
+    kind: Literal[*ITEM_KINDS]
+    interval_km: Annotated[int, Field(ge=1, le=1_000_000)] | None = None
+    interval_months: Annotated[int, Field(ge=1, le=600)] | None = None
+    expiry_date: date | None = None
+    last_price: Price | None = None
+
+    @field_validator("interval_km", "interval_months", "expiry_date", "last_price")
+    @classmethod
+    def refuse_fields_of_the_other_kind(cls, value, info: ValidationInfo):
+        # The kind is missing here if it is invalid itself.
+        kind = info.data.get("kind")
+        is_interval = info.field_name in ("interval_km", "interval_months")
+        if value is None or kind is None or is_interval == (kind == "regular"):
+            return value
+        raise ValueError(f"An item of the kind '{kind}' can't have this field")
+
+
+class ItemResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    kind: str
+    interval_km: int | None
+    interval_months: int | None
+    expiry_date: date | None
+    last_price: Decimal | None
