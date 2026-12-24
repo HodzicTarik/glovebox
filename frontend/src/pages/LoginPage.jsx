@@ -18,7 +18,10 @@ export default function LoginPage() {
       onSubmit={logIn}
     >
       No account yet?{' '}
-      <Link to="/register" className="inline-block py-2 text-slate-900 underline">
+      <Link
+        to="/register"
+        className="inline-block py-2 text-caramel underline hover:text-espresso"
+      >
         Create an account
       </Link>
     </AuthForm>

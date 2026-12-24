@@ -1,1 +1,19 @@
 @import "tailwindcss";
+
+/* All other colors come from Tailwind's own palette. */
+@theme {
+  --color-canvas: #faf7f2;
+  --color-espresso: #3d2b1f;
+  --color-caramel: #8a5a2b;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas text-stone-900;
+  }
+
+  /* The same outline for every button, link and field. */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-caramel;
+  }
+}

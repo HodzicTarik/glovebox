@@ -19,7 +19,7 @@ All paths without a folder in front are in `frontend/src/`.
 1. Add the three colors and the focus outline to `index.css`.
 2. Update `components/Button.jsx`: the main, second and delete button, and a link that looks like a button.
 3. Change slate to stone in `App.jsx`, `components/AuthForm.jsx`, `pages/LoginPage.jsx` and `pages/RegisterPage.jsx`, and use the new link color.
-4. Create `components/Layout.jsx`: the header with "Glovebox" and the button to log out, and the column for the content. `App.jsx` uses it for all logged-in pages, and every page starts at the top.
+4. Create `components/Layout.jsx`: the header with "Glovebox" as a logo and the button to log out, and the space for the content, both at most 1024 px wide. `App.jsx` uses it for all logged-in pages, and every page starts at the top.
 5. Run lint and build, then look at the login, the registration and the old home page at both widths.
 
 **Commit:** the look and the layout.
@@ -37,7 +37,7 @@ All paths without a folder in front are in `frontend/src/`.
    - `components/PageState.jsx`: loading, error with "Try again", and "doesn't exist". The loading and error states from `App.jsx` move here.
    - `components/LicensePlate.jsx`
    - `components/Field.jsx`: a label with its field and a hint
-   - `components/Form.jsx`: sending, error messages, Save and Cancel, and going back after saving
+   - `components/Form.jsx`: sending, error messages, Save and Cancel, and going back after saving. It is at most 576 px wide and centered.
 5. Create `pages/VehiclesPage.jsx` and `pages/VehicleFormPage.jsx`, and add their routes. `pages/HomePage.jsx` is removed. Until group 4, saving a new vehicle leads to My vehicles.
 6. Run lint and build, then try both pages with all their states.
 
@@ -61,7 +61,8 @@ All paths without a folder in front are in `frontend/src/`.
 2. Create `components/StatusLabel.jsx`. The cards use it too, with a number.
 3. Create `components/ItemList.jsx`: the order, the lines and the link of each item, as in the tables under "Texts" in `requirements.md`.
 4. Add the items to `pages/VehiclePage.jsx`, and the counts to `pages/VehiclesPage.jsx`. Until group 6, the items have no link.
-5. Run lint and build, then compare both demo cars with `requirements.md`.
+5. Put the page of a vehicle in two columns from the `lg` breakpoint on: the items on the left, the mileage entries on the right.
+6. Run lint and build, then compare both demo cars with `requirements.md`.
 
 **Commit:** the items with their statuses.
 
@@ -78,7 +79,7 @@ All paths without a folder in front are in `frontend/src/`.
 
 1. Add the calls that list and log services to `services/api.js`.
 2. Create `pages/ServiceFormPage.jsx` for a new service.
-3. Create `components/ServiceList.jsx`, and add it to `pages/VehiclePage.jsx` together with the button to log a service.
+3. Create `components/ServiceList.jsx`, and add it to `pages/VehiclePage.jsx` together with the button to log a service. On a big screen, it is in the right column above the mileage entries.
 4. Run lint and build, then log services with items, with only a note, and with a mileage that doesn't fit.
 
 **Commit:** logging a service and the past services.

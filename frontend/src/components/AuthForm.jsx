@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import Button from './Button.jsx'
 
 const INPUT_STYLE =
-  'min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3'
+  'min-h-11 w-full rounded-lg border border-stone-500 bg-white px-3'
 
 // The form that login and registration share.
 // - isNewPassword: the user chooses a password instead of entering an old one
@@ -72,13 +72,13 @@ export default function AuthForm({
           type="button"
           onClick={() => setIsPasswordShown(!isPasswordShown)}
           aria-label={isPasswordShown ? 'Hide password' : 'Show password'}
-          className="absolute inset-y-0 right-0 w-16 cursor-pointer rounded-lg text-sm font-medium text-slate-700 hover:text-slate-900"
+          className="absolute inset-y-0 right-0 w-16 cursor-pointer rounded-lg text-sm font-medium text-stone-700 hover:text-stone-900"
         >
           {isPasswordShown ? 'Hide' : 'Show'}
         </button>
       </div>
       {isNewPassword && (
-        <p id={`${id}-hint`} className="mt-1 text-sm text-slate-600">
+        <p id={`${id}-hint`} className="mt-1 text-sm text-stone-600">
           At least 8 characters
         </p>
       )}
@@ -90,11 +90,11 @@ export default function AuthForm({
       )}
 
       <div className="mt-5">
-        <Button type="submit" disabled={isSending}>
+        <Button type="submit" disabled={isSending} className="w-full">
           {isSending ? sendingText : title}
         </Button>
       </div>
-      <p className="mt-3 text-slate-600">{children}</p>
+      <p className="mt-3 text-stone-600">{children}</p>
     </form>
   )
 }

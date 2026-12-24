@@ -126,7 +126,7 @@ The fuel types are Petrol, Diesel, Hybrid, Electric, LPG, CNG and Other.
 
 | | |
 |---|---|
-| Shows | From top to bottom: a link to My vehicles, the make and model, the year, the fuel type, the license plate, today's mileage, the items, the past services and the mileage entries |
+| Shows | From top to bottom: a link to My vehicles, the make and model, the year, the fuel type, the license plate, today's mileage, the items, the past services and the mileage entries. On a big screen, everything below today's mileage is in two columns, see "Widths and columns" under "Look". |
 | Actions | Edit the vehicle, enter the mileage, log a service, add an item, follow the link of an item, edit a service, delete a mileage entry, show all services or entries |
 | API calls | `GET ...`, `GET .../mileage`, from 5b `GET .../items`, from 5c `GET .../services`; `DELETE .../mileage/{entry_id}` |
 | Loading | "Loading…". After an entry was deleted, the page loads again and keeps showing the old data until the answers are there. |
@@ -306,7 +306,7 @@ While the app deletes, both buttons are disabled. If it fails, the message is sh
 | Name | Value | Used for |
 |---|---|---|
 | `canvas` | #FAF7F2 | Page background |
-| `espresso` | #3D2B1F | Main buttons, links on hover |
+| `espresso` | #3D2B1F | Main buttons, links on hover, "Glovebox" in the header |
 | `caramel` | #8A5A2B | Links, focus outline |
 
 Everything else comes from Tailwind's own palette. The gray is stone instead of slate, also on the login and registration pages.
@@ -321,6 +321,7 @@ Everything else comes from Tailwind's own palette. The gray is stone instead of 
 | Delete button in the confirmation | red-700 with white text, red-800 on hover |
 | Disabled button | stone-500 with white text |
 | Link | caramel and underlined, espresso on hover |
+| "Glovebox" in the header | espresso, bold and not underlined. It looks like a logo and not like a link. |
 | Focus outline | caramel, on every button, link and field |
 | Field | white with a stone-500 border |
 | Error message | red-50 with red-800 text, as on the login page |
@@ -336,7 +337,18 @@ Everything else comes from Tailwind's own palette. The gray is stone instead of 
 
 - The status colors are used only for statuses, which includes the counts on the cards. Red is also for errors and delete buttons.
 - There are no gradients, shadows, emoji or decorative icons.
-- The pages are designed for phones first and have one column. On a desktop, the column is at most 672 px wide and the cards on My vehicles are in two columns.
+- The pages are designed for phones first.
+
+### Widths and columns
+
+| Part | Width | Columns |
+|---|---|---|
+| Header | The content is at most 1024 px. The white bar goes across the whole window. | |
+| My vehicles | at most 1024 px | One column of cards on a phone, two on a desktop |
+| Vehicle | at most 1024 px | One column. From Tailwind's `lg` breakpoint on, which is a window of 1024 px, there are two columns below today's mileage: the items on the left with two thirds, the past services and the mileage entries on the right with one third. |
+| Every form | at most 576 px and centered | One column |
+
+Below `lg`, the page of a vehicle keeps the order from its table under "Pages". The login and registration pages keep their width of 384 px.
 
 ## What the API doesn't give directly
 

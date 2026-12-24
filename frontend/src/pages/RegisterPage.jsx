@@ -19,7 +19,10 @@ export default function RegisterPage() {
       onSubmit={register}
     >
       Already have an account?{' '}
-      <Link to="/login" className="inline-block py-2 text-slate-900 underline">
+      <Link
+        to="/login"
+        className="inline-block py-2 text-caramel underline hover:text-espresso"
+      >
         Log in
       </Link>
     </AuthForm>

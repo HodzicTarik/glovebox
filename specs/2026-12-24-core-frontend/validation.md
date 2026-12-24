@@ -29,7 +29,7 @@ Claude checks everything below and tells me what it couldn't check. Such a box s
 How it works:
 
 - The API and the frontend run on other ports and use `glovebox_test`, with a demo password that Claude chooses. My data and my password are not touched.
-- A script controls the installed Chrome at 375 px and 1280 px. It needs no package and is not committed.
+- A script controls the installed Chrome at 375 px and 1280 px, and at other widths where a check names them. It needs no package and is not committed.
 - The script holds back or replaces answers of the API to show the loading and error states.
 - `pytest` empties `glovebox_test`, so it doesn't run at the same time.
 
@@ -97,7 +97,11 @@ How it works:
 - [ ] Status colors are used only for statuses. Red is also used for errors and delete buttons.
 - [ ] There are no gradients, shadows, emoji or decorative icons.
 - [ ] The license plate looks the same on every page and comes from one component.
-- [ ] No page scrolls sideways at 375 px, also with a name of 100 characters without spaces and a plate of 20 characters.
+- [ ] At 1920 px, the content of the header, My vehicles and the page of a vehicle are 1024 px wide. Every form of a logged-in page is 576 px wide and centered.
+- [ ] At 1024 px, the page of a vehicle has the items on the left with two thirds, and the past services and mileage entries on the right with one third. At 1023 px it has one column in the order from `requirements.md`.
+- [ ] My vehicles has one column of cards at 375 px and two at 1280 px.
+- [ ] "Glovebox" in the header is espresso, bold and not underlined, and leads to My vehicles.
+- [ ] No page scrolls sideways at 375 px and 1024 px, also with a name of 100 characters without spaces and a plate of 20 characters.
 - [ ] Every page can be used with only the keyboard, the focus is always visible, and every field has a label.
 - [ ] The login and registration pages work as before.
 
