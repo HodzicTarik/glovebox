@@ -1,5 +1,5 @@
-import { Link } from 'react-router'
 import AuthForm from '../components/AuthForm.jsx'
+import Button from '../components/Button.jsx'
 import { useSession } from '../stores/session.js'
 
 const ERRORS = {
@@ -18,12 +18,9 @@ export default function LoginPage() {
       onSubmit={logIn}
     >
       No account yet?{' '}
-      <Link
-        to="/register"
-        className="inline-block py-2 text-caramel underline hover:text-espresso"
-      >
+      <Button look="linkInSentence" to="/register">
         Create an account
-      </Link>
+      </Button>
     </AuthForm>
   )
 }

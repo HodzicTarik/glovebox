@@ -1,0 +1,103 @@
+import { useParams } from 'react-router'
+import Button from '../components/Button.jsx'
+import Layout from '../components/Layout.jsx'
+import LicensePlate from '../components/LicensePlate.jsx'
+import MileageList from '../components/MileageList.jsx'
+import PageState from '../components/PageState.jsx'
+import { FUEL_TYPES, formatLastEntry, formatTodaysMileage } from '../format.js'
+import { useLoad } from '../hooks/useLoad.js'
+import { getMileageEntries, getVehicle } from '../services/api.js'
+
+async function loadPage(vehicleId) {
+  const [vehicle, entries] = await Promise.all([
+    getVehicle(vehicleId),
+    getMileageEntries(vehicleId),
+  ])
+  return { vehicle, entries }
+}
+
+function TodaysMileage({ mileage }) {
+  const { last_entry, is_estimated } = mileage
+
+  return (
+    <>
+      <h2 className="sr-only">Today's mileage</h2>
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-0.5">
+        <p className="text-title font-semibold">{formatTodaysMileage(mileage)}</p>
+        {last_entry && (
+          <p className="text-sm text-stone-600">
+            {is_estimated && 'Estimated. '}
+            {formatLastEntry(last_entry)}
+          </p>
+        )}
+      </div>
+    </>
+  )
+}
+
+export default function VehiclePage() {
+  const { vehicleId } = useParams()
+  const { status, data, error, reload } = useLoad(loadPage, vehicleId)
+
+  if (status !== 'loaded') {
+    return (
+      <Layout>
+        <PageState status={status} error={error} onRetry={reload} />
+      </Layout>
+    )
+  }
+  const { vehicle, entries } = data
+  const address = `/vehicles/${vehicle.id}`
+
+  const band = (
+    <div className="flex flex-col items-start gap-3.5 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
+      <div className="flex max-w-full flex-col items-start">
+        <Button look="link" to="/" className="text-sm">
+          <span aria-hidden="true">← </span>
+          My vehicles
+        </Button>
+        <div className="mt-1 flex max-w-full flex-wrap items-center gap-x-3 gap-y-2">
+          <h1 className="text-title font-semibold wrap-anywhere">
+            {vehicle.make} {vehicle.model}
+          </h1>
+          <LicensePlate>{vehicle.license_plate}</LicensePlate>
+          <div className="flex items-center gap-3">
+            <span className="text-stone-600">
+              {vehicle.year}, {FUEL_TYPES[vehicle.fuel_type]}
+            </span>
+            <Button
+              look="link"
+              to={`${address}/edit`}
+              aria-label={`Edit ${vehicle.make} ${vehicle.model}`}
+              className="text-sm"
+            >
+              Edit
+            </Button>
+          </div>
+        </div>
+        <TodaysMileage mileage={vehicle.mileage} />
+      </div>
+      <Button look="second" to={`${address}/mileage/new`}>
+        Enter mileage
+      </Button>
+    </div>
+  )
+
+  return (
+    <Layout title={band}>
+      {/* The left column is for the items. */}
+      <div className="mt-2 lg:grid lg:grid-cols-[1.55fr_1fr] lg:gap-6">
+        <section className="lg:col-start-2">
+          <h2 className="mb-3 text-heading font-semibold">Mileage entries</h2>
+          <div className="rounded-lg bg-white px-4 py-1 lg:px-5">
+            <MileageList
+              vehicleId={vehicle.id}
+              entries={entries}
+              onDeleted={reload}
+            />
+          </div>
+        </section>
+      </div>
+    </Layout>
+  )
+}

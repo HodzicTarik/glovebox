@@ -16,10 +16,10 @@ All paths without a folder in front are in `frontend/src/`.
 
 ## 2. Look and layout (5a)
 
-1. Add the three colors and the focus outline to `index.css`.
-2. Update `components/Button.jsx`: the main, second and delete button, and a link that looks like a button.
+1. Add the colors, the sizes for text and the focus outline to `index.css`.
+2. Update `components/Button.jsx`: all looks of a button and a link from `requirements.md`. Every button and link uses it, except the cards and the logo.
 3. Change slate to stone in `App.jsx`, `components/AuthForm.jsx`, `pages/LoginPage.jsx` and `pages/RegisterPage.jsx`, and use the new link color.
-4. Create `components/Layout.jsx`: the header with "Glovebox" as a logo and the button to log out, and the space for the content, both at most 1024 px wide. `App.jsx` uses it for all logged-in pages, and every page starts at the top.
+4. Create `components/Layout.jsx`: the white band with "Glovebox" as a logo, the link "Log out" and the title of the page, and the space for the content, both at most 1024 px wide. Every logged-in page uses it, the login and the registration use only the band, and every page starts at the top.
 5. Run lint and build, then look at the login, the registration and the old home page at both widths.
 
 **Commit:** the look and the layout.
@@ -48,20 +48,21 @@ All paths without a folder in front are in `frontend/src/`.
 1. Add the calls for mileage entries to `services/api.js`.
 2. Create `pages/VehiclePage.jsx` with the vehicle, today's mileage and the mileage entries.
 3. Create `components/ShortList.jsx`: shows the latest 5 and a button for all. The services use it too.
-4. Create `components/ConfirmDialog.jsx` with the browser's `<dialog>`, and use it to delete a mileage entry.
+4. Create `components/ConfirmDialog.jsx` with the browser's `<dialog>`, and use it to delete a mileage entry. The list of the entries is in `components/MileageList.jsx`.
 5. Create `pages/MileageFormPage.jsx`.
 6. Extend `pages/VehicleFormPage.jsx`: edit and delete a vehicle. Saving a new vehicle now leads to its page.
-7. Run lint and build, then try all pages of 5a with their states.
+7. Change the look of everything from groups 2 to 4 to the new one in `requirements.md`. From `lg` on, the page of a vehicle has its two columns already, with the mileage entries on the right. The left one stays empty until group 5.
+8. Run lint and build, then try all pages of 5a with their states, measure the look and the contrast at 375, 1023, 1024 and 1280 px, and compare the pages with my pictures.
 
-**Commit:** the vehicle page with the mileage.
+**Commit:** the vehicle page with the mileage, and the new look.
 
 ## 5. Items and statuses (5b)
 
 1. Add the call that lists the items to `services/api.js`.
-2. Create `components/StatusLabel.jsx`. The cards use it too.
+2. Create `components/StatusLabel.jsx`: a small dot and a bold word in the color of the status. The cards use it too.
 3. Create `components/ItemList.jsx`: the order, the lines and the link of each item, as in the tables under "Texts" in `requirements.md`. The cards use the same order.
-4. Add the items to `pages/VehiclePage.jsx`. Until group 6, they have no link. Add the overdue and due soon items to the cards in `pages/VehiclesPage.jsx`, at most three by name.
-5. From the `lg` breakpoint on, put the page of a vehicle in two columns, with the items on the left and the mileage entries on the right, and split each card on My vehicles in two halves, with the items on the right.
+4. Add the items to `pages/VehiclePage.jsx`, in a white area with the title "Maintenance": in the left column from `lg` on, and above the mileage entries below `lg`. Until group 6, they have no link. Add the overdue and due soon items to the cards in `pages/VehiclesPage.jsx`, at most three by name.
+5. From the `lg` breakpoint on, split each card on My vehicles in two halves, with the items on the right.
 6. Run lint and build, then compare both demo cars with `requirements.md`.
 
 **Commit:** the items with their statuses.
@@ -70,7 +71,7 @@ All paths without a folder in front are in `frontend/src/`.
 
 1. Add the other calls for items to `services/api.js`.
 2. Create `pages/ItemFormPage.jsx` for adding and editing, with the button to delete.
-3. Add the links to `components/ItemList.jsx`, and the button to add an item to `pages/VehiclePage.jsx`.
+3. Add the links to `components/ItemList.jsx`, and the link "Add an item" to the line of the title "Maintenance" in `pages/VehiclePage.jsx`.
 4. Run lint and build, then try both kinds of items, including the renewal of a registration.
 
 **Commit:** adding, editing and deleting items.
@@ -79,7 +80,7 @@ All paths without a folder in front are in `frontend/src/`.
 
 1. Add the calls that list and log services to `services/api.js`.
 2. Create `pages/ServiceFormPage.jsx` for a new service.
-3. Create `components/ServiceList.jsx`, and add it to `pages/VehiclePage.jsx` together with the button to log a service. On a big screen, it is in the right column above the mileage entries.
+3. Create `components/ServiceList.jsx`, and add it to `pages/VehiclePage.jsx` in a white area with the title "Past services", above the mileage entries. The main button "Log a service" stands in the band, before "Enter mileage".
 4. Run lint and build, then log services with items, with only a note, and with a mileage that doesn't fit.
 
 **Commit:** logging a service and the past services.
@@ -107,4 +108,5 @@ All paths without a folder in front are in `frontend/src/`.
 - `frontend/package.json` and `frontend/package-lock.json`: this phase needs no new package.
 - `frontend/.env.example`: this phase needs no new variable.
 - `.github/workflows/ci.yml`: it already runs the tests, the lint and the build.
-- `specs/mission.md` and `specs/tech-stack.md`
+- `specs/tech-stack.md`
+- `specs/mission.md`, except for the sentence with the new mileage text

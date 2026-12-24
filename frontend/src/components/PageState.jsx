@@ -1,17 +1,13 @@
-import { Link } from 'react-router'
 import Button from './Button.jsx'
 
 // what: for example "vehicle"
 export function NotFound({ what, to, children }) {
   return (
     <div role="alert">
-      <h2 className="text-lg font-medium">This {what} doesn't exist.</h2>
-      <Link
-        to={to}
-        className="inline-block py-2 text-caramel underline hover:text-espresso"
-      >
+      <h2 className="mb-1 text-heading font-semibold">This {what} doesn't exist.</h2>
+      <Button look="link" to={to}>
         {children}
-      </Link>
+      </Button>
     </div>
   )
 }
@@ -39,12 +35,10 @@ export default function PageState({ status, error, onRetry }) {
   }
 
   return (
-    <div role="alert" className="max-w-sm">
-      <h2 className="text-lg font-medium">We can't reach the server.</h2>
+    <div role="alert">
+      <h2 className="text-heading font-semibold">We can't reach the server.</h2>
       <p className="mt-1 mb-5 text-stone-600">Please try again.</p>
-      <Button onClick={onRetry} className="w-full">
-        Try again
-      </Button>
+      <Button onClick={onRetry}>Try again</Button>
     </div>
   )
 }

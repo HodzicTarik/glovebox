@@ -2,6 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { formatSentence } from '../format.js'
 import Button from './Button.jsx'
+import ConfirmDialog from './ConfirmDialog.jsx'
+import Layout from './Layout.jsx'
+import LicensePlate from './LicensePlate.jsx'
+import PageState from './PageState.jsx'
 
 function explain({ status, sentence }) {
   if (status === 409 && sentence) return formatSentence(sentence)
@@ -11,13 +15,26 @@ function explain({ status, sentence }) {
 
 // The form of every logged-in page. After saving, it goes back to the page
 // before it, so the back button doesn't open the form again.
+// - title: stands in the band at the top, and vehicle below it, so the owner sees which one it is about
 // - backTo: where it leads if it was opened directly, without a page before it
 // - onSave: gets the FormData and returns the promise of the API call
-export default function Form({ title, backTo, onSave, children }) {
+// - onSaved: gets the answer of the API and replaces going back
+// - deletion: adds a red button, as { label, question, explanation, onDelete,
+//   onDeleted }
+export default function Form({
+  title,
+  vehicle,
+  backTo,
+  onSave,
+  onSaved,
+  deletion,
+  children,
+}) {
   const navigate = useNavigate()
   const location = useLocation()
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState(null)
+  const [isAsking, setIsAsking] = useState(false)
 
   // The user can leave with the back button while the form is being sent. It
   // must not go back a second time then.
@@ -40,38 +57,87 @@ export default function Form({ title, backTo, onSave, children }) {
     const fields = new FormData(event.currentTarget)
     setIsSaving(true)
     setError(null)
+    let answer
     try {
-      await onSave(fields)
+      answer = await onSave(fields)
     } catch (saveError) {
-      setError(explain(saveError))
+      setError(saveError)
       setIsSaving(false)
       return
     }
-    if (isOpen.current) leave()
+    if (!isOpen.current) return
+    if (onSaved) onSaved(answer)
+    else leave()
   }
 
-  return (
-    <form
-      onSubmit={submit}
-      className="mx-auto max-w-xl rounded-xl border border-stone-200 bg-white p-5"
-    >
-      <h1 className="text-2xl font-semibold">{title}</h1>
-      {children}
+  // What the form is about was deleted in the meantime, so it can't be saved.
+  if (error?.status === 404) {
+    return (
+      <Layout>
+        <PageState status="error" error={error} />
+      </Layout>
+    )
+  }
 
-      {error && (
-        <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-red-800">
-          {error}
-        </p>
+  const band = (
+    <>
+      <h1 className="text-title font-semibold">{title}</h1>
+      {vehicle && (
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <span className="wrap-anywhere text-stone-600">
+            {vehicle.make} {vehicle.model}
+          </span>
+          <LicensePlate>{vehicle.license_plate}</LicensePlate>
+        </div>
       )}
+    </>
+  )
 
-      <div className="mt-5 grid grid-cols-2 gap-3">
-        <Button type="submit" disabled={isSaving}>
-          {isSaving ? 'Saving…' : 'Save'}
-        </Button>
-        <Button look="second" onClick={leave} disabled={isSaving}>
-          Cancel
-        </Button>
-      </div>
-    </form>
+  return (
+    <Layout title={band}>
+      <form
+        onSubmit={submit}
+        className="mx-auto mt-1 max-w-xl rounded-lg bg-white px-4 pt-0.5 pb-4 lg:px-5 lg:pt-1.5 lg:pb-5"
+      >
+        {children}
+
+        {error && (
+          <p role="alert" className="mt-4 rounded-md bg-red-50 p-3 text-red-800">
+            {explain(error)}
+          </p>
+        )}
+
+        <div className="mt-5 flex gap-2.5">
+          <Button type="submit" disabled={isSaving}>
+            {isSaving ? 'Saving…' : 'Save'}
+          </Button>
+          <Button look="second" onClick={leave} disabled={isSaving}>
+            Cancel
+          </Button>
+        </div>
+
+        {deletion && (
+          <div className="mt-8">
+            <Button
+              look="delete"
+              onClick={() => setIsAsking(true)}
+              disabled={isSaving}
+            >
+              {deletion.label}
+            </Button>
+          </div>
+        )}
+      </form>
+
+      {isAsking && (
+        <ConfirmDialog
+          question={deletion.question}
+          explanation={deletion.explanation}
+          onDelete={deletion.onDelete}
+          onDeleted={deletion.onDeleted ?? leave}
+          onClose={() => setIsAsking(false)}
+        />
+      )}
+    </Layout>
   )
 }

@@ -54,11 +54,13 @@ How it works:
 
 ### 5b Items and statuses
 
-- [ ] The items of the demo Golf have the order, labels, lines and links from the table in `requirements.md`.
+- [ ] The items of the demo Golf have the order, statuses, lines and links from the table in `requirements.md`.
 - [ ] The items of the demo Yaris have the statuses from the phase 2 spec, and each unknown item says why.
 - [ ] When the mileage can't be calculated, an item that is overdue because of its date but hasn't reached its kilometers says "Due at". It says "Was due at" only if the last mileage entry is higher than the due mileage.
-- [ ] The cards of the demo Golf and the demo Yaris list the items from `requirements.md`, with their labels and in the same order as on the vehicle page.
+- [ ] The cards of the demo Golf and the demo Yaris list the items from `requirements.md`, with their statuses and in the same order as on the vehicle page.
 - [ ] A card with 3 overdue or due soon items shows all of them and no "more". With 4, it shows three and "and 1 more".
+- [ ] On the vehicle page, the line with the kilometers ends with "(estimated)" if the status is based on an estimated mileage, and no other line does. For the demo Golf, these are Brake pads and Engine oil and filter.
+- [ ] On a card, an item has "(estimated)" in gray after its name if its status is based on an estimated mileage, and no other item has it.
 - [ ] A new vehicle says "Nothing overdue or due soon" on its card.
 - [ ] Both kinds of items can be added, edited and deleted, also those from the default list.
 - [ ] An interval can be set and removed again. An expiry item can be renewed with a new date and price.
@@ -95,15 +97,24 @@ How it works:
 ### Look and use
 
 - [ ] The colors are the ones in `requirements.md`, and `frontend/src/` contains no slate anymore.
-- [ ] Status colors are used only for statuses. Red is also used for errors and delete buttons.
+- [ ] Every text has a contrast of at least 4.5 to 1 to its background, also on hover, on disabled buttons and in error messages.
+- [ ] Status colors are used only for statuses. Red is also used for errors and for deleting.
+- [ ] A status is a small dot and a bold word in the same color, without a background.
 - [ ] There are no gradients, shadows, emoji or decorative icons.
+- [ ] Every page starts with the white band over the whole window, with a thin line below it. At 1280 px, it is about 160 px high for a vehicle and 110 px for My vehicles.
+- [ ] Only fields and license plates have a border. White areas have `rounded-lg`, and buttons, fields and error messages `rounded-md`.
+- [ ] Buttons are 44 px high at 375 px and 1023 px, and 36 px at 1024 px and 1280 px. They are only as wide as their text.
+- [ ] At 375 px and 1023 px, every link and button that stands alone has an area to tap that is at least 44 px high.
+- [ ] Links are underlined only on hover and focus, and a link inside a sentence always.
+- [ ] The title of a list stands above its white area. The rows have a thin line between them, the name is bold, and the status or price is on the right with the link below it.
+- [ ] The name of the vehicle and today's mileage both have 22 px, and no text on the page is bigger.
 - [ ] The license plate looks the same on every page and comes from one component.
-- [ ] At 1920 px, the content of the header, My vehicles and the page of a vehicle are 1024 px wide. Every form of a logged-in page is 576 px wide and centered.
-- [ ] At 1024 px, the page of a vehicle has the items on the left with two thirds, and the past services and mileage entries on the right with one third. At 1023 px it has one column in the order from `requirements.md`.
-- [ ] The cards on My vehicles are in one column at 375 px and 1280 px, each as wide as the page.
+- [ ] At 1920 px, the content of the band, My vehicles and the page of a vehicle are 1024 px wide. Every form of a logged-in page is 576 px wide and centered.
+- [ ] At 1024 px, the page of a vehicle has two columns: Maintenance on the left with about 60 percent, Past services and Mileage entries on the right. "Log a service" and "Enter mileage" are on the right in the band. At 1023 px, there is one column in the order from `requirements.md`, and the buttons are below the mileage.
+- [ ] The cards on My vehicles are in one column at 375 px and 1280 px, each as wide as the page. All of a card can be tapped.
 - [ ] At 1024 px, a card has the overdue and due soon items in its right half. At 1023 px, they are under the mileage.
 - [ ] "Add a vehicle" is on the right in the line of the title. Without vehicles, it is below "No vehicles yet. Add your first one." and appears only once.
-- [ ] "Glovebox" in the header is espresso, bold and not underlined, and leads to My vehicles.
+- [ ] "Glovebox" in the band is espresso, bold and never underlined, and leads to My vehicles.
 - [ ] No page scrolls sideways at 375 px and 1024 px, also with a name of 100 characters without spaces and a plate of 20 characters.
 - [ ] Every page can be used with only the keyboard, the focus is always visible, and every field has a label.
 - [ ] The login and registration pages work as before.
@@ -113,7 +124,7 @@ How it works:
 - [ ] Every page has the address, content and API calls from `requirements.md`.
 - [ ] Every endpoint of phase 4 is used by a page.
 - [ ] All API calls are in `frontend/src/services/api.js`.
-- [ ] `mission.md` and `tech-stack.md` are unchanged.
+- [ ] `tech-stack.md` is unchanged, and `mission.md` changes only in the sentence with the new mileage text.
 - [ ] `git ls-files` lists no `.env` file, and no password or token is written in `frontend/src/`.
 
 ### README

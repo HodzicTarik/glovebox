@@ -52,6 +52,9 @@ export const formatPrice = (price) => EUR.format(price)
 export const formatSentence = (sentence) =>
   `${sentence.replace(/\d{4}-\d{2}-\d{2}/g, formatDate)}.`
 
+export const formatLastEntry = ({ mileage, date }) =>
+  `Last entry: ${formatKm(mileage)} on ${formatDate(date)}`
+
 // Gets the field mileage of a vehicle.
 export function formatTodaysMileage({ last_entry, today, is_estimated }) {
   if (!last_entry) return 'No mileage yet'

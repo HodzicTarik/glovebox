@@ -82,3 +82,14 @@ export const changeVehicle = (vehicleId, vehicle) =>
 
 export const deleteVehicle = (vehicleId) =>
   request('DELETE', `/vehicles/${vehicleId}`)
+
+// The entries come with the newest first and don't contain the services.
+export const getMileageEntries = (vehicleId) =>
+  request('GET', `/vehicles/${vehicleId}/mileage`)
+
+// Replaces the entry of the same date, if there is one.
+export const enterMileage = (vehicleId, entry) =>
+  request('POST', `/vehicles/${vehicleId}/mileage`, entry)
+
+export const deleteMileageEntry = (vehicleId, entryId) =>
+  request('DELETE', `/vehicles/${vehicleId}/mileage/${entryId}`)

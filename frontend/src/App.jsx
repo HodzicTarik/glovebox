@@ -1,10 +1,12 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
-import Layout from './components/Layout.jsx'
+import { Band } from './components/Layout.jsx'
 import PageState from './components/PageState.jsx'
 import LoginPage from './pages/LoginPage.jsx'
+import MileageFormPage from './pages/MileageFormPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import VehicleFormPage from './pages/VehicleFormPage.jsx'
+import VehiclePage from './pages/VehiclePage.jsx'
 import VehiclesPage from './pages/VehiclesPage.jsx'
 import { useSession } from './stores/session.js'
 
@@ -25,6 +27,12 @@ function LoggedInRoutes() {
     <Routes>
       <Route path="/" element={<VehiclesPage />} />
       <Route path="/vehicles/new" element={<VehicleFormPage />} />
+      <Route path="/vehicles/:vehicleId" element={<VehiclePage />} />
+      <Route path="/vehicles/:vehicleId/edit" element={<VehicleFormPage />} />
+      <Route
+        path="/vehicles/:vehicleId/mileage/new"
+        element={<MileageFormPage />}
+      />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
@@ -48,19 +56,21 @@ function StartPage({ status }) {
   const loadUser = useSession((session) => session.loadUser)
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center px-4 py-8">
-      <div className="w-full max-w-sm">
-        <h1 className="text-3xl font-semibold tracking-tight">Glovebox</h1>
-        <p className="mt-1 text-stone-600">Your car service book</p>
-        <section className="mt-6 rounded-xl border border-stone-200 bg-white p-5">
+    <>
+      <Band>
+        <h1 className="font-bold text-espresso">Glovebox</h1>
+        <p className="mt-1 text-sm text-stone-600">Your car service book</p>
+      </Band>
+      <main className="px-4 pt-6 pb-8">
+        <section className="mx-auto max-w-sm rounded-lg bg-white p-4 lg:p-5">
           {status === 'loggedOut' ? (
             <LoggedOutRoutes />
           ) : (
             <PageState status={status} onRetry={loadUser} />
           )}
         </section>
-      </div>
-    </main>
+      </main>
+    </>
   )
 }
 
@@ -71,9 +81,7 @@ export default function App() {
     <BrowserRouter>
       <StartAtTop />
       {status === 'loggedIn' ? (
-        <Layout>
-          <LoggedInRoutes />
-        </Layout>
+        <LoggedInRoutes />
       ) : (
         <StartPage status={status} />
       )}

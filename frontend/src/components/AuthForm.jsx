@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import Button from './Button.jsx'
-import { FIELD_STYLE } from './Field.jsx'
+import { FIELD_STYLE, LABEL_STYLE } from './Field.jsx'
 
 // The form that login and registration share.
 // - isNewPassword: the user chooses a password instead of entering an old one
@@ -35,9 +35,9 @@ export default function AuthForm({
 
   return (
     <form onSubmit={submit}>
-      <h2 className="text-lg font-medium">{title}</h2>
+      <h2 className="text-heading font-semibold">{title}</h2>
 
-      <label htmlFor={`${id}-email`} className="mt-4 mb-1 block">
+      <label htmlFor={`${id}-email`} className={LABEL_STYLE}>
         Email
       </label>
       {/* Password managers save the email as the username. */}
@@ -50,7 +50,7 @@ export default function AuthForm({
         className={FIELD_STYLE}
       />
 
-      <label htmlFor={`${id}-password`} className="mt-4 mb-1 block">
+      <label htmlFor={`${id}-password`} className={LABEL_STYLE}>
         Password
       </label>
       <div className="relative">
@@ -70,7 +70,7 @@ export default function AuthForm({
           type="button"
           onClick={() => setIsPasswordShown(!isPasswordShown)}
           aria-label={isPasswordShown ? 'Hide password' : 'Show password'}
-          className="absolute inset-y-0 right-0 w-16 cursor-pointer rounded-lg text-sm font-medium text-stone-700 hover:text-stone-900"
+          className="absolute inset-y-0 right-0 w-16 cursor-pointer rounded-md text-sm font-medium text-stone-700 hover:text-stone-900"
         >
           {isPasswordShown ? 'Hide' : 'Show'}
         </button>
@@ -82,13 +82,13 @@ export default function AuthForm({
       )}
 
       {error && (
-        <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-red-800">
+        <p role="alert" className="mt-4 rounded-md bg-red-50 p-3 text-red-800">
           {error}
         </p>
       )}
 
       <div className="mt-5">
-        <Button type="submit" disabled={isSending} className="w-full">
+        <Button type="submit" disabled={isSending}>
           {isSending ? sendingText : title}
         </Button>
       </div>
