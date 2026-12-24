@@ -39,8 +39,8 @@ To settle in the spec:
 
 ## Phase 3: Authentication
 
-- [ ] 3a API
-- [ ] 3b Pages
+- [x] 3a API
+- [x] 3b Pages
 
 Done when: a user can register, log in and log out; passwords are hashed; API routes and pages are protected; tests pass.
 
