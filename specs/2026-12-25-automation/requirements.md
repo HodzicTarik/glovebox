@@ -348,7 +348,7 @@ It doesn't try again by itself, because a second try could send an email twice.
 | Trigger Interval | `rule.interval[0].field` | Days |
 | Days Between Triggers | `daysInterval` | 1 |
 | Trigger at Hour | `triggerAtHour` | 8am |
-| Trigger at Minute | `triggerAtMinute` | 0. It has to be saved in the workflow, because otherwise n8n picks a minute itself. |
+| Trigger at Minute | `triggerAtMinute` | 0. This is n8n's default, so its editor can leave it out of the file. The schedule still starts at 8:00. |
 | If Execution Is Missed | `misfirePolicy` | Run the Most Recent Missed Execution (`coalesce_owner`) |
 
 **Node "Get reminders"**, type HTTP Request
@@ -402,7 +402,7 @@ The same four nodes as in "Morning reminders", with these differences:
 |---|---|---|
 | "On the 1st at 8:00" | Trigger Interval | Months |
 | | Months Between Triggers (`monthsInterval`) | 1 |
-| | Trigger at Day of Month (`triggerAtDayOfMonth`) | 1, also saved in the workflow |
+| | Trigger at Day of Month (`triggerAtDayOfMonth`) | 1. This is a default too, so it can be missing in the file. |
 | "Get mileage requests" | URL | `http://host.docker.internal:8000/api/n8n/mileage-requests` |
 | "Send email" | | no difference |
 | "Save as sent" | URL | `http://host.docker.internal:8000/api/n8n/mileage-requests/sent` |

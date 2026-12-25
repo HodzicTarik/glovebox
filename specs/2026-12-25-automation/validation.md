@@ -88,7 +88,7 @@ Checked in Chrome at 375 px and 1280 px:
 ### Workflows
 
 - [ ] Every node has the name, the type and the fields from `requirements.md`. No other node exists.
-- [ ] The time zone, the hour, the minute and the setting for missed runs are saved in both schedules. In "Monthly mileage", the day is too.
+- [ ] The time zone, the hour and the setting for missed runs are saved in both schedules. The minute is 0, and in "Monthly mileage" the day is 1. Both are defaults and can be missing in the file.
 - [ ] "Send email", "Morning reminders" and "Monthly mileage" have "Error alert" as their error workflow. "Error alert" has none.
 - [ ] With an empty list, both scheduled workflows end successfully and send nothing.
 - [ ] With three owners as test data, "Send email" and "Save as sent" each get three items.
