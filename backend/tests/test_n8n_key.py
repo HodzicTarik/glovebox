@@ -26,7 +26,9 @@ def assert_all_refused(client, headers: dict[str, str]) -> None:
     assert {
         ("GET", "/api/n8n/reminders"),
         ("POST", "/api/n8n/reminders/sent"),
-    } <= answers.keys()
+        ("GET", "/api/n8n/mileage-requests"),
+        ("POST", "/api/n8n/mileage-requests/sent"),
+    } == answers.keys()
     for route, response in answers.items():
         assert response.status_code == 401, route
         assert response.json() == {"detail": "Not authenticated"}

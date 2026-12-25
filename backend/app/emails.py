@@ -1,7 +1,8 @@
 """The emails to owners. n8n only sends them.
 
-The lines about an item are the same as in the app, see frontend/src/items.js. The
-look is described in specs/2026-12-25-automation/requirements.md.
+The lines about items and entries are the same as in the app, see
+frontend/src/items.js and format.js. The look is described in
+specs/2026-12-25-automation/requirements.md.
 """
 
 from datetime import date
@@ -9,7 +10,7 @@ from html import escape
 from typing import NamedTuple
 
 from app.config import settings
-from app.mileage import VehicleMileage
+from app.mileage import Entry, VehicleMileage
 from app.models import Vehicle
 from app.schemas import ItemResponse
 
@@ -38,7 +39,14 @@ class VehicleReminders(NamedTuple):
     items: list[ItemResponse]
 
 
-# The lines about an item
+class MileageRequest(NamedTuple):
+    """A vehicle without a new entry. Its last one is empty if it has none."""
+
+    vehicle: Vehicle
+    last_entry: Entry | None
+
+
+# The lines about an item or an entry
 
 
 def format_date(day: date) -> str:
@@ -94,6 +102,12 @@ def describe_left(item: ItemResponse, mileage: VehicleMileage) -> list[str]:
     return lines
 
 
+def describe_last_entry(entry: Entry | None) -> str:
+    if entry is None:
+        return "No mileage yet"
+    return f"Last entry: {format_km(entry.mileage)} on {format_date(entry.date)}"
+
+
 # The parts of the HTML. Mail apps ignore much of modern CSS, so there are tables,
 # and every element has its own style. What the owner entered has to be escaped.
 
@@ -139,6 +153,12 @@ border-radius:4px;background:{color}"></span>{word}</td>
 <tr><td colspan="2" style="padding:0 0 12px;font-size:14px;line-height:21px">\
 {"<br>".join(escape(line) for line in lines)}</td></tr>
 </table>"""
+
+
+def build_last_entry(line: str) -> str:
+    return f"""
+<p style="margin:4px 0 12px;font-size:14px;line-height:21px;color:#57534D">\
+{escape(line)}</p>"""
 
 
 def build_page(
@@ -188,6 +208,32 @@ text-decoration:none">Open Glovebox</a></p>
 # The emails
 
 
+def name_vehicle(vehicle: Vehicle) -> str:
+    return f"{vehicle.make} {vehicle.model} ({vehicle.license_plate})"
+
+
+def write_email(
+    subject: str,
+    first_sentence: str,
+    blocks: list[str],
+    areas: list[str],
+    last_sentence: str,
+) -> Email:
+    """Write the text from blocks and the HTML from areas, with the same frame."""
+    text = [
+        "Glovebox",
+        first_sentence,
+        *blocks,
+        f"Open Glovebox: {settings.frontend_url}",
+        last_sentence,
+    ]
+    return Email(
+        subject,
+        text="\n\n".join(text),
+        html=build_page(subject, first_sentence, "".join(areas), last_sentence),
+    )
+
+
 def write_reminder_subject(items: list[ItemResponse]) -> str:
     """Count the items, for example "2 items overdue, 4 due soon"."""
     parts = []
@@ -203,17 +249,10 @@ def write_reminder_subject(items: list[ItemResponse]) -> str:
 def write_reminder(vehicles: list[VehicleReminders]) -> Email:
     """Write the email about items that became due soon or overdue."""
     items = [item for each in vehicles for item in each.items]
-    subject = write_reminder_subject(items)
-    first_sentence = "Here is what needs your attention:"
-    last_sentence = (
-        "You get each reminder once when an item becomes due soon and once when it "
-        "becomes overdue."
-    )
-
-    blocks = ["Glovebox", first_sentence]
+    blocks = []
     areas = []
     for vehicle, mileage, vehicle_items in vehicles:
-        blocks.append(f"{vehicle.make} {vehicle.model} ({vehicle.license_plate})")
+        blocks.append(name_vehicle(vehicle))
         rows = []
         for item in vehicle_items:
             lines = describe_left(item, mileage)
@@ -224,10 +263,29 @@ def write_reminder(vehicles: list[VehicleReminders]) -> Email:
     if any(item.is_estimated for item in items):
         blocks.append(ESTIMATED)
         areas.append(build_note(ESTIMATED))
-    blocks += [f"Open Glovebox: {settings.frontend_url}", last_sentence]
+    return write_email(
+        write_reminder_subject(items),
+        "Here is what needs your attention:",
+        blocks,
+        areas,
+        "You get each reminder once when an item becomes due soon and once when it "
+        "becomes overdue.",
+    )
 
-    return Email(
-        subject,
-        text="\n\n".join(blocks),
-        html=build_page(subject, first_sentence, "".join(areas), last_sentence),
+
+def write_mileage_request(requests: list[MileageRequest]) -> Email:
+    """Write the monthly email about vehicles without a new entry."""
+    blocks = []
+    areas = []
+    for vehicle, last_entry in requests:
+        line = describe_last_entry(last_entry)
+        blocks.append(f"{name_vehicle(vehicle)}\n{line}")
+        areas.append(build_vehicle(vehicle, build_last_entry(line)))
+    return write_email(
+        "Please enter your mileage",
+        "Enter the current mileage, so your reminders stay right:",
+        blocks,
+        areas,
+        "You get this email at most once a month, if a vehicle has no entry from the "
+        "last 14 days.",
     )

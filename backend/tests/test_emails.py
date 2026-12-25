@@ -13,8 +13,10 @@ import pytest
 from app.config import settings
 from app.emails import (
     Email,
+    MileageRequest,
     VehicleReminders,
     describe_left,
+    write_mileage_request,
     write_reminder,
     write_reminder_subject,
 )
@@ -29,8 +31,9 @@ TOO_OLD = VehicleMileage(Entry(121_000, date(2026, 10, 15)), None, False)
 
 GOLF = {"make": "Volkswagen", "model": "Golf", "license_plate": "W-12345A"}
 YARIS = {"make": "Toyota", "model": "Yaris", "license_plate": "W-67890B"}
+PANDA = {"make": "Fiat", "model": "Panda", "license_plate": "W-24680C"}
 
-EXAMPLE = """\
+REMINDER = """\
 Glovebox
 
 Here is what needs your attention:
@@ -65,6 +68,22 @@ Open Glovebox: http://localhost:5173
 You get each reminder once when an item becomes due soon and once when it becomes \
 overdue."""
 
+MILEAGE_REQUEST = """\
+Glovebox
+
+Enter the current mileage, so your reminders stay right:
+
+Toyota Yaris (W-67890B)
+Last entry: 121,000 km on 15 Oct 2026
+
+Fiat Panda (W-24680C)
+No mileage yet
+
+Open Glovebox: http://localhost:5173
+
+You get this email at most once a month, if a vehicle has no entry from the last \
+14 days."""
+
 
 def new_item(status: str = "due_soon", **changes) -> ItemResponse:
     values = dict.fromkeys(ItemResponse.model_fields) | {
@@ -81,7 +100,7 @@ def new_group(car: dict, mileage: VehicleMileage, *items) -> VehicleReminders:
     return VehicleReminders(Vehicle(**car), mileage, list(items))
 
 
-def write_example() -> Email:
+def write_example_reminder() -> Email:
     """Write the email about the two demo cars on 24 December 2026."""
     january = date(2027, 1, 13)
     return write_reminder(
@@ -115,6 +134,24 @@ def write_example() -> Email:
     )
 
 
+def write_example_mileage_request() -> Email:
+    return write_mileage_request(
+        [
+            MileageRequest(Vehicle(**YARIS), TOO_OLD.last_entry),
+            MileageRequest(Vehicle(**PANDA), None),
+        ]
+    )
+
+
+@pytest.fixture(
+    params=[write_example_reminder, write_example_mileage_request],
+    ids=["reminder", "mileage request"],
+)
+def example(request) -> Email:
+    """Both examples from the spec, one after the other."""
+    return request.param()
+
+
 def plain(text: str) -> str:
     """Replace the space that keeps a number and its km in one line."""
     return text.replace("\u00a0", " ")
@@ -126,25 +163,33 @@ def visible_words(html: str) -> list[str]:
     return re.findall(r"[^\s():]+", unescape(re.sub(r"<[^>]*>", " ", f"<{body}")))
 
 
-def test_the_example_has_exactly_the_text_from_the_spec(monkeypatch):
+@pytest.mark.parametrize(
+    ("write", "subject", "text"),
+    [
+        (write_example_reminder, "2 items overdue, 4 due soon", REMINDER),
+        (write_example_mileage_request, "Please enter your mileage", MILEAGE_REQUEST),
+    ],
+    ids=["reminder", "mileage request"],
+)
+def test_the_examples_have_exactly_the_text_from_the_spec(
+    monkeypatch, write, subject, text
+):
     monkeypatch.setattr(settings, "frontend_url", "http://localhost:5173")
 
-    email = write_example()
+    email = write()
 
-    assert email.subject == "2 items overdue, 4 due soon"
-    assert plain(email.text) == EXAMPLE
+    assert email.subject == subject
+    assert plain(email.text) == text
 
 
-def test_the_html_has_the_same_words_as_the_text():
-    email = write_example()
-
+def test_the_html_has_the_same_words_as_the_text(example):
     # In the HTML, the address is behind the button.
-    text = email.text.replace(settings.frontend_url, "")
-    assert visible_words(email.html) == re.findall(r"[^\s():]+", text)
+    text = example.text.replace(settings.frontend_url, "")
+    assert visible_words(example.html) == re.findall(r"[^\s():]+", text)
 
 
-def test_the_button_leads_to_my_vehicles():
-    links = re.findall(r'<a href="([^"]*)"', write_example().html)
+def test_the_button_leads_to_my_vehicles(example):
+    links = re.findall(r'<a href="([^"]*)"', example.html)
 
     assert links == [settings.frontend_url]
 
@@ -265,8 +310,17 @@ def test_names_from_the_owner_appear_as_text():
     assert "&lt;script&gt;x&lt;/script&gt; &amp; more" in email.html
 
 
-def test_the_html_needs_nothing_that_gmail_removes():
-    html = write_example().html
+def test_names_in_the_monthly_email_appear_as_text_too():
+    car = {"make": "<b>A&B</b>", "model": '"C"', "license_plate": "<i>1</i>"}
 
+    email = write_mileage_request([MileageRequest(Vehicle(**car), None)])
+
+    assert '<b>A&B</b> "C" (<i>1</i>)\nNo mileage yet' in email.text
+    assert "<b>" not in email.html and "<i>" not in email.html
+    assert "&lt;b&gt;A&amp;B&lt;/b&gt; &quot;C&quot;" in email.html
+    assert "&lt;i&gt;1&lt;/i&gt;" in email.html
+
+
+def test_the_html_needs_nothing_that_gmail_removes(example):
     for element in ("<style", "<img", "<link", "<script", "class="):
-        assert element not in html
+        assert element not in example.html

@@ -220,3 +220,15 @@ class ReminderEmailResponse(BaseModel):
 
 class SentRemindersInput(BaseModel):
     reminders: list[Reminder]
+
+
+class MileageRequestEmailResponse(BaseModel):
+    to: str
+    subject: str
+    text: str
+    html: str
+    vehicle_ids: list[int]
+
+
+class SentMileageRequestsInput(BaseModel):
+    vehicle_ids: list[Id]
