@@ -8,6 +8,7 @@ import re
 import pytest
 from helpers import (
     MISSING_ID,
+    all_rows,
     get_all_routes,
     new_item,
     new_reading,
@@ -16,9 +17,8 @@ from helpers import (
     new_vehicle,
     save,
 )
-from sqlalchemy import select
 
-from app.models import Base, ServiceItem
+from app.models import ServiceItem
 
 
 @pytest.fixture
@@ -37,13 +37,6 @@ def address_ids(session) -> dict[str, int]:
         "entry_id": entry.id,
         "item_id": item.id,
         "service_id": service.id,
-    }
-
-
-def all_rows(session) -> dict[str, list]:
-    return {
-        name: sorted(session.execute(select(table)).all(), key=str)
-        for name, table in Base.metadata.tables.items()
     }
 
 

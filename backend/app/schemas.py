@@ -15,7 +15,7 @@ from pydantic import (
 )
 
 from app import dates
-from app.models import FUEL_TYPES, ITEM_KINDS
+from app.models import FUEL_TYPES, ITEM_KINDS, REMINDER_STAGES
 
 # EmailStr also removes spaces around the address.
 Email = Annotated[EmailStr, AfterValidator(str.lower)]
@@ -44,7 +44,8 @@ Note = Annotated[
 ]
 
 # The largest number that fits into an integer column.
-Id = Annotated[int, Field(ge=1, le=2_147_483_647)]
+MAX_INTEGER = 2_147_483_647
+Id = Annotated[int, Field(ge=1, le=MAX_INTEGER)]
 
 
 def refuse_future_date(day: date) -> date:
@@ -192,3 +193,30 @@ class ServiceResponse(BaseModel):
     price: Decimal | None
     note: str | None
     items: list[ServiceItemResponse]
+
+
+class Reminder(BaseModel):
+    """What an email says about one item. n8n sends it back once it was sent."""
+
+    item_id: Id
+    stage: Literal[*REMINDER_STAGES]
+    due_date: date | None
+    due_mileage: Annotated[int, Field(ge=0, le=MAX_INTEGER)] | None
+
+    @model_validator(mode="after")
+    def refuse_without_due_value(self) -> Self:
+        if self.due_date is None and self.due_mileage is None:
+            raise ValueError("A reminder needs a due date or a due mileage")
+        return self
+
+
+class ReminderEmailResponse(BaseModel):
+    to: str
+    subject: str
+    text: str
+    html: str
+    reminders: list[Reminder]
+
+
+class SentRemindersInput(BaseModel):
+    reminders: list[Reminder]

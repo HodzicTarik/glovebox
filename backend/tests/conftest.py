@@ -47,6 +47,7 @@ def pytest_configure() -> None:
     os.environ["DATABASE_URL"] = url
     os.environ["FRONTEND_URL"] = "http://frontend.test"
     os.environ["JWT_SECRET"] = "only for tests, not a real secret"
+    os.environ["N8N_API_KEY"] = "only for tests, not a real key"
 
 
 @pytest.fixture(scope="session")
@@ -108,6 +109,15 @@ def user_client(client, user) -> TestClient:
     from helpers import login_header
 
     client.headers.update(login_header(user))
+    return client
+
+
+@pytest.fixture
+def n8n_client(client) -> TestClient:
+    """The client with the key of n8n."""
+    from app.config import settings
+
+    client.headers["X-API-Key"] = settings.n8n_api_key
     return client
 
 

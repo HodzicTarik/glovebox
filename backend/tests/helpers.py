@@ -5,7 +5,14 @@ from sqlalchemy import select
 
 from app.auth import create_token
 from app.main import app
-from app.models import MaintenanceItem, OdometerReading, Service, User, Vehicle
+from app.models import (
+    Base,
+    MaintenanceItem,
+    OdometerReading,
+    Service,
+    User,
+    Vehicle,
+)
 
 DAY = date(2026, 1, 15)
 
@@ -68,3 +75,11 @@ def save(session, row):
 
 def ids(session, model) -> set[int]:
     return set(session.scalars(select(model.id)))
+
+
+def all_rows(session) -> dict[str, list]:
+    """Return the content of every table, to see if something changed."""
+    return {
+        name: sorted(session.execute(select(table)).all(), key=str)
+        for name, table in Base.metadata.tables.items()
+    }

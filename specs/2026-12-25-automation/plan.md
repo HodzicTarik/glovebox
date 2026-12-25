@@ -19,7 +19,9 @@ Each group ends in one commit. When a group is finished, Claude stops, says what
 3. Create `backend/app/emails.py`: the lines about days and kilometers, the subject, the text and the HTML of the reminder. Only Python's own functions, with every name escaped.
 4. Add to `backend/app/schemas.py`: a reminder, the email with its reminders, and the input for what was sent.
 5. Create `backend/app/routers/n8n.py` with `GET /api/n8n/reminders` and `POST /api/n8n/reminders/sent`, and add it to `backend/app/main.py`. The statuses come from `to_responses` in `routers/items.py`, and the mileage from `app/mileage.py`. The rule for example addresses is here too.
-6. Set a test key in `backend/tests/conftest.py`, and add a client that sends it.
+6. Extend the shared test code:
+   - `backend/tests/conftest.py`: a test key, and a client that sends it
+   - `backend/tests/helpers.py`: the function that returns the content of every table moves here from `test_ownership.py`, because `test_reminders.py` needs it too
 7. Create the tests:
    - `backend/tests/test_n8n_key.py`: every row of the table under "The key"
    - `backend/tests/test_emails.py`: the text of the reminder from `requirements.md` word for word, every subject, every line, the sentence about "Estimated", and names with `<` and `&`

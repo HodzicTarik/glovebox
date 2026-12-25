@@ -1,9 +1,10 @@
+import secrets
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 import jwt
 from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.security import APIKeyHeader, HTTPAuthorizationCredentials, HTTPBearer
 from pwdlib import PasswordHash
 from pwdlib.exceptions import UnknownHashError
 from sqlalchemy import select
@@ -22,6 +23,9 @@ password_hasher = PasswordHash.recommended()
 
 # Answers 401 by itself if the header with the token is missing.
 bearer_scheme = HTTPBearer()
+# The same for the key of n8n. It has its own header, so it can't be confused
+# with a login token.
+n8n_key_scheme = APIKeyHeader(name="X-API-Key")
 
 
 def hash_password(password: str) -> str:
@@ -96,3 +100,13 @@ def get_own_vehicle(
 # A route with a parameter of this type needs a login and a vehicle_id in its
 # address. The vehicle always belongs to the logged-in user.
 OwnVehicle = Annotated[Vehicle, Depends(get_own_vehicle)]
+
+
+def check_n8n_key(key: Annotated[str, Depends(n8n_key_scheme)]) -> None:
+    """Refuse everyone except n8n. If no key is set, refuse n8n too."""
+    expected = settings.n8n_api_key
+    # This takes the same time for every wrong key, so nobody can guess it
+    # character by character.
+    is_right = secrets.compare_digest(key.encode(), expected.encode())
+    if not expected or not is_right:
+        raise n8n_key_scheme.make_not_authenticated_error()

@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     jwt_secret: str = Field(min_length=32)
     # Only the seed uses it and checks it. The API starts without it.
     demo_password: str = ""
+    # Opens the endpoints for n8n. While it is empty, they refuse every call.
+    n8n_api_key: str = ""
 
 
 settings = Settings()
