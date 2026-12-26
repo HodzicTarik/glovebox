@@ -1,0 +1,62 @@
+{
+  "id": "WVdpcbt8AWGsFMWS",
+  "name": "Error alert",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "ae730319-d1c8-4adf-998c-58aae348270c",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "Glovebox <you@example.com>",
+        "toEmail": "you@example.com",
+        "subject": "={{ $json.workflow.name }} failed",
+        "emailFormat": "text",
+        "text": "=The workflow \"{{ $json.workflow.name }}\" failed.\n\nNode: {{ $json.execution?.lastNodeExecuted ?? \"unknown\" }}\nError: {{ ($json.execution ?? $json.trigger)?.error?.message ?? \"unknown\" }}\nRun: {{ $json.execution?.url ?? \"not saved\" }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "248caaa3-0934-493f-be30-042e95a7470c",
+      "name": "Send alert",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        0
+      ],
+      "webhookId": "64a8d61f-1e07-42f0-a6df-1b8e3953a22b",
+      "credentials": {
+        "smtp": {
+          "id": "RjHbAc61xVAM1dYk",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "binaryMode": "separate"
+  }
+}

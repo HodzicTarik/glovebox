@@ -1,0 +1,81 @@
+{
+  "id": "Ckv9r8zPrHGGwItk",
+  "name": "Send email",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "to"
+            },
+            {
+              "name": "subject"
+            },
+            {
+              "name": "text"
+            },
+            {
+              "name": "html"
+            }
+          ]
+        }
+      },
+      "id": "f74a9c00-3556-48c9-834b-a428896c714a",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "Glovebox <you@example.com>",
+        "toEmail": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "both",
+        "text": "={{ $json.text }}",
+        "html": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "92cbd1f9-d78a-4979-8912-0712215dad97",
+      "name": "Send with Gmail",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        0
+      ],
+      "webhookId": "1d26c15a-49d2-42e4-91cb-1f4962090012",
+      "credentials": {
+        "smtp": {
+          "id": "RjHbAc61xVAM1dYk",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Send with Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "errorWorkflow": "WVdpcbt8AWGsFMWS",
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "binaryMode": "separate"
+  }
+}

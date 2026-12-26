@@ -2,11 +2,11 @@
 
 Glovebox is a car service book for owners who don't remember what was last done on their car and what is due next. It records services, works out what is due and reminds the owner in time.
 
-Users can register and log in, manage their vehicles, enter their mileage, keep a list of maintenance items for each vehicle and log services. The app estimates today's mileage and shows which items are overdue or due soon. It works on a phone and on a desktop.
+Users can register and log in, manage their vehicles, enter their mileage, keep a list of maintenance items for each vehicle and log services. The app estimates today's mileage and shows which items are overdue or due soon. It sends an email when an item becomes due soon or overdue, and asks for the mileage once a month. It works on a phone and on a desktop.
 
-The app is still being built. The reminder emails, the MCP server and the questions about the car manual don't exist yet. All features are in [specs/mission.md](specs/mission.md) and the phases in [specs/roadmap.md](specs/roadmap.md).
+The app is still being built. The MCP server and the questions about the car manual don't exist yet. All features are in [specs/mission.md](specs/mission.md) and the phases in [specs/roadmap.md](specs/roadmap.md).
 
-The backend is written in Python with FastAPI, the frontend in JavaScript with React, and the data is in PostgreSQL.
+The backend is written in Python with FastAPI, the frontend in JavaScript with React, and the data is in PostgreSQL. The emails are sent by n8n.
 
 ## What you need
 
@@ -17,6 +17,8 @@ These steps are for a Mac. Install:
 - PostgreSQL 18 with [Postgres.app](https://postgresapp.com)
 
 The commands assume that Postgres.app is in the Applications folder and that its server is running on port 5432.
+
+The emails also need Docker Desktop and a Gmail account. The app works without them.
 
 ## Setup
 
@@ -130,6 +132,57 @@ You can also try the API directly in its docs:
 - Backend: start it with another port, for example `UVICORN_PORT=8001 .venv/bin/uvicorn app.main:app --reload`, and change `VITE_API_URL` in `frontend/.env`.
 
 Restart both after a change.
+
+## Set up the emails
+
+This part is optional. n8n runs in Docker and calls the API every morning at 8:00, and on the 1st of each month for the mileage. The API decides who gets an email, and n8n sends it through your Gmail account.
+
+You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) and an [app password](https://support.google.com/accounts/answer/185833) for your Gmail account. The workflows were built with n8n 3.7.6.
+
+1. Start n8n, open http://localhost:5678 and create your n8n account:
+
+   ```bash
+   docker run -d --name n8n -p 127.0.0.1:5678:5678 -v n8n_data:/home/node/.n8n n8nio/n8n
+   ```
+
+2. Create a key with `openssl rand -hex 32`. Set it as `N8N_API_KEY` in `backend/.env` and restart the backend.
+
+3. Create two credentials in n8n, with exactly these names:
+
+   | Name | Type | Values |
+   |---|---|---|
+   | Glovebox API | Header Auth | Name: `X-API-Key`, Value: the key from step 2 |
+   | SMTP account | SMTP | User: your Gmail address, Password: the app password, Host: `smtp.gmail.com`, Port: 465, SSL/TLS: on |
+
+4. Import the four workflows. Run this in the `glovebox` folder:
+
+   ```bash
+   docker cp n8n/. n8n:/tmp/workflows
+   docker exec n8n n8n import:workflow --separate --input=/tmp/workflows
+   ```
+
+   Do this only once. A second import replaces the workflows, so your address is gone and they are no longer published.
+
+5. Replace `you@example.com` with your own address:
+
+   - "Error alert", node "Send alert": From Email and To Email
+   - "Send email", node "Send with Gmail": From Email
+
+6. Publish the workflows in this order: "Error alert", "Send email", "Morning reminders", "Monthly mileage".
+
+To try it right away, open "Morning reminders" and choose "Execute workflow". This sends real emails to all users in your database who have something due. The demo user never gets one.
+
+If you import the files in the n8n editor instead of step 4, every workflow gets a new id and loses its settings. Then choose these again, even if they look right:
+
+- the workflow "Send email" in the node "Send email" of "Morning reminders" and "Monthly mileage"
+- the credential "Glovebox API" in "Get reminders", "Get mileage requests" and both nodes "Save as sent"
+- in the workflow settings, the error workflow "Error alert" for the other three workflows, and the time zone Europe/Sarajevo for "Morning reminders" and "Monthly mileage"
+
+### When emails are missing
+
+- After a restart of your Mac, start Docker Desktop, the backend and n8n. The command for n8n is `docker start n8n`.
+- If n8n was off at 8:00, it makes up for the missed run when it starts. Several missed mornings become one run.
+- If the backend was off, "Error alert" sends you an email. The reminders come the next morning. "Monthly mileage" doesn't run again until the next month, so start it by hand with "Execute workflow".
 
 ## Run the checks
 
