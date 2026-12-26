@@ -493,6 +493,6 @@ Checked on the development Mac on 2026-12-25:
 - The examples were calculated with the functions of the backend and the demo data, without a database.
 - #C10007, #CA3500, #57534D and #1C1917 are the Tailwind colors red-700, orange-700, stone-600 and stone-900. On white, they have a contrast of 6.4, 5.2, 7.6 and 17.5 to 1.
 
-Not tried yet: a missed run.
+A missed run was tried on 2026-12-26. The reminder arrived by itself after n8n was started.
 
 For phase 9: the address of the API is in four nodes and has to be changed there. `FRONTEND_URL` then makes the button work everywhere.

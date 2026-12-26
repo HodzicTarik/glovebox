@@ -62,7 +62,7 @@ Done when: everything from phase 4 can be done in the React app, on a phone and 
 
 ## Phase 6: Automation (n8n)
 
-- [ ] 6 Automation
+- [x] 6 Automation
 
 Done when: the morning workflow emails owners about items that are due soon or overdue and does not repeat the same reminder every day; on the 1st of each month it asks every owner without an entry in the last 14 days for the mileage; its export is committed without secrets.
 
