@@ -99,11 +99,11 @@ Checked in Chrome at 375 px and 1280 px:
 Claude says before each check how many emails there are. All of them go to me.
 
 - [ ] Both example emails arrive with the sender name "Glovebox", and without a sentence about n8n. 2 emails.
-- [ ] With three owners as test data and a text that isn't an address for the second one, the first and the third email arrive. "Send email" has two results in its success output and one in its error output. The request to "Save as sent" has the reminders of the first and the third owner, each with their own. 2 emails.
+- [ ] With three owners as test data and a text that isn't an address for the second one, the first and the third email arrive. "Send email" has two results in its success output and one in its error output. The request to "Save as sent" has the reminders of the first and the third owner, each with their own. One alert arrives about the second owner. 3 emails.
 
 ### Error alert
 
-A run that is started by hand in n8n doesn't start "Error alert". That is how n8n works, so no alert after such a run is not a mistake, and running a workflow by hand can't show that the alert works.
+If a run that is started by hand in n8n fails, it doesn't start "Error alert". That is how n8n works, so no alert after such a run is not a mistake. The exception is "Send email": if another workflow calls it and it fails, the alert comes even if the other workflow was started by hand.
 
 It is tested with real runs of the published workflows. Claude starts them through n8n's MCP server as "production", after asking me. For n8n this is the same as a run by the schedule. Before that, "Error alert", "Send email" and "Morning reminders" have to be published.
 

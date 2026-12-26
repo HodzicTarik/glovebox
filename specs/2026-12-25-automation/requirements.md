@@ -437,7 +437,7 @@ Run: {{ $json.execution?.url ?? "not saved" }}
 
 "Run" is the address of the failed run in n8n. The part `$json.trigger` is for a workflow that already fails when n8n starts its schedule.
 
-n8n starts "Error alert" only after a real run, which means by the schedule or as "production" through its MCP server. A run started by hand in the editor never starts it. "Error alert" and "Send email" have to be published, otherwise real runs can't use them.
+n8n starts "Error alert" only after a real run, which means by the schedule or as "production" through its MCP server. A run started by hand in the editor doesn't start it. The exception is "Send email": if it fails, "Error alert" starts even if the workflow that called it was started by hand. "Error alert" and "Send email" have to be published, otherwise real runs can't use them.
 
 ## Exported workflows
 
