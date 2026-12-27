@@ -1,3 +1,4 @@
+import asyncio
 import os
 from collections.abc import Callable, Iterator
 from datetime import date
@@ -7,6 +8,8 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
+from mcp import Client
+from mcp.types import CallToolResult
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import text
 from sqlalchemy.engine import make_url
@@ -86,21 +89,44 @@ def session(migrated_database) -> Iterator[Session]:
 
 
 @pytest.fixture
-def client(session, monkeypatch) -> Iterator[TestClient]:
-    """A client for the API. Everything the API saves is undone after the test.
+def app_sessions(session, monkeypatch) -> None:
+    """Give the app its own sessions on the connection of the test.
 
-    The API gets its own sessions on the connection of the test. What it doesn't
-    commit is lost after the request, just like in the real app.
+    What the app doesn't commit is lost after the request, just like in the real
+    app. Everything it saves is undone after the test.
     """
-    from app.main import app
-
-    api_sessions = sessionmaker(
+    sessions = sessionmaker(
         session.get_bind(), join_transaction_mode="create_savepoint"
     )
-    monkeypatch.setattr("app.database.SessionLocal", api_sessions)
+    monkeypatch.setattr("app.database.SessionLocal", sessions)
+
+
+@pytest.fixture
+def client(app_sessions) -> Iterator[TestClient]:
+    """A client for the API. Everything the API saves is undone after the test."""
+    from app.main import app
+
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def call_tool(app_sessions, user, monkeypatch) -> Callable[..., CallToolResult]:
+    """Call a tool of the MCP server, as the user of the fixture `user`."""
+    from app.config import settings
+    from app.mcp_server import mcp
+
+    monkeypatch.setattr(settings, "mcp_user_email", user.email)
+
+    def call(name: str, **inputs) -> CallToolResult:
+        async def connect_and_call() -> CallToolResult:
+            async with Client(mcp, raise_exceptions=True) as mcp_client:
+                return await mcp_client.call_tool(name, inputs)
+
+        return asyncio.run(connect_and_call())
+
+    return call
 
 
 @pytest.fixture

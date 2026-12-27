@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     demo_password: str = ""
     # Opens the endpoints for n8n. While it is empty, they refuse every call.
     n8n_api_key: str = ""
+    # Only the MCP server uses it. This is the user it acts for.
+    mcp_user_email: str = ""
 
 
 settings = Settings()

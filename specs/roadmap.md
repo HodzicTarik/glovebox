@@ -72,7 +72,7 @@ To settle in the spec:
 
 ## Phase 7: MCP server
 
-- [ ] 7 MCP server
+- [x] 7 MCP server
 
 Done when: from Claude Code I can see what is due, log a service and add a mileage entry (at least 3 tools, at least 1 write).
 
