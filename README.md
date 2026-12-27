@@ -2,9 +2,9 @@
 
 Glovebox is a car service book for owners who don't remember what was last done on their car and what is due next. It records services, works out what is due and reminds the owner in time.
 
-Users can register and log in, manage their vehicles, enter their mileage, keep a list of maintenance items for each vehicle and log services. The app estimates today's mileage and shows which items are overdue or due soon. It sends an email when an item becomes due soon or overdue, and asks for the mileage once a month. It works on a phone and on a desktop.
+Users can register and log in, manage their vehicles, enter their mileage, keep a list of maintenance items for each vehicle and log services. The app estimates today's mileage and shows which items are overdue or due soon. It sends an email when an item becomes due soon or overdue, and asks for the mileage once a month. It works on a phone and on a desktop. With its MCP server, Claude Code can show what is due, enter a mileage and log a service.
 
-The app is still being built. The MCP server and the questions about the car manual don't exist yet. All features are in [specs/mission.md](specs/mission.md) and the phases in [specs/roadmap.md](specs/roadmap.md).
+The app is still being built. The questions about the car manual don't exist yet. All features are in [specs/mission.md](specs/mission.md) and the phases in [specs/roadmap.md](specs/roadmap.md).
 
 The backend is written in Python with FastAPI, the frontend in JavaScript with React, and the data is in PostgreSQL. The emails are sent by n8n.
 
@@ -18,7 +18,7 @@ These steps are for a Mac. Install:
 
 The commands assume that Postgres.app is in the Applications folder and that its server is running on port 5432.
 
-The emails also need Docker Desktop and a Gmail account. The app works without them.
+The emails also need Docker Desktop and a Gmail account, and the MCP server needs [Claude Code](https://code.claude.com/docs/en/setup). The app works without them.
 
 ## Setup
 
@@ -183,6 +183,43 @@ If you import the files in the n8n editor instead of step 4, every workflow gets
 - After a restart of your Mac, start Docker Desktop, the backend and n8n. The command for n8n is `docker start n8n`.
 - If n8n was off at 8:00, it makes up for the missed run when it starts. Several missed mornings become one run.
 - If the backend was off, "Error alert" sends you an email. The reminders come the next morning. "Monthly mileage" doesn't run again until the next month, so start it by hand with "Execute workflow".
+
+## Connect Claude Code
+
+This part is optional. The MCP server gives Claude Code four tools for the vehicles of one user. It runs on your computer and uses the same database as the app. PostgreSQL has to be running, but the backend and the frontend don't.
+
+Run this once in the `glovebox` folder, with the email of your Glovebox account:
+
+```bash
+claude mcp add glovebox \
+  --env MCP_USER_EMAIL=you@example.com \
+  --env PYTHONPATH="$PWD/backend" \
+  -- "$PWD/backend/.venv/bin/python" -m app.mcp_server
+```
+
+Then start Claude Code in the same folder and enter `/mcp`. It should show `glovebox` as connected, with four tools. Now you can ask, for example:
+
+- What is due on my cars?
+- Do I have to renew anything soon?
+- My Golf has 85,200 km now.
+- I changed the engine oil on the Golf yesterday at 85,100 km. It cost 95 euros.
+
+Claude Code asks for your permission before it saves a mileage or a service, also in auto mode. To correct or delete something, use the app.
+
+The tools are only available in the `glovebox` folder. To have them in every folder, add `--scope user` after `claude mcp add glovebox`.
+
+To use another email, run `claude mcp remove glovebox` and then the command above again. If you move the `glovebox` folder, run the command again there.
+
+### If it doesn't connect
+
+Start the server yourself to see the reason:
+
+```bash
+cd backend
+.venv/bin/python -m app.mcp_server
+```
+
+If it shows nothing and waits, it works. Stop it with Ctrl+C and then Enter, and ignore the text that appears. Then enter `/mcp` in Claude Code and choose "Reconnect" for `glovebox`. If it says that a module is missing, run `.venv/bin/pip install -r requirements.txt` in the `backend` folder.
 
 ## Run the checks
 
