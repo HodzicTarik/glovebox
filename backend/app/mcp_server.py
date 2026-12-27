@@ -11,12 +11,16 @@ same rules apply. The model reads the docstring of every tool.
 import logging
 from collections.abc import Iterator
 from contextlib import contextmanager
+from datetime import date
+from decimal import Decimal
+from typing import Annotated
 
 from fastapi import HTTPException
+from fastapi.exceptions import RequestValidationError
 from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
-from pydantic import BaseModel
+from pydantic import AfterValidator, BaseModel, Field, ValidationError
 from sqlalchemy import select
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
@@ -24,9 +28,21 @@ from sqlalchemy.orm import Session
 from app.auth import get_own_vehicle
 from app.config import settings
 from app.database import get_session
+from app.mileage import lock_vehicle
 from app.models import User
 from app.routers import items, vehicles
-from app.schemas import ItemResponse, VehicleResponse
+from app.routers.mileage import enter_mileage, list_mileage_entries
+from app.routers.services import log_service
+from app.schemas import (
+    EntryDate,
+    Id,
+    ItemResponse,
+    MileageInput,
+    MileageResponse,
+    ServiceInput,
+    ServiceResponse,
+    VehicleResponse,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -47,6 +63,33 @@ renewing an insurance, is only possible in the Glovebox app.""",
 
 # Tells Claude Code that a tool changes nothing.
 READ_ONLY = ToolAnnotations(read_only_hint=True)
+# Makes Claude Code ask the user before every call, also in auto mode.
+ALWAYS_ASK = {"anthropic/requiresUserInteraction": True}
+
+# The first date that the forms of the app accept too.
+FIRST_DATE = date(1900, 1, 1)
+
+
+def refuse_early_date(day: date) -> date:
+    if day < FIRST_DATE:
+        raise ValueError("The date can't be before 1 January 1900")
+    return day
+
+
+ToolDate = Annotated[EntryDate, AfterValidator(refuse_early_date)]
+
+
+class ToolMileageInput(MileageInput):
+    date: ToolDate
+
+
+class ToolServiceInput(ServiceInput):
+    date: ToolDate
+
+
+VehicleId = Annotated[
+    Id, Field(description="The id of the vehicle, from list_vehicles")
+]
 
 
 class RegularItem(BaseModel):
@@ -63,6 +106,30 @@ class UpcomingItems(BaseModel):
     overdue: list[ItemResponse]
     due_soon: list[ItemResponse]
     unknown: list[ItemResponse]
+
+
+class SavedMileage(MileageResponse):
+    # Empty if there was no entry on this date.
+    replaced_mileage: int | None
+
+
+def join_errors(errors: list[dict]) -> str:
+    """Return the sentences with the name of the input in front, if there is one."""
+    sentences = []
+    for error in errors:
+        sentence = error["msg"].removeprefix("Value error, ")
+        # The place can also contain "body" and the position in a list.
+        names = [part for part in error["loc"] if isinstance(part, str)]
+        sentences.append(f"{names[-1]}: {sentence}" if names else sentence)
+    return "; ".join(sentences)
+
+
+def check_input[Input: BaseModel](schema: type[Input], **values: object) -> Input:
+    """Check the inputs of a tool with the rules of the API."""
+    try:
+        return schema(**values)
+    except ValidationError as error:
+        raise ToolError(join_errors(error.errors())) from None
 
 
 @contextmanager
@@ -88,6 +155,8 @@ def open_service_book() -> Iterator[tuple[Session, User]]:
             yield session, user
     except HTTPException as error:
         raise ToolError(error.detail) from None
+    except RequestValidationError as error:
+        raise ToolError(join_errors(error.errors())) from None
     except OperationalError as error:
         # The cause can include connection details, so it only goes to the log.
         logger.error("The database doesn't answer: %s", error)
@@ -162,6 +231,122 @@ def get_upcoming() -> list[UpcomingItems]:
             )
             for vehicle, vehicle_items in list_vehicles_with_items(session, user)
         ]
+
+
+@mcp.tool(meta=ALWAYS_ASK)
+def add_mileage(
+    vehicle_id: VehicleId,
+    date: Annotated[
+        date,
+        Field(
+            description="The date of the mileage as YYYY-MM-DD, not in the future "
+            "and not before 1900-01-01"
+        ),
+    ],
+    mileage: Annotated[int, Field(description="The mileage in kilometers")],
+) -> SavedMileage:
+    """Save the mileage that a vehicle had on a date.
+
+    Use only a vehicle, a date and a mileage that the user told you. "Today" and
+    "yesterday" are clear dates, and the vehicle is clear if the user has only one.
+    If anything is missing or unclear, ask the user and never guess. Never save an
+    estimated mileage.
+
+    Compare the mileage with last_entry from list_vehicles. If it is much higher,
+    for example because of one digit too many, ask the user first if it is right.
+
+    Before you call this tool, tell the user in words what you will save: the
+    vehicle, the date and the mileage. The permission prompt shows only ids.
+
+    If there is already a mileage entry on that date, it is replaced.
+    replaced_mileage then has the old mileage, so tell the user about it. If the
+    mileage doesn't fit the other entries, nothing is saved. Tell the user why, and
+    never change the number yourself.
+
+    A service saves its own mileage, so don't call this tool for a service.
+    """
+    with open_service_book() as (session, user):
+        data = check_input(ToolMileageInput, date=date, mileage=mileage)
+        vehicle = get_own_vehicle(vehicle_id, user, session)
+        # Without the lock, another request could change the old entry between
+        # reading and replacing it.
+        lock_vehicle(session, vehicle)
+        old = {
+            entry.date: entry.mileage
+            for entry in list_mileage_entries(vehicle, session)
+        }
+        saved = enter_mileage(data, vehicle, session)
+        return SavedMileage(**saved.model_dump(), replaced_mileage=old.get(data.date))
+
+
+@mcp.tool(meta=ALWAYS_ASK)
+def add_service(
+    vehicle_id: VehicleId,
+    date: Annotated[
+        date,
+        Field(
+            description="The date of the service as YYYY-MM-DD, not in the future "
+            "and not before 1900-01-01"
+        ),
+    ],
+    mileage: Annotated[
+        int, Field(description="The mileage at the service in kilometers")
+    ],
+    item_ids: Annotated[
+        set[int],
+        Field(
+            description="The ids of the items that were done, from regular_items of "
+            "the same vehicle"
+        ),
+    ] = set(),
+    price: Annotated[
+        Decimal | None,
+        Field(
+            description="The price of the whole service in EUR, only if the user "
+            "said it"
+        ),
+    ] = None,
+    note: Annotated[
+        str | None,
+        Field(
+            description="Other work or details that the user said, at most 2,000 "
+            "characters"
+        ),
+    ] = None,
+) -> ServiceResponse:
+    """Log a service that was done on a vehicle.
+
+    Use only a vehicle, a date and a mileage that the user told you. "Today" and
+    "yesterday" are clear dates, and the vehicle is clear if the user has only one.
+    If anything is missing or unclear, ask the user and never guess. Never save an
+    estimated mileage.
+
+    Compare the mileage with last_entry from list_vehicles. If it is much higher,
+    for example because of one digit too many, ask the user first if it is right.
+
+    Tick only the items that the user said were done. Their ids are in regular_items
+    of list_vehicles. If you aren't sure which item is meant, ask. Work that has no
+    item goes into the note. Registration, insurance and other expiry items are
+    never part of a service. A service needs at least one item or a note.
+
+    Before you call this tool, tell the user in words what you will save: the
+    vehicle, the date, the mileage and the names of the items, and also the price
+    and the note if there are any. The permission prompt shows only ids.
+
+    Every call logs a new service, so call this tool only once for each service. If
+    it gives an error, nothing was saved. Tell the user why, and never change a
+    number yourself.
+    """
+    with open_service_book() as (session, user):
+        data = check_input(
+            ToolServiceInput,
+            date=date,
+            mileage=mileage,
+            price=price,
+            note=note,
+            item_ids=item_ids,
+        )
+        return log_service(data, get_own_vehicle(vehicle_id, user, session), session)
 
 
 if __name__ == "__main__":

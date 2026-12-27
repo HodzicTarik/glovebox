@@ -63,7 +63,7 @@ The new setting `MCP_USER_EMAIL` is in `backend/app/config.py` and is empty by d
 | all | `get_session` in `app/database.py` |
 | `list_vehicles` | `list_vehicles` in `routers/vehicles.py`, `list_items` in `routers/items.py` |
 | `get_upcoming` | the same two |
-| `add_mileage` | `MileageInput`, and `list_mileage_entries` and `enter_mileage` in `routers/mileage.py` |
+| `add_mileage` | `MileageInput`, `list_mileage_entries` and `enter_mileage` in `routers/mileage.py`, and `lock_vehicle` in `app/mileage.py`, so nothing changes the old entry between reading and replacing it |
 | `add_service` | `ServiceInput`, and `log_service` in `routers/services.py` |
 
 `get_own_vehicle` in `app/auth.py` finds every vehicle, so a vehicle of someone else is "Vehicle not found", like in the API.
