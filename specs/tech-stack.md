@@ -49,7 +49,11 @@ An n8n workflow on an always-on host. It calls the API with its own key. Email c
 
 ## MCP server
 
-The official MCP Python SDK. Where the server runs and how it knows which user is asking is open until the phase 7 spec.
+`backend/app/mcp_server.py`, built with the official MCP Python SDK (the package `mcp`, version 2). It is a thin layer over the functions and schemas of the API, so the same rules apply.
+
+It runs on my Mac over stdio and isn't deployed. Claude Code starts it, and it uses the same database as the API. The phase 9 spec decides how it is tried against the live app.
+
+It acts for one user. Their email is in the environment variable `MCP_USER_EMAIL`, which is set once when the server is connected to Claude Code. No tool has an email as input, so the model can't choose another user.
 
 ## Questions about the manual
 
