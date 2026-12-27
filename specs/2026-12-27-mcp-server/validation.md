@@ -15,7 +15,7 @@ With PostgreSQL and the app running. The demo user has two cars, and the seed re
 5. Say "My Golf had 50,000 km yesterday". Claude says why this doesn't fit, and nothing is saved. Then say "My Golf has 852,000 km now", with one digit too many. Claude asks if it is right before it saves. Say no, and the app still shows 85,150.
 6. Remove the server, connect it again with my own email and start a new session. Ask for my cars. Only my own cars are there.
 
-- [ ] All six steps work.
+- [x] All six steps work.
 
 ## Claude's part
 
@@ -23,63 +23,63 @@ Claude checks everything below and tells me what it couldn't check. Such a box s
 
 ### All checks, run locally
 
-- [ ] `pytest` passes in `backend/` with all tests, including those from phases 1 to 6. None are skipped.
-- [ ] The tests from earlier phases still check the same as before.
-- [ ] `npm run lint` and `npm run build` pass in `frontend/`.
-- [ ] `git diff main` shows no change in the files under "Not changed" in `plan.md`. In `backend/requirements.txt` there is one new line, and in `specs/tech-stack.md` only the section about the MCP server is different.
+- [x] `pytest` passes in `backend/` with all tests, including those from phases 1 to 6. None are skipped.
+- [x] The tests from earlier phases still check the same as before.
+- [x] `npm run lint` and `npm run build` pass in `frontend/`.
+- [x] `git diff main` shows no change in the files under "Not changed" in `plan.md`. In `backend/requirements.txt` there is one new line, and in `specs/tech-stack.md` only the section about the MCP server is different.
 
 ### Tools
 
 Covered by automated tests, except for the comparison of the texts:
 
-- [ ] The server has exactly the four tools from `requirements.md`, with exactly these inputs. No input is an email or a user.
-- [ ] The instructions and all descriptions are word for word the ones from `requirements.md`. Claude compares them with a short script that isn't committed.
-- [ ] The descriptions of both writing tools say to ask and never guess, to tell me in words what will be saved, and to ask about a mileage that is much higher than the last entry.
-- [ ] `list_vehicles` and `get_upcoming` change nothing in the database and are marked as read-only.
-- [ ] `add_mileage` and `add_service` have the mark that makes Claude Code always ask me, and the other two don't.
+- [x] The server has exactly the four tools from `requirements.md`, with exactly these inputs. No input is an email or a user.
+- [x] The instructions and all descriptions are word for word the ones from `requirements.md`. Claude compares them with a short script that isn't committed.
+- [x] The descriptions of both writing tools say to ask and never guess, to tell me in words what will be saved, and to ask about a mileage that is much higher than the last entry.
+- [x] `list_vehicles` and `get_upcoming` change nothing in the database and are marked as read-only.
+- [x] `add_mileage` and `add_service` have the mark that makes Claude Code always ask me, and the other two don't.
 
 ### The user
 
 Covered by automated tests.
 
-- [ ] Only the vehicles of the user in `MCP_USER_EMAIL` are in the answers, also if the email is written with capital letters.
-- [ ] A vehicle of someone else gives the same error as one that doesn't exist, in both writing tools, and nothing is saved.
-- [ ] An extra input `email` with the address of someone else changes nothing.
-- [ ] Without an email, and with an email that nobody has, every tool gives the sentence from `requirements.md`.
-- [ ] The API starts without `MCP_USER_EMAIL`.
+- [x] Only the vehicles of the user in `MCP_USER_EMAIL` are in the answers, also if the email is written with capital letters.
+- [x] A vehicle of someone else gives the same error as one that doesn't exist, in both writing tools, and nothing is saved.
+- [x] An extra input `email` with the address of someone else changes nothing.
+- [x] Without an email, and with an email that nobody has, every tool gives the sentence from `requirements.md`.
+- [x] The API starts without `MCP_USER_EMAIL`.
 
 ### Reading
 
 Covered by automated tests.
 
-- [ ] `regular_items` has every current regular item, also those that aren't due. Expiry items and deleted items are missing.
-- [ ] For the demo cars, `get_upcoming` has exactly the items from the table in `requirements.md`. The values are the ones of the API.
-- [ ] Items with the status ok and none are not in the answer.
-- [ ] A user without a vehicle gets an empty list and not an error.
+- [x] `regular_items` has every current regular item, also those that aren't due. Expiry items and deleted items are missing.
+- [x] For the demo cars, `get_upcoming` has exactly the items from the table in `requirements.md`. The values are the ones of the API.
+- [x] Items with the status ok and none are not in the answer.
+- [x] A user without a vehicle gets an empty list and not an error.
 
 ### Writing
 
 Covered by automated tests.
 
-- [ ] A mileage and a service that were saved by the tools look the same in the API as those saved by the API.
-- [ ] A second mileage on the same date replaces the first one, and `replaced_mileage` has the old number. On a new date it is empty. A service on that date stays as it is.
-- [ ] After a service, the ticked item is no longer in `get_upcoming` if its new due date and due mileage are far enough away.
-- [ ] A service with only a note is saved.
+- [x] A mileage and a service that were saved by the tools look the same in the API as those saved by the API.
+- [x] A second mileage on the same date replaces the first one, and `replaced_mileage` has the old number. On a new date it is empty. A service on that date stays as it is.
+- [x] After a service, the ticked item is no longer in `get_upcoming` if its new due date and due mileage are far enough away.
+- [x] A service with only a note is saved.
 
 ### Errors
 
 Covered by automated tests.
 
-- [ ] Every row of the error tables in `requirements.md` gives a result with `is_error` and the sentence from the table, and nothing is saved.
-- [ ] 31 December 1899 is refused and 1 January 1900 is accepted, in both writing tools.
-- [ ] A missing input and "yesterday" as the date are errors too, and name the input.
-- [ ] If the database doesn't answer, the sentence contains no address, name or password.
+- [x] Every row of the error tables in `requirements.md` gives a result with `is_error` and the sentence from the table, and nothing is saved.
+- [x] 31 December 1899 is refused and 1 January 1900 is accepted, in both writing tools.
+- [x] A missing input and "yesterday" as the date are errors too, and name the input.
+- [x] If the database doesn't answer, the sentence contains no address, name or password.
 
 ### Start and README
 
-- [ ] The server starts over stdio with the command from the README, in another folder than `glovebox`. The SDK's client connects to it and lists the four tools.
-- [ ] The README has the same command, names and sentences as the server, and its example questions can be answered with the four tools.
-- [ ] No file in the repo contains my real address or a password. `git ls-files` lists no `.env` file.
+- [x] The server starts over stdio with the command from the README, in another folder than `glovebox`. The SDK's client connects to it and lists the four tools.
+- [x] The README has the same command, names and sentences as the server, and its example questions can be answered with the four tools.
+- [x] No file in the repo contains my real address or a password. `git ls-files` lists no `.env` file.
 
 ## Not checked in this phase
 
@@ -89,8 +89,8 @@ Covered by automated tests.
 
 ## GitHub
 
-- [ ] The jobs `backend` and `frontend` run on the pull request and are green.
-- [ ] The log of the `backend` job shows that the new tests ran and none were skipped.
+- [x] The jobs `backend` and `frontend` run on the pull request and are green.
+- [x] The log of the `backend` job shows that the new tests ran and none were skipped.
 
 ## Merge
 
