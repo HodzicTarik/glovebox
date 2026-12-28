@@ -57,7 +57,7 @@ export default function ConfirmDialog({
       <h2 id={`${id}-question`} className="text-heading font-bold wrap-anywhere">
         {question}
       </h2>
-      <p id={`${id}-explanation`} className="mt-1 text-stone-600">
+      <p id={`${id}-explanation`} className="mt-1 wrap-anywhere text-stone-600">
         {explanation}
       </p>
 

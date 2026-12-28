@@ -22,7 +22,10 @@ export default function Field({ as: Control = 'input', label, hint, ...props }) 
         {...props}
       />
       {hint && (
-        <p id={`${id}-hint`} className="mt-1.25 text-sm text-stone-600">
+        <p
+          id={`${id}-hint`}
+          className="mt-1.25 text-sm wrap-anywhere text-stone-600"
+        >
           {hint}
         </p>
       )}

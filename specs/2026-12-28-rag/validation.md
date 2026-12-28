@@ -63,7 +63,7 @@ With PostgreSQL, the app and n8n running, and "Manual questions" published.
 1. Add my Renault manual to a car. The page of the car shows how many pages are ready, and the number grows without reloading.
 2. Ask question 3 right away, while the pages are not ready yet. An answer with a page and an excerpt arrives.
 3. Open this page in the PDF. The excerpt is there, word for word.
-4. Wait until all pages are ready, and ask questions 4 and 10. The first answer is in Bosnian, and for the second one the app says that the manual has no answer.
+4. Wait until all pages are ready, and ask questions 4 and 10. The first answer is in Bosnian, and for the second one the app says "We found no answer in the text of the manual."
 5. Do steps 1 and 4 on a phone, or in a window that is as narrow as one. Everything can be read and tapped.
 6. Stop n8n and ask again. A clear message appears, and I can still enter a mileage. Start n8n again.
 7. Delete the manual. The ask box is gone, and the car is still there with everything else.
@@ -157,12 +157,14 @@ Checked in Chrome at 375 px and 1280 px.
 - [ ] A file over 50 MB is refused before it is sent. The sentences for a scan and a damaged file appear in the form.
 - [ ] A long file name, a long answer and long excerpts wrap, and nothing scrolls sideways.
 - [ ] Everything works with the keyboard, and every text has a contrast of at least 4.5 to 1.
+- [ ] The sentence about AI below the ask field is always visible: before a question, while waiting, with an answer, without one and with an error.
 - [ ] The browser waits 140 seconds for an answer before it gives up.
 - [ ] With n8n stopped, the page of the vehicle loads as fast as before.
 
 ### README and secrets
 
 - [ ] The README has the same names as n8n and `backend/.env.example`, and its steps are complete.
+- [ ] The README has the list of what the questions can't do, with all six points from `plan.md`.
 - [ ] No file in the repo contains a key, a token, my address or a text from my Renault manual, except the short examples in this folder. `git ls-files` lists no PDF and no `.env` file.
 
 ## Not checked in this phase

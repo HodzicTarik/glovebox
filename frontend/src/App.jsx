@@ -4,6 +4,7 @@ import { Band } from './components/Layout.jsx'
 import PageState from './components/PageState.jsx'
 import ItemFormPage from './pages/ItemFormPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
+import ManualFormPage from './pages/ManualFormPage.jsx'
 import MileageFormPage from './pages/MileageFormPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import ServiceFormPage from './pages/ServiceFormPage.jsx'
@@ -48,6 +49,7 @@ function LoggedInRoutes() {
         path="/vehicles/:vehicleId/services/:serviceId/edit"
         element={<ServiceFormPage />}
       />
+      <Route path="/vehicles/:vehicleId/manual" element={<ManualFormPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

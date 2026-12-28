@@ -7,9 +7,12 @@ import Layout from './Layout.jsx'
 import LicensePlate from './LicensePlate.jsx'
 import PageState from './PageState.jsx'
 
+// Their sentences say what the owner can do. A 422 can also have none.
+const EXPLAINED_BY_API = [409, 413, 422]
+
 function explain({ problem, status, sentence }) {
   if (problem) return problem
-  if (status === 409 && sentence) return formatSentence(sentence)
+  if (EXPLAINED_BY_API.includes(status) && sentence) return formatSentence(sentence)
   if (status === 422) return "We can't save this. Please check the fields."
   return "We can't reach the server. Please try again."
 }

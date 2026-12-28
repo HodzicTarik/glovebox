@@ -174,7 +174,7 @@ A PDF counts as one without text if its pages have less than 50 characters on av
 - If the manual is replaced or deleted, the work on the old one ends.
 - If the backend stops, the work stops too, and the server doesn't wait for it.
 
-After a stop, the button "Continue" goes on with the pages that are missing.
+After a stop, the button "Continue preparing" goes on with the pages that are missing.
 
 ## From the question to the answer
 
@@ -332,7 +332,7 @@ It is a white area with its title above it, like the others. From `lg` on, it is
 |---|---|---|
 | No manual | Add manual | No manual yet. Add it as a PDF and ask questions about your car. |
 | The work is running | Change | The file name, "100 of 239 pages ready. You can already ask questions." and the ask box |
-| The work has stopped | Change | The file name, "100 of 239 pages ready.", the button "Continue" and the ask box |
+| The work has stopped | Change | The file name, "Preparing stopped at 100 of 239 pages.", the button "Continue preparing" and the ask box |
 | All pages are ready | Change | The file name and the ask box |
 
 While the work is running, the page asks for the state of the manual every 10 seconds. Nothing else on the page is loaded again.
@@ -344,10 +344,11 @@ The ask box:
 | Start | The field "Ask a question about the manual" with at most 500 characters, and the button "Ask" |
 | Waiting | The button is disabled and says "Asking…". |
 | Answer | The answer, and below it each excerpt with "Page 58 of the PDF" |
-| No answer | The manual has no answer to this question. |
+| No answer | We found no answer in the text of the manual. |
 | 503 | The sentence from the API |
 | No connection | We can't reach the server. Please try again. |
 
+- Below the field, one sentence is always visible: "Answers are written by AI from the text of the manual. It can't see pictures or symbols. Check the page, and compare a warning light with its picture."
 - The question stays in the field. A new answer replaces the old one, and after leaving the page both are gone.
 - An answer is normal text. An excerpt is small and stone-600, with a thin `line` on its left and its page in bold above it.
 - Screen readers announce the answer when it arrives.
@@ -358,7 +359,7 @@ The ask box:
 
 | Field | Details |
 |---|---|
-| PDF | required. Below it: "At most 50 MB and 1,000 pages. A scan without text doesn't work." If there is a manual: "It replaces megane.pdf." |
+| PDF | required. Below it: "At most 50 MB and 1,000 pages. A scan without text doesn't work." If there is a manual, the text starts with "The new file replaces megane.pdf." |
 | Language of the manual | required. "Choose one", or the language of the manual that is there |
 
 Below the fields, a sentence always says: "The text of the manual and your questions are sent to Google Gemini. Google can use them to improve its products."
@@ -377,7 +378,7 @@ Below the fields, a sentence always says: "The text of the manual and your quest
 
 - A manual with 1,000 pages uses all free vectors of a day. Until the next day, new questions of all users only work with the search by words. The limit starts again at midnight in California.
 - 75 pages of my Renault manual per minute are about 28,000 tokens, close to the limit of 30,000. So the app may have to wait a minute now and then. If 25 very full pages have more than 30,000 tokens together, they may never get vectors. The search by words still finds them.
-- If Gemini is overloaded for more than two minutes, the work stops, and the owner has to choose "Continue".
+- If Gemini is overloaded for more than two minutes, the work stops, and the owner has to choose "Continue preparing".
 - A hyphen that belongs to a word is lost at the end of a line. In the Renault manual "tell-tale" becomes "telltale" once.
 - Pictures, drawings and symbols are not read. The name of a warning light has to be in the text.
 - The table of contents and the index of a manual contain many search terms and can take the place of a better page.
@@ -407,7 +408,7 @@ Below the fields, a sentence always says: "The text of the manual and your quest
 I was not asked about these. They count as decided once I approve this file.
 
 - `PUT` and not `POST` for the upload, because a vehicle has only one manual.
-- The state of the work is only in the memory of the backend. After a restart, the page shows "Continue".
+- The state of the work is only in the memory of the backend. After a restart, the page shows "Continue preparing".
 - The limits of the tools and the pages are written in the code and not in `.env`.
 - The four nodes call Gemini with HTTP Request, because n8n's own node for Gemini has no action for vectors.
 - The answer and the excerpts are shown as plain text. Nothing in them becomes a link or HTML.

@@ -257,7 +257,7 @@ def test_after_several_errors_in_a_row_the_work_stops(
     assert n8n.pages == [numbers(1, 25)] + [numbers(26, 50)] * tries
     assert get_state(user_client, vehicle) == (25, False)
 
-    # "Continue" goes on with the pages that are missing.
+    # "Continue preparing" goes on with the pages that are missing.
     n8n.calls.clear()
     assert prepare(user_client, vehicle) == (25, True)
     assert get_state(user_client, vehicle) == (25, True)
@@ -430,7 +430,7 @@ def test_a_manual_that_is_deleted_while_it_waits(
     assert n8n.calls == [(0, numbers(101, 103))]
 
 
-# "Continue"
+# "Continue preparing"
 
 
 def test_prepare_needs_a_manual(user_client, vehicle, n8n, queue):

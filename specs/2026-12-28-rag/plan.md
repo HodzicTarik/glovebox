@@ -85,18 +85,18 @@ If the workflow has to change later, for example a prompt in group 5, Claude cha
 ## 6. The manual in the app
 
 1. Add the calls for the manual to `frontend/src/services/api.js`, with a form as the body and a longer time for an upload.
-2. Change `frontend/src/components/Form.jsx`: it shows the sentence of a 413 and a 422.
+2. Change `frontend/src/components/Form.jsx`: it shows the sentence of a 413 and a 422. In `frontend/src/format.js`, such a sentence gets a period only if it has none.
 3. Create `frontend/src/pages/ManualFormPage.jsx`: upload, change and delete. Add its address to `frontend/src/App.jsx`.
-4. Create `frontend/src/components/ManualSection.jsx`: the file name, how many pages are ready, and "Continue". Add it to `frontend/src/pages/VehiclePage.jsx`.
-5. Change the sentence about deleting a vehicle in `frontend/src/pages/VehicleFormPage.jsx`.
-6. Run lint and build, then try every situation at 375 px and 1280 px.
+4. Create `frontend/src/components/ManualSection.jsx`: the file name, how many pages are ready, and "Continue preparing". Add it to `frontend/src/pages/VehiclePage.jsx`. The white area with its title moves from there to `frontend/src/components/Section.jsx`, so both can use it.
+5. Change the sentence about deleting a vehicle in `frontend/src/pages/VehicleFormPage.jsx`. A long file name wraps in `Field.jsx` and `ConfirmDialog.jsx`.
+6. Run lint and build, then try every situation at 375 px and 1280 px, with a stand-in for n8n.
 
 **Commit:** adding a manual in the app.
 
 ## 7. The ask box
 
 1. Add the call for a question to `frontend/src/services/api.js`, with 140 seconds.
-2. Create `frontend/src/components/AskBox.jsx` with the question, the answer, the excerpts and all errors, and add it to `ManualSection.jsx`.
+2. Create `frontend/src/components/AskBox.jsx` with the question, the sentence about AI that is always visible, the answer, the excerpts, "We found no answer in the text of the manual." and all errors, and add it to `ManualSection.jsx`.
 3. Run lint and build, then try every situation at 375 px and 1280 px, also with n8n stopped.
 
 **Commit:** the ask box.
@@ -106,6 +106,13 @@ If the workflow has to change later, for example a prompt in group 5, Claude cha
 1. Update what the app can do now. The sentence that the questions about the manual don't exist yet goes away.
 2. Add the steps for the manual: that Postgres.app already has pgvector, a free Gemini key, both variables, both credentials, importing `manual-questions.json` without replacing the other workflows, choosing the credentials, and publishing.
 3. Say what the free plan allows and that Google can use what is sent, and what to do if questions don't work.
+4. Add a short list of what the questions can't do:
+   - Pictures, drawings and symbols are not read.
+   - A described warning light is a guess.
+   - Tables can be misread or miss their excerpt.
+   - Scans don't work.
+   - The same question can get a slightly different answer.
+   - The app checks that an excerpt is real, but not that the AI understood it correctly.
 
 **Commit:** the README.
 
