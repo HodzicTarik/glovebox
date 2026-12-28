@@ -1,9 +1,9 @@
 import pytest
 from helpers import MISSING_ID, ids, new_vehicle, save
 from sqlalchemy import delete, func, insert, null, select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DataError, IntegrityError
 
-from app.models import Manual, ManualPage, Vehicle
+from app.models import EMBEDDING_DIMENSIONS, Manual, ManualPage, Vehicle
 
 
 def new_manual(vehicle: Vehicle, **changes) -> Manual:
@@ -144,6 +144,23 @@ def test_a_search_finds_other_forms_of_a_word_in_one_manual(
     )
 
     assert found.all() == [1]
+
+
+def test_a_page_can_have_a_vector(session, manual):
+    vector = [0.5, -0.25] * (EMBEDDING_DIMENSIONS // 2)
+    save(session, new_page(manual, page_number=1))
+    save(session, new_page(manual, page_number=2, embedding=vector))
+    session.expire_all()
+
+    found = session.scalars(select(ManualPage.embedding).order_by("page_number"))
+
+    assert found.all() == [None, vector]
+
+
+@pytest.mark.parametrize("dimensions", [767, 769])
+def test_a_vector_has_768_dimensions(session, manual, dimensions):
+    with pytest.raises(DataError, match="expected 768 dimensions"):
+        save(session, new_page(manual, embedding=[0.5] * dimensions))
 
 
 # Deletions

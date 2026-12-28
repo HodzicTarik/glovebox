@@ -156,7 +156,7 @@ Input: `{"question": "..."}` with 1 to 500 characters.
 
 1. A word that is split at the end of a line is joined: "main-" and "tenance" become "maintenance". This happens only if a letter is before the hyphen and a lowercase letter starts the next line.
 2. Ligatures such as "ﬁ" become normal letters, so a search for "filter" finds them.
-3. Null characters are removed, because PostgreSQL can't save them.
+3. Null characters and broken halves of characters are removed, because PostgreSQL can't save them.
 
 A page number is the number of the page in the PDF and not the one that is printed on it.
 
@@ -391,6 +391,7 @@ Below the fields, a sentence always says: "The text of the manual and your quest
 - On the free plan, people at Google may read what is sent, and personal information must not be sent. The form tells owners where their questions go, but it can't stop them from writing something personal.
 - The hosting needs pgvector. Turning on the extension can need more rights than the app has.
 - The backend has to run as one process. The queue is in its memory, so a second process would have a second one.
+- The backend receives a whole file before it checks the login and the size. The hosting should limit the size of uploads to a little more than 50 MB.
 - `N8N_MCP_URL` changes when n8n moves to its always-on host.
 
 ## Other decisions

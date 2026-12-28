@@ -32,7 +32,7 @@ Before it starts, I start Postgres.app.
 4. Create `backend/app/manuals.py`: reads the PDF, cleans the text, and saves the manual with its pages and their search data.
 5. Add the manual to `backend/app/schemas.py`, and create `backend/app/routers/manual.py` with `GET`, `PUT` and `DELETE`. `OwnVehicle` finds the vehicle, and `lock_vehicle` keeps two uploads apart. Until group 4, `is_preparing` is always `false`.
 6. Extend `backend/tests/helpers.py`: a function that writes a small PDF with the given texts, so there is no PDF in the repo.
-7. Create `backend/tests/test_manual_upload.py`: every row of the table for uploads, split words, ligatures and null characters, empty pages, the three languages, replacing, a refused PDF that leaves the old manual as it is, and deleting. Extend `backend/tests/test_manual_tables.py` with the new column.
+7. Create `backend/tests/test_manual_upload.py`: every row of the table for uploads, split words, ligatures and null characters, empty pages, the three languages, replacing, a refused PDF that leaves the old manual as it is, and deleting. Extend `backend/tests/test_manual_tables.py` with the new column, and `backend/tests/test_migrations.py` with going back from `0004`.
 8. Run all tests. Then read my Renault manual with the new code, without saving it, and look at the text of a few pages.
 
 **Commit:** uploading a manual, with the migration and the tests.

@@ -1,6 +1,9 @@
 from datetime import date
+from io import BytesIO
 
 from fastapi.routing import iter_route_contexts
+from pypdf import PdfWriter
+from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 from sqlalchemy import select
 
 from app.auth import create_token
@@ -50,6 +53,50 @@ def new_item(vehicle: Vehicle, **changes) -> MaintenanceItem:
 def new_service(vehicle: Vehicle, **changes) -> Service:
     values = {"vehicle_id": vehicle.id, "service_date": DAY, "mileage": 50_000}
     return Service(**values | changes)
+
+
+def new_pdf(*texts: str, **encryption) -> bytes:
+    """Write a PDF with one page for each text. Emoji are not possible.
+
+    The keyword arguments are those of PdfWriter.encrypt.
+    """
+    writer = PdfWriter()
+    # The PDF needs no real font, because nobody looks at it. The font only says
+    # which character each code stands for.
+    characters = sorted(set("".join(texts)) - {"\n"})
+    codes = "\n".join(f"<{ord(c):04x}> <{ord(c):04x}>" for c in characters)
+    character_map = DecodedStreamObject()
+    character_map.set_data(
+        "1 begincodespacerange\n<0000> <ffff>\nendcodespacerange\n"
+        f"{len(characters)} beginbfchar\n{codes}\nendbfchar".encode()
+    )
+    font = DictionaryObject()
+    for name, value in {
+        "/Type": "/Font",
+        "/Subtype": "/Type0",
+        "/BaseFont": "/Test",
+        "/Encoding": "/Identity-H",
+    }.items():
+        font[NameObject(name)] = NameObject(value)
+    font[NameObject("/ToUnicode")] = writer._add_object(character_map)
+    fonts = DictionaryObject({NameObject("/F1"): writer._add_object(font)})
+
+    for text in texts:
+        lines = "\n".join(
+            f"<{''.join(f'{ord(c):04x}' for c in line)}> Tj T*"
+            for line in text.split("\n")
+        )
+        content = DecodedStreamObject()
+        content.set_data(f"BT /F1 12 Tf 14 TL 50 800 Td\n{lines}\nET".encode())
+        page = writer.add_blank_page(width=595, height=842)
+        page[NameObject("/Resources")] = DictionaryObject({NameObject("/Font"): fonts})
+        page[NameObject("/Contents")] = writer._add_object(content)
+
+    if encryption:
+        writer.encrypt(**encryption)
+    file = BytesIO()
+    writer.write(file)
+    return file.getvalue()
 
 
 def login_header(user: User) -> dict[str, str]:

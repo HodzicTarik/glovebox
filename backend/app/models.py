@@ -2,6 +2,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated
 
+from pgvector.sqlalchemy import VECTOR
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
@@ -21,6 +22,11 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 FUEL_TYPES = ("petrol", "diesel", "hybrid", "electric", "lpg", "cng", "other")
 ITEM_KINDS = ("regular", "expiry")
 REMINDER_STAGES = ("due_soon", "overdue")
+
+# The languages of a manual, each with the PostgreSQL configuration that knows
+# other forms of its words. "bs" stands for Bosnian, Croatian and Serbian.
+MANUAL_LANGUAGES = {"en": "english", "bs": "serbian", "de": "german"}
+EMBEDDING_DIMENSIONS = 768
 
 IntegerId = Annotated[int, mapped_column(Identity(always=True), primary_key=True)]
 
@@ -219,7 +225,7 @@ class Manual(Base):
         ForeignKey("vehicles.id", ondelete="CASCADE"), unique=True
     )
     file_name: Mapped[str]
-    # A two-letter code such as "de" or "hr".
+    # A two-letter code from MANUAL_LANGUAGES.
     language: Mapped[str]
     uploaded_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
@@ -236,3 +242,5 @@ class ManualPage(Base):
     # Filled with to_tsvector when the page is saved. PostgreSQL can't do it by
     # itself, because the language is in the manual.
     search_vector: Mapped[str] = mapped_column(TSVECTOR)
+    # What the page is about, as numbers. Empty until n8n has returned them.
+    embedding: Mapped[list[float] | None] = mapped_column(VECTOR(EMBEDDING_DIMENSIONS))
