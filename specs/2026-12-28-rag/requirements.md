@@ -386,7 +386,7 @@ Below the fields, a sentence always says: "The text of the manual and your quest
 - A hyphen that belongs to a word is lost at the end of a line. In the Renault manual "tell-tale" becomes "telltale" once.
 - Pictures, drawings and symbols are not read. The name of a warning light has to be in the text.
 - The table of contents and the index of a manual contain many search terms and can take the place of a better page.
-- If Gemini fails three times in a row, the owner gets the 503 and has to ask again. In the two final rounds, when the app only tried twice, this happened with 2 of 20 questions.
+- If Gemini fails three times in a row, the owner gets the 503 and has to ask again. In the two rounds with the final version, this happened with 1 of 20 questions.
 - If Gemini skips a line in an excerpt, for example in a table, the app leaves this excerpt out. The answer is still shown if another excerpt is valid, but that one may not contain the number from the table.
 - The app checks that the excerpts are real, but not that the answer says the same.
 - If the owner chooses the wrong language, the search by words is worse. They have to upload the PDF again.
@@ -431,7 +431,7 @@ Checked on 2026-12-28:
 - The answers 429 and 503 and a timeout were tried in n8n with a small server on my Mac, and each one leads to the right error.
 - The published tools were called with the `mcp` client. All three answered, and `embed_pages` returned the vectors of 25 pages in 2 seconds and 0.4 MB. A wrong token and a missing one get the status 403.
 - One upload of my Renault manual through the API got all 239 vectors in 10 calls and under 3 minutes, with a restart of the backend in the middle. No call failed, and the limit was never reached.
-- The 10 questions in `validation.md` were answered in 2 to 16 seconds each. In the two final rounds, 11 of 53 calls failed for a moment, which is one in five.
+- The 10 questions in `validation.md` were answered in 3 to 11 seconds each in the two rounds with the final version. 8 of 47 calls failed for a moment, which is about one in six.
 - The `mcp` client refuses a reply over 1 MB. Vectors for 50 pages fit, for 100 they don't. This was tried before the spec.
 - The free plan allows about 100 texts and 30,000 tokens per minute and 1,000 texts per day for vectors. This was tried before the spec too.
 
