@@ -136,7 +136,7 @@ Covered by automated tests.
 Covered by automated tests.
 
 - [ ] Every new endpoint answers 401 without a login, and 404 for the vehicle of someone else.
-- [ ] Without `N8N_MCP_URL` and `N8N_MCP_TOKEN`, the API starts, and everything except vectors and answers works.
+- [ ] Without `N8N_MCP_URL` and `N8N_MCP_TOKEN`, the API starts, and everything except vectors and answers works. "Prepare" gives 503 with its sentence.
 
 ### Workflow
 
@@ -153,9 +153,11 @@ Checked in Chrome at 375 px and 1280 px.
 
 - [ ] Every row of the tables for the area "Manual" and the ask box shows what `requirements.md` says.
 - [ ] Below 1024 px, the area comes after "Maintenance". From 1024 px on, it is the first one in the right column.
+- [ ] Without `N8N_MCP_URL` or `N8N_MCP_TOKEN`, "Continue preparing" shows the sentence of the 503.
 - [ ] The number of ready pages changes by itself. When all are ready, the page stops asking.
 - [ ] A file over 50 MB is refused before it is sent. The sentences for a scan and a damaged file appear in the form.
 - [ ] A long file name, a long answer and long excerpts wrap, and nothing scrolls sideways.
+- [ ] In the ask box, Enter sends the question, and Shift+Enter starts a new line. While waiting, Enter doesn't send it again.
 - [ ] Everything works with the keyboard, and every text has a contrast of at least 4.5 to 1.
 - [ ] The sentence about AI below the ask field is always visible: before a question, while waiting, with an answer, without one and with an error.
 - [ ] The browser waits 140 seconds for an answer before it gives up.

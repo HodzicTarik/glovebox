@@ -45,6 +45,7 @@ router = APIRouter(
 
 NOT_FOUND = {404: {"description": "The user has no such vehicle, or it has no manual"}}
 TOO_LARGE = {413: {"description": "The file is larger than 50 MB"}}
+NOT_SET_UP = {503: {"description": "The address or the token of n8n is missing"}}
 NO_ANSWER_NOW = {503: {"description": "The limit is reached, or n8n doesn't respond"}}
 
 
@@ -100,7 +101,7 @@ def upload_manual(
     return to_response(manual, vector_queue.add(manual.id))
 
 
-@router.post("/prepare", responses=NOT_FOUND)
+@router.post("/prepare", responses=NOT_FOUND | NOT_SET_UP)
 def prepare_manual(
     vehicle: OwnVehicle, session: Annotated[Session, Depends(get_session)]
 ) -> ManualResponse:
@@ -108,8 +109,14 @@ def prepare_manual(
     manual = find_manual(session, vehicle)
     if manual is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Manual not found")
-    is_ready = manual.ready_page_count == manual.page_count
-    return to_response(manual, not is_ready and vector_queue.add(manual.id))
+    if manual.ready_page_count == manual.page_count:
+        return to_response(manual, is_preparing=False)
+    if not vector_queue.add(manual.id):
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "We can't prepare the manual right now. Please try again later.",
+        )
+    return to_response(manual, is_preparing=True)
 
 
 def find_answer(

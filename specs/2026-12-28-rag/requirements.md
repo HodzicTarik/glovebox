@@ -110,6 +110,7 @@ All of them need a login and belong to one vehicle. `...` stands for `/api/vehic
 - `is_preparing` is true as long as the app works on the vectors or waits for its turn.
 - `GET` answers `null` without a manual, because that is a normal state and not an error.
 - `prepare` changes nothing if all pages are ready or the work is already running.
+- If pages are missing and `N8N_MCP_URL` or `N8N_MCP_TOKEN` is empty, `prepare` gives 503 "We can't prepare the manual right now. Please try again later."
 
 ### Uploading
 
@@ -228,7 +229,7 @@ For a question, the app calls a tool up to three times: if a call fails within 1
 | `N8N_MCP_URL` | `http://localhost:5678/mcp/glovebox-manual` |
 | `N8N_MCP_TOKEN` | empty |
 
-The API starts without them. Uploading then works, but there are no vectors and no answers. `is_preparing` is always `false`, and a question gets its 503 at once, without another call.
+The API starts without them. Uploading then works, but there are no vectors and no answers. `is_preparing` is always `false`, and `prepare` and a question get their 503 at once, without another call.
 
 ## Workflow "Manual questions"
 
@@ -337,6 +338,8 @@ It is a white area with its title above it, like the others. From `lg` on, it is
 
 While the work is running, the page asks for the state of the manual every 10 seconds. Nothing else on the page is loaded again.
 
+If "Continue preparing" fails, the area shows the sentence of the 503, or "We can't reach the server. Please try again."
+
 The ask box:
 
 | Situation | What it shows |
@@ -349,7 +352,8 @@ The ask box:
 | No connection | We can't reach the server. Please try again. |
 
 - Below the field, one sentence is always visible: "Answers are written by AI from the text of the manual. It can't see pictures or symbols. Check the page, and compare a warning light with its picture."
-- The question stays in the field. A new answer replaces the old one, and after leaving the page both are gone.
+- Enter sends the question, and Shift+Enter starts a new line.
+- The question stays in the field. The old answer disappears when the owner asks again, and after leaving the page both are gone.
 - An answer is normal text. An excerpt is small and stone-600, with a thin `line` on its left and its page in bold above it.
 - Screen readers announce the answer when it arrives.
 

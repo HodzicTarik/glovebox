@@ -472,8 +472,36 @@ def test_without_the_variables_no_work_starts(
     monkeypatch.setattr(settings, missing, "")
 
     assert upload(user_client, vehicle, 1, 3)["is_preparing"] is False
-    assert prepare(user_client, vehicle) == (0, False)
     assert queue.get_manual_ids() == set()
+
+
+@pytest.mark.parametrize("missing", ["n8n_mcp_url", "n8n_mcp_token"])
+def test_prepare_without_the_variables(
+    user_client, session, vehicle, n8n, queue, monkeypatch, missing
+):
+    upload(user_client, vehicle, 1, 3)
+    queue.manual_ids.clear()
+    monkeypatch.setattr(settings, missing, "")
+    rows = all_rows(session)
+
+    response = user_client.post(f"{address(vehicle)}/prepare")
+
+    assert response.status_code == 503
+    assert response.json() == {
+        "detail": "We can't prepare the manual right now. Please try again later."
+    }
+    assert queue.get_manual_ids() == set()
+    assert all_rows(session) == rows
+
+
+def test_a_ready_manual_needs_no_variables(
+    user_client, vehicle, n8n, queue, monkeypatch
+):
+    upload(user_client, vehicle, 1, 3)
+    queue.work()
+    monkeypatch.setattr(settings, "n8n_mcp_url", "")
+
+    assert prepare(user_client, vehicle) == (3, False)
 
 
 def test_one_thread_works_on_all_manuals(n8n, monkeypatch):

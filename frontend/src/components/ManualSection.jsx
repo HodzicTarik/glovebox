@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { getManual, prepareManual } from '../services/api.js'
+import AskBox from './AskBox.jsx'
 import Button from './Button.jsx'
+import ManualError from './ManualError.jsx'
 import Section from './Section.jsx'
 
 const SECONDS_BETWEEN_CHECKS = 10
@@ -33,18 +35,18 @@ function useManual(vehicleId, loadedManual) {
 // Which pages of the manual are ready, as long as some are missing.
 function Progress({ vehicleId, manual, onChange }) {
   const [isStarting, setIsStarting] = useState(false)
-  const [hasFailed, setHasFailed] = useState(false)
+  const [error, setError] = useState(null)
   const { page_count, ready_page_count, is_preparing } = manual
 
   async function start() {
     setIsStarting(true)
-    setHasFailed(false)
+    setError(null)
     try {
       onChange(await prepareManual(vehicleId))
-    } catch (error) {
+    } catch (startError) {
       // 404 means that the manual was deleted in the meantime.
-      if (error.status === 404) onChange(null)
-      else setHasFailed(true)
+      if (startError.status === 404) onChange(null)
+      else setError(startError)
     }
     setIsStarting(false)
   }
@@ -56,11 +58,7 @@ function Progress({ vehicleId, manual, onChange }) {
           ? `${ready_page_count} of ${page_count} pages ready. You can already ask questions.`
           : `Preparing stopped at ${ready_page_count} of ${page_count} pages.`}
       </p>
-      {hasFailed && (
-        <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-red-800">
-          We can't reach the server. Please try again.
-        </p>
-      )}
+      {error && <ManualError error={error} />}
       {!is_preparing && (
         <Button
           look="second"
@@ -103,6 +101,7 @@ export default function ManualSection({ vehicleId, loadedManual }) {
               onChange={setManual}
             />
           )}
+          <AskBox vehicleId={vehicleId} onManualMissing={() => setManual(null)} />
         </div>
       ) : (
         <p className="py-4 text-sm text-stone-600">

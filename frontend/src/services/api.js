@@ -2,6 +2,8 @@ const API_URL = `${import.meta.env.VITE_API_URL}/api`
 const TIMEOUT_MS = 10_000
 // The API reads the whole PDF before it answers.
 const UPLOAD_TIMEOUT_MS = 5 * 60_000
+// The API itself gives up after at most 128 seconds.
+const QUESTION_TIMEOUT_MS = 140_000
 
 // The name under which the browser keeps the login token in localStorage.
 export const TOKEN_KEY = 'glovebox-token'
@@ -148,3 +150,9 @@ export const deleteManual = (vehicleId) =>
 // Continues with the pages that aren't ready, and returns the manual.
 export const prepareManual = (vehicleId) =>
   request('POST', `/vehicles/${vehicleId}/manual/prepare`)
+
+// Returns { answer, excerpts }. answer is null if the manual has none.
+export const askQuestion = (vehicleId, question) =>
+  request('POST', `/vehicles/${vehicleId}/manual/questions`, { question }, {
+    timeoutMs: QUESTION_TIMEOUT_MS,
+  })

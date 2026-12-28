@@ -95,9 +95,10 @@ If the workflow has to change later, for example a prompt in group 5, Claude cha
 
 ## 7. The ask box
 
-1. Add the call for a question to `frontend/src/services/api.js`, with 140 seconds.
-2. Create `frontend/src/components/AskBox.jsx` with the question, the sentence about AI that is always visible, the answer, the excerpts, "We found no answer in the text of the manual." and all errors, and add it to `ManualSection.jsx`.
-3. Run lint and build, then try every situation at 375 px and 1280 px, also with n8n stopped.
+1. Change `POST .../prepare` in `backend/app/routers/manual.py`: it answers 503 if `N8N_MCP_URL` or `N8N_MCP_TOKEN` is empty. Add tests for it to `backend/tests/test_manual_vectors.py`.
+2. Add the call for a question to `frontend/src/services/api.js`, with 140 seconds.
+3. Create `frontend/src/components/AskBox.jsx` with the question, the sentence about AI that is always visible, the answer, the excerpts, "We found no answer in the text of the manual." and all errors, and add it to `ManualSection.jsx`. Create `frontend/src/components/ManualError.jsx`, which shows the sentence of a 503 for the ask box and "Continue preparing".
+4. Run lint and build, then try every situation at 375 px and 1280 px with a stand-in for n8n, also with the stand-in stopped.
 
 **Commit:** the ask box.
 
