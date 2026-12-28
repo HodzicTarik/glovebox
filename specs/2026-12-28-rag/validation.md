@@ -36,20 +36,25 @@ No example in a prompt is one of these questions, because that would make the ch
 - [x] I have checked the expected answers in the PDF.
 - [x] All 10 questions were asked one after the other with the final workflow and all pages ready, and the rule is met. The result of each one is written here.
 
-The round on 2026-12-28, with all 239 pages ready: 9 of 10 are right, and both without an answer say so.
+All rounds were on 2026-12-28, with all 239 pages ready. The final prompt was asked twice, because Gemini answers the same question differently.
 
-| | Result | Pages of the excerpts | Note |
-|---|---|---|---|
-| 1 | right | 163, 164 | |
-| 2 | right | 164 | The excerpt with the 4.5 litres was left out, because Gemini skipped the lines of the other engines in it. The two that are shown are about other things on this page. |
-| 3 | right | 58 | |
-| 4 | right | 58, 165 | |
-| 5 | right | 59, 60 | |
-| 6 | wrong | none | It says that the manual has no answer. Gemini took the picture for a pedestrian and not for the air bag. Page 57 was found, but its text doesn't describe the picture. |
-| 7 | right | 177 | |
-| 8 | right | 199 | |
-| 9 | right, no answer | none | |
-| 10 | right, no answer | none | |
+| | First prompt | Second prompt | Final prompt, round 1 | Final prompt, round 2 | Pages with the final prompt |
+|---|---|---|---|---|---|
+| 1 | right | right | right | right | 163, 164 |
+| 2 | right | right | right | right | 164 |
+| 3 | right | right | right | right | 58 |
+| 4 | right | wrong | right | right | 58, 208 |
+| 5 | right | right | right | 503, then right | 59, 60 |
+| 6 | wrong | not asked | wrong | right | 59 in round 1, 57 in round 2 |
+| 7 | right | wrong | right | right | 177 |
+| 8 | right | not asked | right | right | 199 |
+| 9 | right, no answer | right, no answer | right, no answer | right, no answer | none |
+| 10 | right, no answer | wrong | right, no answer | 503, then right, no answer | none |
+| **Right** | 9 of 10 | 5 of 8 | 9 of 10 | 10 of 10 | |
+
+- **503:** in round 2, Gemini failed twice in a row for questions 5 and 10, so the app showed that it can't answer right now. Both were asked again after the round. Without that, round 2 has 8 of 10.
+- **Question 6** is a matter of luck, because the manual doesn't describe the picture. In round 1 Gemini took it for the seat belt light.
+- **The second prompt** added Bosnian words and separate excerpts for tables. Its answer 4 left out the coolant level, answer 7 converted miles into 193 km, and question 10 got a sentence as an answer. The final prompt has a rule for each of these, and the thinking level `LOW`.
 
 ## My part
 
