@@ -105,15 +105,18 @@ If the workflow has to change later, for example a prompt in group 5, Claude cha
 ## 8. README
 
 1. Update what the app can do now. The sentence that the questions about the manual don't exist yet goes away.
-2. Add the steps for the manual: that Postgres.app already has pgvector, a free Gemini key, both variables, both credentials, importing `manual-questions.json` without replacing the other workflows, choosing the credentials, and publishing.
-3. Say what the free plan allows and that Google can use what is sent, and what to do if questions don't work.
-4. Add a short list of what the questions can't do:
+2. Move the start of n8n to its own section, because the emails and the questions both need it. The import for the emails takes only its four files, so it never replaces "Manual questions".
+3. Add the steps for the manual: that Postgres.app already has pgvector, a free Gemini key, both variables, both credentials, importing `manual-questions.json` without replacing the other workflows, choosing the credentials, and publishing.
+4. Say what the free plan allows and that Google can use what is sent, and what to do if questions don't work.
+5. Add a short list of what the questions can't do:
    - Pictures, drawings and symbols are not read.
    - A described warning light is a guess.
    - Tables can be misread or miss their excerpt.
    - Scans don't work.
    - The same question can get a slightly different answer.
    - The app checks that an excerpt is real, but not that the AI understood it correctly.
+   - Broad questions such as "which controls are on the steering wheel" often get an incomplete answer, so it's better to ask about one thing.
+6. Follow the steps once in a fresh copy, with its own databases and its own n8n that can't reach Gemini.
 
 **Commit:** the README.
 

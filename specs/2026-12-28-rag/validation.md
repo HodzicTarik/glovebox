@@ -168,7 +168,7 @@ Checked in Chrome at 375 px and 1280 px.
 ### README and secrets
 
 - [ ] The README has the same names as n8n and `backend/.env.example`, and its steps are complete.
-- [ ] The README has the list of what the questions can't do, with all six points from `plan.md`.
+- [ ] The README has the list of what the questions can't do, with all seven points from `plan.md`.
 - [ ] No file in the repo contains a key, a token, my address or a text from my Renault manual, except the short examples in this folder. `git ls-files` lists no PDF and no `.env` file.
 
 ## Not checked in this phase
