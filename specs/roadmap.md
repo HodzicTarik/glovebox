@@ -84,7 +84,7 @@ To settle in the spec:
 
 ## Phase 8: RAG
 
-- [ ] 8 RAG
+- [x] 8 RAG
 
 Done when: the ask box on the vehicle page answers from that vehicle's manual, shows the page and excerpt, and says so when the manual has no answer.
 

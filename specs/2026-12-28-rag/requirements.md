@@ -404,6 +404,7 @@ Below the fields, a sentence always says: "The text of the manual and your quest
 - On the free plan, people at Google may read what is sent, and personal information must not be sent. The form tells owners where their questions go, but it can't stop them from writing something personal.
 - The hosting needs pgvector. Turning on the extension can need more rights than the app has.
 - The backend has to run as one process. The queue is in its memory, so a second process would have a second one.
+- A single user can use up Gemini's limit for everyone. So phase 9 has to decide on a limit per user.
 - The backend receives a whole file before it checks the login and the size. The hosting should limit the size of uploads to a little more than 50 MB.
 - `N8N_MCP_URL` changes when n8n moves to its always-on host. It has to start with `https://` then, because the `mcp` client sends a token without encryption only to the same computer.
 

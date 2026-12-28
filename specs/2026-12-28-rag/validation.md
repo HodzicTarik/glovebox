@@ -69,7 +69,7 @@ With PostgreSQL, the app and n8n running, and "Manual questions" published.
 6. Stop n8n and ask again. A clear message appears, and I can still enter a mileage. Start n8n again.
 7. Delete the manual. The ask box is gone, and the car is still there with everything else.
 
-- [ ] All seven steps work.
+- [x] All seven steps work.
 
 ## Claude's part
 
@@ -77,99 +77,99 @@ Claude checks everything below and tells me what it couldn't check. Such a box s
 
 ### All checks, run locally
 
-- [ ] `pytest` passes in `backend/` with all tests, including those from phases 1 to 7. None are skipped.
-- [ ] The tests from earlier phases still check the same as before.
-- [ ] The tests also pass while n8n is stopped.
-- [ ] `npm run lint` and `npm run build` pass in `frontend/`.
-- [ ] `git diff main` shows no change in the files under "Not changed" in `plan.md`. `backend/requirements.txt` has three new lines.
+- [x] `pytest` passes in `backend/` with all tests, including those from phases 1 to 7. None are skipped.
+- [x] The tests from earlier phases still check the same as before.
+- [x] The tests also pass while n8n is stopped.
+- [x] `npm run lint` and `npm run build` pass in `frontend/`.
+- [x] `git diff main` shows no change in the files under "Not changed" in `plan.md`. `backend/requirements.txt` has three new lines.
 
 ### Database
 
 Covered by automated tests.
 
-- [ ] The migrations run up, down and up again, and the models match them.
-- [ ] A vector with another number of dimensions than 768 is refused.
-- [ ] Deleting a vehicle also deletes its manual and its pages.
+- [x] The migrations run up, down and up again, and the models match them.
+- [x] A vector with another number of dimensions than 768 is refused.
+- [x] Deleting a vehicle also deletes its manual and its pages.
 
 ### Uploading
 
 Covered by automated tests.
 
-- [ ] Every row of the table for uploads in `requirements.md` gives its status code and its sentence, and saves nothing.
-- [ ] 1,000 pages are accepted and 1,001 are not. A file of exactly 50 MB is not refused because of its size.
-- [ ] A refused PDF leaves the old manual with its pages and vectors as it was. An accepted one replaces all of it.
-- [ ] Split words, ligatures and null characters are handled as described. A hyphen before an uppercase letter or a number stays.
-- [ ] The page numbers are the ones of the PDF, also if there are empty pages in between.
-- [ ] A PDF with only a short stamp on every page is refused as a scan.
+- [x] Every row of the table for uploads in `requirements.md` gives its status code and its sentence, and saves nothing.
+- [x] 1,000 pages are accepted and 1,001 are not. A file of exactly 50 MB is not refused because of its size.
+- [x] A refused PDF leaves the old manual with its pages and vectors as it was. An accepted one replaces all of it.
+- [x] Split words, ligatures and null characters are handled as described. A hyphen before an uppercase letter or a number stays.
+- [x] The page numbers are the ones of the PDF, also if there are empty pages in between.
+- [x] A PDF with only a short stamp on every page is refused as a scan.
 
 ### Vectors
 
 Covered by automated tests.
 
-- [ ] Each call has at most 25 pages, and there are 20 seconds between the starts of two calls, also with two manuals.
-- [ ] The vectors are saved after each call. After a stop, "prepare" sends only the pages that are missing.
-- [ ] After a reached limit, the next try comes after a minute, and after five in a row the work stops.
-- [ ] After any other error, the same pages are sent again after a minute, and after three failures in a row the work stops.
-- [ ] After a stop, `is_preparing` is `false`, and another manual in the queue still gets its turn.
-- [ ] If the manual is replaced or deleted during the work, nothing is saved for the old one, and the new one gets its vectors.
-- [ ] A wrong number of vectors, or one with a wrong length, is an error and saves nothing.
+- [x] Each call has at most 25 pages, and there are 20 seconds between the starts of two calls, also with two manuals.
+- [x] The vectors are saved after each call. After a stop, "prepare" sends only the pages that are missing.
+- [x] After a reached limit, the next try comes after a minute, and after five in a row the work stops.
+- [x] After any other error, the same pages are sent again after a minute, and after three failures in a row the work stops.
+- [x] After a stop, `is_preparing` is `false`, and another manual in the queue still gets its turn.
+- [x] If the manual is replaced or deleted during the work, nothing is saved for the old one, and the new one gets its vectors.
+- [x] A wrong number of vectors, or one with a wrong length, is an error and saves nothing.
 
 Checked by hand:
 
-- [ ] The backend stops at once with Ctrl+C while the work is running. After a restart, `GET` shows the pages that are ready, and "prepare" continues.
+- [x] The backend stops at once with Ctrl+C while the work is running. After a restart, `GET` shows the pages that are ready, and "prepare" continues.
 
 ### Questions
 
 Covered by automated tests.
 
-- [ ] The search by words finds other forms of a word in English, German and Bosnian.
-- [ ] The example of the fusion in `requirements.md` gives the same sums and the same order.
-- [ ] At most six pages are sent, and all are from the manual of this vehicle.
-- [ ] Without vectors, or without the vector of the question, the search by words alone leads to an answer.
-- [ ] An excerpt with other spaces, line breaks or typographic quotes is valid. One with a changed word, from another page, from a page that wasn't sent, or with less than 10 characters is not.
-- [ ] Without a valid excerpt, the answer isn't in the response at all.
-- [ ] Asking a question changes nothing in the database.
-- [ ] A tool that fails within 10 seconds is called again after 2 seconds, up to three times in total. After a slower failure, a timeout or a reached limit, it isn't called again.
-- [ ] A reached limit and every other failure give 503 with their sentence. The sentence contains no address and no token.
+- [x] The search by words finds other forms of a word in English, German and Bosnian.
+- [x] The example of the fusion in `requirements.md` gives the same sums and the same order.
+- [x] At most six pages are sent, and all are from the manual of this vehicle.
+- [x] Without vectors, or without the vector of the question, the search by words alone leads to an answer.
+- [x] An excerpt with other spaces, line breaks or typographic quotes is valid. One with a changed word, from another page, from a page that wasn't sent, or with less than 10 characters is not.
+- [x] Without a valid excerpt, the answer isn't in the response at all.
+- [x] Asking a question changes nothing in the database.
+- [x] A tool that fails within 10 seconds is called again after 2 seconds, up to three times in total. After a slower failure, a timeout or a reached limit, it isn't called again.
+- [x] A reached limit and every other failure give 503 with their sentence. The sentence contains no address and no token.
 
 ### Access
 
 Covered by automated tests.
 
-- [ ] Every new endpoint answers 401 without a login, and 404 for the vehicle of someone else.
-- [ ] Without `N8N_MCP_URL` and `N8N_MCP_TOKEN`, the API starts, and everything except vectors and answers works. "Prepare" gives 503 with its sentence.
+- [x] Every new endpoint answers 401 without a login, and 404 for the vehicle of someone else.
+- [x] Without `N8N_MCP_URL` and `N8N_MCP_TOKEN`, the API starts, and everything except vectors and answers works. "Prepare" gives 503 with its sentence.
 
 ### Workflow
 
-- [ ] Every node has the name, the type and the fields from `requirements.md`. No other node exists.
-- [ ] Both prompts are word for word the ones from `requirements.md`.
-- [ ] A call without a token or with a wrong one is refused.
-- [ ] After a successful question, n8n has no saved run of it.
-- [ ] Claude has not published the workflow, and the four other workflows are unchanged.
-- [ ] `n8n/manual-questions.json` matches the published version. The test for the exports passes, and it fails if the file gets another address or the authentication is removed. Claude tries both once and undoes it.
+- [x] Every node has the name, the type and the fields from `requirements.md`. No other node exists.
+- [x] Both prompts are word for word the ones from `requirements.md`.
+- [x] A call without a token or with a wrong one is refused.
+- [x] After a successful question, n8n has no saved run of it.
+- [x] Claude has not published the workflow, and the four other workflows are unchanged.
+- [x] `n8n/manual-questions.json` matches the published version. The test for the exports passes, and it fails if the file gets another address or the authentication is removed. Claude tries both once and undoes it.
 
 ### Pages
 
 Checked in Chrome at 375 px and 1280 px.
 
-- [ ] Every row of the tables for the area "Manual" and the ask box shows what `requirements.md` says.
-- [ ] Below 1024 px, the area comes after "Maintenance". From 1024 px on, it is the first one in the right column.
-- [ ] Without `N8N_MCP_URL` or `N8N_MCP_TOKEN`, "Continue preparing" shows the sentence of the 503.
-- [ ] The number of ready pages changes by itself. When all are ready, the page stops asking.
-- [ ] A file over 50 MB is refused before it is sent. The sentences for a scan and a damaged file appear in the form.
-- [ ] A long file name, a long answer and long excerpts wrap, and nothing scrolls sideways.
-- [ ] The empty ask field shows the example question. It disappears when I type and is never sent.
-- [ ] In the ask box, Enter sends the question, and Shift+Enter starts a new line. While waiting, Enter doesn't send it again.
-- [ ] Everything works with the keyboard, and every text has a contrast of at least 4.5 to 1.
-- [ ] The sentence about AI below the ask field is always visible: before a question, while waiting, with an answer, without one and with an error.
-- [ ] The browser waits 140 seconds for an answer before it gives up.
-- [ ] With n8n stopped, the page of the vehicle loads as fast as before.
+- [x] Every row of the tables for the area "Manual" and the ask box shows what `requirements.md` says.
+- [x] Below 1024 px, the area comes after "Maintenance". From 1024 px on, it is the first one in the right column.
+- [x] Without `N8N_MCP_URL` or `N8N_MCP_TOKEN`, "Continue preparing" shows the sentence of the 503.
+- [x] The number of ready pages changes by itself. When all are ready, the page stops asking.
+- [x] A file over 50 MB is refused before it is sent. The sentences for a scan and a damaged file appear in the form.
+- [x] A long file name, a long answer and long excerpts wrap, and nothing scrolls sideways.
+- [x] The empty ask field shows the example question. It disappears when I type and is never sent.
+- [x] In the ask box, Enter sends the question, and Shift+Enter starts a new line. While waiting, Enter doesn't send it again.
+- [x] Everything works with the keyboard, and every text has a contrast of at least 4.5 to 1.
+- [x] The sentence about AI below the ask field is always visible: before a question, while waiting, with an answer, without one and with an error.
+- [x] The browser waits 140 seconds for an answer before it gives up.
+- [x] With n8n stopped, the page of the vehicle loads as fast as before.
 
 ### README and secrets
 
-- [ ] The README has the same names as n8n and `backend/.env.example`, and its steps are complete.
-- [ ] The README has the list of what the questions can't do, with all seven points from `plan.md`.
-- [ ] No file in the repo contains a key, a token, my address or a text from my Renault manual, except the short examples in this folder. `git ls-files` lists no PDF and no `.env` file.
+- [x] The README has the same names as n8n and `backend/.env.example`, and its steps are complete.
+- [x] The README has the list of what the questions can't do, with all seven points from `plan.md`.
+- [x] No file in the repo contains a key, a token, my address or a text from my Renault manual, except the short examples in this folder. `git ls-files` lists no PDF and no `.env` file.
 
 ## Not checked in this phase
 
@@ -181,8 +181,8 @@ Checked in Chrome at 375 px and 1280 px.
 
 ## GitHub
 
-- [ ] The jobs `backend` and `frontend` run on the pull request and are green.
-- [ ] The log of the `backend` job shows that the new tests ran and none were skipped.
+- [x] The jobs `backend` and `frontend` run on the pull request and are green.
+- [x] The log of the `backend` job shows that the new tests ran and none were skipped.
 
 ## Merge
 
