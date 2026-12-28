@@ -205,7 +205,7 @@ Invalid excerpts are left out. If no valid one is left, the answer isn't shown, 
 
 ## The three tools
 
-Every tool answers with one text that contains JSON.
+Every tool answers with one text that contains JSON. n8n puts the object from the table in a list with one entry: `[{"embeddings": ...}]`.
 
 | Tool | Input | Answer |
 |---|---|---|
@@ -255,7 +255,7 @@ The workflow has two parts. The first part offers the tools. Each tool calls the
 | prepare_question | Call n8n Workflow Tool | the same workflow. Inputs: `tool` is `prepare_question`, `question` and `language` come from the app |
 | answer_question | Call n8n Workflow Tool | the same workflow. Inputs: `tool` is `answer_question`, `question` and `pages` come from the app |
 
-What comes from the app is written with n8n's `$fromAI`, for example `{{ $fromAI('question', '', 'string') }}`. Lists have the type `json`. No AI is involved here: the app fills in the values.
+What comes from the app is written with n8n's `$fromAI`, for example `{{ $fromAI('question', '', 'string') }}`. Lists have the type `json`. No AI is involved here: the app fills in the values. Each tool also has one sentence as its Description (`description`), because n8n needs one.
 
 **Part 2: the calls to Gemini**
 
@@ -270,7 +270,7 @@ What comes from the app is written with n8n's `$fromAI`, for example `{{ $fromAI
 | Return terms and vector | Edit Fields | builds the answer of `prepare_question` |
 | Get answer | HTTP Request | prompt 2 |
 | Return answer | Edit Fields | builds the answer of `answer_question` |
-| Return error | Edit Fields | `{"error": "limit"}` if Gemini answered 429, otherwise `{"error": "failed"}` |
+| Return error | Edit Fields | `{"error": "limit"}` if Gemini answered 429, otherwise `{"error": "failed"}`. The number is in `details.httpCode`, as a text. |
 
 The four HTTP Request nodes have these fields in common:
 
@@ -280,7 +280,7 @@ The four HTTP Request nodes have these fields in common:
 | Authentication | `authentication` | Predefined Credential Type |
 | Credential Type | `nodeCredentialType` | Google Gemini(PaLM) Api (`googlePalmApi`) |
 | Send Body, Body Content Type, Specify Body | `sendBody`, `contentType`, `specifyBody` | on, JSON, Using JSON |
-| Options: Timeout | `options.timeout` | 60000 for "Get vectors", 15000 for the others |
+| Options: Timeout | `options.timeout` | 60000 for "Get vectors", 30000 for "Get answer", 15000 for the two others |
 | On Error | `onError` | Continue (using error output), which leads to "Return error". Only "Get question vector" is different. |
 
 Their addresses start with `https://generativelanguage.googleapis.com/v1beta/models/`:
@@ -292,7 +292,8 @@ Their addresses start with `https://generativelanguage.googleapis.com/v1beta/mod
 
 - Every vector is requested with `outputDimensionality` 768.
 - This embedding model needs to know from the text itself what it is for. A page is sent as `title: none | text: ` with its text, and a question as `task: search result | query: ` with the question.
-- Both prompts are sent as `systemInstruction`, and the answers have a JSON schema with the fields from "The three tools". No other settings are sent, so changing a model means changing only its name in the address.
+- Both prompts are sent as `systemInstruction`, and `responseFormat` has a JSON schema with the fields from "The three tools". No other settings are sent, so changing a model means changing only its name in the address.
+- "Get answer" sends every page as its own part, which starts with a line such as `page_number: 58`. The question comes last.
 
 ### Prompt 1, for the search terms
 
@@ -413,7 +414,9 @@ Checked on 2026-12-28:
 - Google calls `generateContent` fully supported, but recommends its newer Interactions API for new projects. That one saves every request by default, so this phase uses `generateContent`.
 - `pypdf` 7.4.2 and `pgvector` 0.5.1 are the newest versions and need nothing that isn't installed. `python-multipart` 0.0.37 is already installed, because `mcp` needs it.
 - Postgres.app has pgvector 0.8.7. The image `pgvector/pgvector:0.8.7-pg18` has the same version for GitHub.
-- In n8n 3.7.6, a workflow may call another one of the same owner, so it may also call itself.
+- In n8n 3.7.6, a workflow can call itself. This was tried with a small test workflow, also with a list as input.
+- The answers 429 and 503 and a timeout were tried in n8n with a small server on my Mac, and each one leads to the right error.
+- The published tools were called with the `mcp` client. All three answered, and `embed_pages` returned the vectors of 25 pages in 2 seconds and 0.4 MB. A wrong token and a missing one get the status 403.
 - The `mcp` client refuses a reply over 1 MB. Vectors for 50 pages fit, for 100 they don't. This was tried before the spec.
 - The free plan allows about 100 texts and 30,000 tokens per minute and 1,000 texts per day for vectors. This was tried before the spec too.
 
@@ -426,6 +429,5 @@ My Renault manual, read on my Mac with `pypdf` and without Gemini:
 
 Not tried yet:
 
-- a workflow that calls itself through the MCP Server Trigger, the exact form of an error from Gemini in n8n, and lists as `json` inputs. Group 3 starts with these.
 - the migration and both searches, because PostgreSQL wasn't running
 - a manual in Cyrillic
