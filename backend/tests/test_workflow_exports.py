@@ -1,7 +1,8 @@
 """The exported n8n workflows, which are public together with this repo.
 
 They must not contain a real email address, a key or test data. What else belongs in
-them is in specs/2026-12-25-automation/requirements.md.
+them is in specs/2026-12-25-automation/requirements.md and, for the questions about the
+manual, in specs/2026-12-28-rag/requirements.md.
 """
 
 import json
@@ -73,10 +74,15 @@ def test_the_key_is_not_in_the_file(workflow):
         assert [name for name in names if "header" in name.lower()] == []
 
 
-def test_the_only_address_that_is_called_is_the_api(workflow):
+def test_only_the_api_is_called_and_gemini_only_for_the_manual(workflow):
+    if workflow["name"] == "Manual questions":
+        allowed = "https://generativelanguage.googleapis.com/"
+    else:
+        allowed = "http://host.docker.internal:8000/api/n8n/"
+
     for text in find_texts(workflow):
         for address in re.findall(r"https?://\S+", text):
-            assert address.startswith("http://host.docker.internal:8000/api/n8n/")
+            assert address.startswith(allowed)
 
 
 def test_schedules_start_at_8_and_make_up_for_missed_runs(workflow):
@@ -90,3 +96,21 @@ def test_schedules_start_at_8_and_make_up_for_missed_runs(workflow):
         # n8n's editor leaves out the values that are its defaults, here 0 and 1.
         assert interval.get("triggerAtMinute", 0) == 0
         assert interval.get("triggerAtDayOfMonth", 1) == 1
+
+
+def test_the_tools_for_the_manual_need_a_token():
+    workflow = json.loads((FOLDER / "manual-questions.json").read_text())
+    (trigger,) = [
+        node
+        for node in workflow["nodes"]
+        if node["type"] == "@n8n/n8n-nodes-langchain.mcpTrigger"
+    ]
+
+    assert trigger["parameters"]["authentication"] == "bearerAuth"
+    assert trigger["credentials"].keys() == {"httpBearerAuth"}
+
+
+def test_questions_about_the_manual_are_not_saved_in_n8n():
+    workflow = json.loads((FOLDER / "manual-questions.json").read_text())
+
+    assert workflow["settings"]["saveDataSuccessExecution"] == "none"

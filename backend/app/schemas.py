@@ -15,7 +15,7 @@ from pydantic import (
 )
 
 from app import dates
-from app.models import FUEL_TYPES, ITEM_KINDS, REMINDER_STAGES
+from app.models import FUEL_TYPES, ITEM_KINDS, MANUAL_LANGUAGES, REMINDER_STAGES
 
 # EmailStr also removes spaces around the address.
 Email = Annotated[EmailStr, AfterValidator(str.lower)]
@@ -193,6 +193,35 @@ class ServiceResponse(BaseModel):
     price: Decimal | None
     note: str | None
     items: list[ServiceItemResponse]
+
+
+ManualLanguage = Literal[*MANUAL_LANGUAGES]
+
+
+class ManualResponse(BaseModel):
+    file_name: str
+    language: str
+    page_count: int
+    # Pages with a vector, and pages without text, which need none.
+    ready_page_count: int
+    is_preparing: bool
+
+
+class QuestionInput(BaseModel):
+    question: Annotated[Text, Field(min_length=1, max_length=500)]
+
+
+class ExcerptResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    page_number: int
+    excerpt: str
+
+
+class AnswerResponse(BaseModel):
+    # Empty if the manual has no answer.
+    answer: str | None
+    excerpts: list[ExcerptResponse]
 
 
 class Reminder(BaseModel):

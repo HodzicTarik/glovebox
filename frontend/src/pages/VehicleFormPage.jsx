@@ -112,7 +112,7 @@ function EditVehicle({ vehicleId }) {
         label: 'Delete vehicle',
         question: `Delete ${vehicle.make} ${vehicle.model}?`,
         explanation:
-          "Its mileage entries, items and past services will be deleted too. This can't be undone.",
+          "Its mileage entries, items, past services and manual will be deleted too. This can't be undone.",
         onDelete: () => deleteVehicle(vehicle.id),
         onDeleted: () => navigate('/', { replace: true }),
       }}

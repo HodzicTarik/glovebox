@@ -3,26 +3,30 @@ import Button from '../components/Button.jsx'
 import ItemList from '../components/ItemList.jsx'
 import Layout from '../components/Layout.jsx'
 import LicensePlate from '../components/LicensePlate.jsx'
+import ManualSection from '../components/ManualSection.jsx'
 import MileageList from '../components/MileageList.jsx'
 import PageState from '../components/PageState.jsx'
+import Section from '../components/Section.jsx'
 import ServiceList from '../components/ServiceList.jsx'
 import { FUEL_TYPES, formatLastEntry, formatTodaysMileage } from '../format.js'
 import { useLoad } from '../hooks/useLoad.js'
 import {
   getItems,
+  getManual,
   getMileageEntries,
   getServices,
   getVehicle,
 } from '../services/api.js'
 
 async function loadPage(vehicleId) {
-  const [vehicle, items, services, entries] = await Promise.all([
+  const [vehicle, items, services, entries, manual] = await Promise.all([
     getVehicle(vehicleId),
     getItems(vehicleId),
     getServices(vehicleId),
     getMileageEntries(vehicleId),
+    getManual(vehicleId),
   ])
-  return { vehicle, items, services, entries }
+  return { vehicle, items, services, entries, manual }
 }
 
 function TodaysMileage({ mileage }) {
@@ -42,26 +46,6 @@ function TodaysMileage({ mileage }) {
   )
 }
 
-// A white area with its title above it.
-// - link: stands on the right in the line of the title
-// - hint: a sentence below the title
-function Section({ title, link, hint, children }) {
-  return (
-    <section>
-      <div className="mb-3.5">
-        <div className="flex items-baseline justify-between gap-4">
-          <h2 className="text-heading font-bold">{title}</h2>
-          {link}
-        </div>
-        {hint && (
-          <p className="mt-0.5 text-sm/5.25 text-pretty text-stone-600">{hint}</p>
-        )}
-      </div>
-      <div className="rounded-xl bg-white px-4 py-0.5 lg:px-6 lg:py-1.5">{children}</div>
-    </section>
-  )
-}
-
 export default function VehiclePage() {
   const { vehicleId } = useParams()
   const { status, data, error, reload } = useLoad(loadPage, vehicleId)
@@ -73,7 +57,7 @@ export default function VehiclePage() {
       </Layout>
     )
   }
-  const { vehicle, items, services, entries } = data
+  const { vehicle, items, services, entries, manual } = data
   const address = `/vehicles/${vehicle.id}`
 
   const band = (
@@ -130,6 +114,7 @@ export default function VehiclePage() {
           <ItemList vehicle={vehicle} items={items} />
         </Section>
         <div className="space-y-8">
+          <ManualSection vehicleId={vehicle.id} loadedManual={manual} />
           <Section title="Past services">
             <ServiceList vehicleId={vehicle.id} services={services} />
           </Section>

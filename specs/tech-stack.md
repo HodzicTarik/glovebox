@@ -11,6 +11,10 @@ The backend, frontend and database choices are fixed. The rule for everything el
 - `pwdlib` with Argon2 for password hashing
 - `email-validator` for checking the form of email addresses
 - `pydantic-settings` for reading settings from the environment
+- `python-multipart` for receiving an uploaded file
+- `pypdf` for reading the text of a PDF
+- `pgvector` for vectors in SQLAlchemy
+- the client from `mcp` for calling the tools in n8n
 - `venv` and `requirements.txt` for dependencies
 
 All API routes are under `/api`, including the generated docs at `/api/docs`.
@@ -29,23 +33,25 @@ All API calls are in `frontend/src/services/api.js`. Every screen has a loading 
 
 ## Database
 
-PostgreSQL 18. On the development Mac it runs in Postgres.app on `localhost:5432`, without Docker, with a database called `glovebox`. Tests use a separate database, `glovebox_test`, so they never touch development data.
+PostgreSQL 18 with the extension pgvector, which Postgres.app already contains. On the development Mac it runs in Postgres.app on `localhost:5432`, without Docker, with a database called `glovebox`. Tests use a separate database, `glovebox_test`, so they never touch development data.
 
 Status and estimated mileage are calculated from saved dates and readings, never stored.
 
 ## Configuration
 
-- All URLs, ports, keys and the model name are read from environment variables from the start, because the hosting provider is chosen later.
+- All URLs, ports and keys are read from environment variables from the start, because the hosting provider is chosen later. The names of the Gemini models are in the n8n workflow that calls them.
 - `backend/.env` and `frontend/.env` hold the local values and are listed in `.gitignore`. Only the `.env.example` files are committed, with placeholders. The `.gitignore` is in the root of the repo and was added in part 1a, before any `.env` file existed.
 - Variables that start with `VITE_` end up in the browser, so they never hold secrets.
 
 ## Tests and CI
 
-pytest covers all backend logic. GitHub Actions runs the tests, the frontend lint and the frontend build on every pull request. For the tests it starts a temporary PostgreSQL 18 container on GitHub's machines. From phase 9 on, a merge to main also deploys.
+pytest covers all backend logic. GitHub Actions runs the tests, the frontend lint and the frontend build on every pull request. For the tests it starts a temporary PostgreSQL 18 container with pgvector on GitHub's machines. Tests never call n8n or Gemini. From phase 9 on, a merge to main also deploys.
 
 ## Automation
 
-An n8n workflow on an always-on host. It calls the API with its own key. Email credentials stay inside n8n, and the exported workflow is committed without secrets.
+n8n workflows on an always-on host. The ones for the emails call the API with their own key. Another one offers tools for the questions about the manual, which the app calls with a token.
+
+The credentials for the emails and the Gemini key stay inside n8n, and the exported workflows are committed without secrets. n8n has no access to the database.
 
 ## MCP server
 
@@ -57,20 +63,34 @@ It acts for one user. Their email is in the environment variable `MCP_USER_EMAIL
 
 ## Questions about the manual
 
+The app stores the manual, searches it and checks the answer. n8n makes all calls to Gemini, so the app has no Gemini key. One n8n workflow with an MCP Server Trigger and Bearer Auth offers three tools:
+
+| Tool | In | Out |
+|---|---|---|
+| `embed_pages` | the texts of pages | their vectors |
+| `prepare_question` | the question and the language of the manual | search terms in that language and the vector of the question |
+| `answer_question` | the question and the pages that were found | the answer with page numbers and exact excerpts, or that the pages have no answer |
+
+The app calls them with the client from the package `mcp`. The address and the token are in `N8N_MCP_URL` and `N8N_MCP_TOKEN`.
+
 On upload:
 
-1. `pypdf` extracts the text from the PDF.
-2. If the PDF has no text, for example because it is a scan, the app rejects it with a clear message.
-3. The text is stored in PostgreSQL, one row per page. The PDF itself is not kept.
+1. The owner chooses the PDF and its language: English, Bosnian/Croatian/Serbian or German. A vehicle has one manual, with at most 50 MB and 1,000 pages. A new one replaces the old one.
+2. `pypdf` extracts the text page by page, and words that are split at the end of a line are joined.
+3. If the PDF has no text, for example because it is a scan, the app rejects it with a clear message.
+4. The text is stored in PostgreSQL, one row per page, with the data for full-text search. The PDF itself is not kept.
+5. In the background, the app gets a vector for every page: 25 pages per call, one call every 20 seconds. Questions already work before that, with full-text search alone.
 
 For each question:
 
-1. Claude turns the question into search terms in the manual's language.
-2. PostgreSQL full-text search finds the best matching pages of that vehicle's manual.
-3. Only those pages go to Claude, each as its own document with citations turned on. The document gives the page number and the citation gives the excerpt.
-4. An answer without a citation is not shown as an answer. The app says that the manual has no answer.
+1. `prepare_question` returns the search terms and the vector.
+2. PostgreSQL finds the best 20 pages of that vehicle's manual with full-text search and the best 20 by vector. Reciprocal rank fusion merges them. There is no vector index, because every search stays inside one manual.
+3. The best 6 pages go to `answer_question`.
+4. The app checks that every excerpt really is on its page. Without a valid excerpt, it says that the manual has no answer.
 
-Both Claude steps use the official `anthropic` Python SDK and the model named in `CLAUDE_MODEL`, which starts as `claude-haiku-5-5`. The code sends no settings that only work on one model, so changing the model means changing that one line in `.env`.
+The answer is in the language of the question. Questions are not saved.
+
+The workflow uses Gemini's free plan, with `gemini-3.5-flash-lite` for text and `gemini-embedding-2` for vectors with 768 dimensions. Changing the text model means changing its name in the workflow. Another embedding model also needs new vectors for every manual.
 
 ## Hosting
 
@@ -83,7 +103,7 @@ Terraform creates the hosting. The provider is chosen before phase 9.
 | `specs/` | Constitution and one dated folder per phase | 1a |
 | `backend/` | FastAPI app, migrations and tests | 1b |
 | `frontend/` | React app | 1b |
-| `n8n/` | Exported workflow | Phase 6 |
+| `n8n/` | Exported workflows | Phase 6 |
 | `infra/` | Terraform files | Phase 9 |
 
 The README is started in 1b with the steps to run everything locally, and completed in phase 10.

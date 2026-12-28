@@ -1,5 +1,9 @@
 const API_URL = `${import.meta.env.VITE_API_URL}/api`
 const TIMEOUT_MS = 10_000
+// The API reads the whole PDF before it answers.
+const UPLOAD_TIMEOUT_MS = 5 * 60_000
+// The API itself gives up after at most 128 seconds.
+const QUESTION_TIMEOUT_MS = 140_000
 
 // The name under which the browser keeps the login token in localStorage.
 export const TOKEN_KEY = 'glovebox-token'
@@ -34,21 +38,29 @@ async function readSentence(response) {
 
 // Returns the JSON of the response, or null if it has no content. Throws an
 // ApiError for everything that isn't a success.
+// - body: an object that is sent as JSON, or a FormData with a file
 // - needsLogin: the call sends the token, and a 401 logs the user out
-async function request(method, path, body, needsLogin = true) {
+async function request(
+  method,
+  path,
+  body,
+  { needsLogin = true, timeoutMs = TIMEOUT_MS } = {},
+) {
   const headers = {}
   // Read again for every call, because another tab may have logged out.
   const token = needsLogin && localStorage.getItem(TOKEN_KEY)
   if (token) headers.Authorization = `Bearer ${token}`
-  if (body) headers['Content-Type'] = 'application/json'
+  // The browser sets the type of a FormData itself.
+  const isJson = body && !(body instanceof FormData)
+  if (isJson) headers['Content-Type'] = 'application/json'
 
   let response
   try {
     response = await fetch(`${API_URL}${path}`, {
       method,
       headers,
-      body: body && JSON.stringify(body),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      body: isJson ? JSON.stringify(body) : body,
+      signal: AbortSignal.timeout(timeoutMs),
     })
   } catch {
     throw new ApiError(null)
@@ -63,10 +75,10 @@ async function request(method, path, body, needsLogin = true) {
 // Both return { access_token }. A wrong password also gives 401, but it must not
 // log out another tab.
 export const register = (email, password) =>
-  request('POST', '/auth/register', { email, password }, false)
+  request('POST', '/auth/register', { email, password }, { needsLogin: false })
 
 export const logIn = (email, password) =>
-  request('POST', '/auth/login', { email, password }, false)
+  request('POST', '/auth/login', { email, password }, { needsLogin: false })
 
 // Returns { email }.
 export const getMe = () => request('GET', '/auth/me')
@@ -120,3 +132,27 @@ export const enterMileage = (vehicleId, entry) =>
 
 export const deleteMileageEntry = (vehicleId, entryId) =>
   request('DELETE', `/vehicles/${vehicleId}/mileage/${entryId}`)
+
+// Returns null if the vehicle has no manual.
+export const getManual = (vehicleId) =>
+  request('GET', `/vehicles/${vehicleId}/manual`)
+
+// Replaces the old manual, if there is one.
+// - form: a FormData with file and language
+export const uploadManual = (vehicleId, form) =>
+  request('PUT', `/vehicles/${vehicleId}/manual`, form, {
+    timeoutMs: UPLOAD_TIMEOUT_MS,
+  })
+
+export const deleteManual = (vehicleId) =>
+  request('DELETE', `/vehicles/${vehicleId}/manual`)
+
+// Continues with the pages that aren't ready, and returns the manual.
+export const prepareManual = (vehicleId) =>
+  request('POST', `/vehicles/${vehicleId}/manual/prepare`)
+
+// Returns { answer, excerpts }. answer is null if the manual has none.
+export const askQuestion = (vehicleId, question) =>
+  request('POST', `/vehicles/${vehicleId}/manual/questions`, { question }, {
+    timeoutMs: QUESTION_TIMEOUT_MS,
+  })

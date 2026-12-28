@@ -56,11 +56,12 @@ export const formatPrice = (price) => EUR.format(price)
 export const readPrice = (text) => text.replace(',', '.') || null
 
 // Changes the dates in a sentence of the API, keeps each number and its km in the
-// same line, and adds the period it doesn't have.
+// same line, and adds the period if there is none.
 export const formatSentence = (sentence) =>
-  `${sentence
+  sentence
     .replace(/\d{4}-\d{2}-\d{2}/g, formatDate)
-    .replace(/(\d) km/g, '$1\u00a0km')}.`
+    .replace(/(\d) km/g, '$1\u00a0km')
+    .replace(/\.?$/, '.')
 
 export const formatLastEntry = ({ mileage, date }) =>
   `Last entry: ${formatKm(mileage)} on ${formatDate(date)}`

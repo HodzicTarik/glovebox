@@ -27,6 +27,10 @@ class Settings(BaseSettings):
     n8n_api_key: str = ""
     # Only the MCP server uses it. This is the user it acts for.
     mcp_user_email: str = ""
+    # The workflow "Manual questions" in n8n. Without these, a manual can be
+    # uploaded, but nobody can ask questions about it.
+    n8n_mcp_url: str = ""
+    n8n_mcp_token: str = ""
 
 
 settings = Settings()
