@@ -36,25 +36,26 @@ No example in a prompt is one of these questions, because that would make the ch
 - [x] I have checked the expected answers in the PDF.
 - [x] All 10 questions were asked one after the other with the final workflow and all pages ready, and the rule is met. The result of each one is written here.
 
-All rounds were on 2026-12-28, with all 239 pages ready. The final prompt was asked twice, because Gemini answers the same question differently.
+All rounds were on 2026-12-28, with all 239 pages ready. The third prompt and the final version were asked twice, because Gemini answers the same question differently. The final version has the third prompt and the sentence about the language after the question.
 
-| | First prompt | Second prompt | Final prompt, round 1 | Final prompt, round 2 | Pages with the final prompt |
-|---|---|---|---|---|---|
-| 1 | right | right | right | right | 163, 164 |
-| 2 | right | right | right | right | 164 |
-| 3 | right | right | right | right | 58 |
-| 4 | right | wrong | right | right | 58, 208 |
-| 5 | right | right | right | 503, then right | 59, 60 |
-| 6 | wrong | not asked | wrong | right | 59 in round 1, 57 in round 2 |
-| 7 | right | wrong | right | right | 177 |
-| 8 | right | not asked | right | right | 199 |
-| 9 | right, no answer | right, no answer | right, no answer | right, no answer | none |
-| 10 | right, no answer | wrong | right, no answer | 503, then right, no answer | none |
-| **Right** | 9 of 10 | 5 of 8 | 9 of 10 | 10 of 10 | |
+| | First prompt | Second prompt | Third prompt, round 1 | Third prompt, round 2 | Final version, round 1 | Final version, round 2 | Pages with the final version |
+|---|---|---|---|---|---|---|---|
+| 1 | right | right | right | right | right | right | 163 |
+| 2 | right | right | right | right | right | right | 164 |
+| 3 | right | right | right | right | right | right | 58 |
+| 4 | right | wrong | right | right | right | 503 | 58 |
+| 5 | right | right | right | 503, then right | right | right | 59, 60 |
+| 6 | wrong | not asked | wrong | right | wrong | right | 57 |
+| 7 | right | wrong | right | right | right | right | 177 |
+| 8 | right | not asked | right | right | right | right | 199 |
+| 9 | right, no answer | right, no answer | right, no answer | right, no answer | right, no answer | right, no answer | none |
+| 10 | right, no answer | wrong | right, no answer | 503, then right, no answer | right, no answer | right, no answer | none |
+| **Right** | 9 of 10 | 5 of 8 | 9 of 10 | 10 of 10 | 9 of 10 | 9 of 10 | |
 
-- **503:** in round 2, Gemini failed twice in a row for questions 5 and 10, so the app showed that it can't answer right now. At that time, it only tried twice, and now it tries up to three times. Both were asked again after the round. Without that, round 2 has 8 of 10.
-- **Question 6** is a matter of luck, because the manual doesn't describe the picture. In round 1 Gemini took it for the seat belt light.
-- **The second prompt** added Bosnian words and separate excerpts for tables. Its answer 4 left out the coolant level, answer 7 converted miles into 193 km, and question 10 got a sentence as an answer. The final prompt has a rule for each of these, and the thinking level `LOW`.
+- **The final version** exists because a question in Bosnian got an answer in English in the app. In both rounds, every answer to a question in Bosnian was in Bosnian. In a separate test with 10 other short questions in Bosnian, none of the answers was in English: nine were in Bosnian and one was in Serbian.
+- **503:** in round 2 of the third prompt, Gemini failed twice in a row for questions 5 and 10, so the app showed that it can't answer right now. At that time, it only tried twice, and now it tries up to three times. Both were asked again after the round. Without that, the round has 8 of 10. In round 2 of the final version, Gemini failed three times in a row for question 4. It was asked again after the round and got an answer in Bosnian from page 58, but it isn't counted.
+- **Question 6** is a matter of luck, because the manual doesn't describe the picture. In round 1 of the third prompt, Gemini took it for the seat belt light. In round 1 of the final version, it found the right light, but the answer didn't say that it is the one for the air bag. Only the excerpt did.
+- **The second prompt** added Bosnian words and separate excerpts for tables. Its answer 4 left out the coolant level, answer 7 converted miles into 193 km, and question 10 got a sentence as an answer. The third prompt has a rule for each of these, and the thinking level `LOW`.
 
 ## My part
 

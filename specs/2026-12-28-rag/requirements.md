@@ -299,7 +299,7 @@ Their addresses start with `https://generativelanguage.googleapis.com/v1beta/mod
 - This embedding model needs to know from the text itself what it is for. A page is sent as `title: none | text: ` with its text, and a question as `task: search result | query: ` with the question.
 - Both prompts are sent as `systemInstruction`, and `responseFormat` has a JSON schema with the fields from "The three tools". No other settings are sent, except for the thinking level.
 - "Get answer" has the thinking level `LOW` (`generationConfig.thinkingConfig.thinkingLevel`), because the answers were not reliable enough with the default, `minimal`. "Get search terms" keeps the default. Another text model can have other levels, so changing it means checking this field too.
-- "Get answer" sends every page as its own part, which starts with a line such as `page_number: 58`. The question comes last.
+- "Get answer" sends every page as its own part, which starts with a line such as `page_number: 58`. The question comes last. Right after it, at the very end, stands: "Answer in the language of this question, even if the pages are in another language." Without this sentence, a question in Bosnian got an answer in English.
 
 ### Prompt 1, for the search terms
 
