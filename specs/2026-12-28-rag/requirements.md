@@ -344,7 +344,7 @@ The ask box:
 
 | Situation | What it shows |
 |---|---|
-| Start | The field "Ask a question about the manual" with at most 500 characters, and the button "Ask" |
+| Start | The field "Ask a question about the manual" with at most 500 characters, and the button "Ask". The empty field shows an example: "For example: How do I jump-start the car?" |
 | Waiting | The button is disabled and says "Asking…". |
 | Answer | The answer, and below it each excerpt with "Page 58 of the PDF" |
 | No answer | We found no answer in the text of the manual. |

@@ -158,6 +158,7 @@ Checked in Chrome at 375 px and 1280 px.
 - [ ] The number of ready pages changes by itself. When all are ready, the page stops asking.
 - [ ] A file over 50 MB is refused before it is sent. The sentences for a scan and a damaged file appear in the form.
 - [ ] A long file name, a long answer and long excerpts wrap, and nothing scrolls sideways.
+- [ ] The empty ask field shows the example question. It disappears when I type and is never sent.
 - [ ] In the ask box, Enter sends the question, and Shift+Enter starts a new line. While waiting, Enter doesn't send it again.
 - [ ] Everything works with the keyboard, and every text has a contrast of at least 4.5 to 1.
 - [ ] The sentence about AI below the ask field is always visible: before a question, while waiting, with an answer, without one and with an error.

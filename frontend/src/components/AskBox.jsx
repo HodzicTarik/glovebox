@@ -75,10 +75,11 @@ export default function AskBox({ vehicleId, onManualMissing }) {
           label="Ask a question about the manual"
           hint="Answers are written by AI from the text of the manual. It can't see pictures or symbols. Check the page, and compare a warning light with its picture."
           name="question"
+          placeholder="For example: How do I jump-start the car?"
           onKeyDown={sendWithEnter}
           rows={3}
           maxLength={500}
-          className={`${FIELD_STYLE} block py-2`}
+          className={`${FIELD_STYLE} block py-2 placeholder:text-stone-600`}
           required
         />
         <Button type="submit" disabled={isAsking} className="mt-4">
