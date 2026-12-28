@@ -168,7 +168,9 @@ A PDF counts as one without text if its pages have less than 50 characters on av
 - The app sends the next 25 pages to `embed_pages`, saves the vectors and goes on 20 seconds after the last call started.
 - There is one queue for all manuals together, because Gemini's limit is for all users together. A second manual waits until the first one is ready.
 - If the limit is reached, the app waits a minute and tries again. After five tries in a row it stops, because then it is probably the limit of the day.
-- After any other error it stops at once.
+- After any other error, the app sends the same pages again after a minute. After three failures in a row it stops.
+- Reached limits and other failures are counted separately. Both counts start again after a call that worked.
+- When the work on one manual stops, the next one in the queue still gets its turn, with the same pauses.
 - If the manual is replaced or deleted, the work on the old one ends.
 - If the backend stops, the work stops too, and the server doesn't wait for it.
 
@@ -217,6 +219,8 @@ If Gemini fails, the answer is `{"error": "limit"}` or `{"error": "failed"}`. Th
 
 The app waits at most 90 seconds for `embed_pages` and 40 seconds for each of the other two.
 
+For a question, a tool gets a second chance: if it fails within 10 seconds, the app calls it once more after 2 seconds. After a slower failure, a timeout or a reached limit, the app doesn't try again. So an answer takes at most 104 seconds, which is 10 + 2 + 40 for each of the two tools. For the vectors in the background, the rules are in "Vectors in the background".
+
 ### Settings
 
 | Variable | Value in `.env.example` |
@@ -224,7 +228,7 @@ The app waits at most 90 seconds for `embed_pages` and 40 seconds for each of th
 | `N8N_MCP_URL` | `http://localhost:5678/mcp/glovebox-manual` |
 | `N8N_MCP_TOKEN` | empty |
 
-The API starts without them. Uploading then works, but there are no vectors and no answers.
+The API starts without them. Uploading then works, but there are no vectors and no answers, and `is_preparing` is always `false`.
 
 ## Workflow "Manual questions"
 
@@ -364,7 +368,7 @@ Below the fields, a sentence always says: "The text of the manual and your quest
 
 ### Small changes elsewhere
 
-- `api.js` stops every call after 10 seconds. An upload gets 5 minutes and a question 90 seconds.
+- `api.js` stops every call after 10 seconds. An upload gets 5 minutes and a question 120 seconds, so the browser never stops before the API.
 - The shared form shows the sentence of the API for a 413 and a 422, if there is one.
 - The confirmation for deleting a vehicle says "Its mileage entries, items, past services and manual will be deleted too. This can't be undone."
 
@@ -372,7 +376,7 @@ Below the fields, a sentence always says: "The text of the manual and your quest
 
 - A manual with 1,000 pages uses all free vectors of a day. Until the next day, new questions of all users only work with the search by words. The limit starts again at midnight in California.
 - 75 pages of my Renault manual per minute are about 28,000 tokens, close to the limit of 30,000. So the app may have to wait a minute now and then. If 25 very full pages have more than 30,000 tokens together, they may never get vectors. The search by words still finds them.
-- If Gemini is overloaded for a moment, the work stops, and the owner has to choose "Continue".
+- If Gemini is overloaded for more than two minutes, the work stops, and the owner has to choose "Continue".
 - A hyphen that belongs to a word is lost at the end of a line. In the Renault manual "tell-tale" becomes "telltale" once.
 - Pictures, drawings and symbols are not read. The name of a warning light has to be in the text.
 - The table of contents and the index of a manual contain many search terms and can take the place of a better page.
@@ -393,7 +397,7 @@ Below the fields, a sentence always says: "The text of the manual and your quest
 - The hosting needs pgvector. Turning on the extension can need more rights than the app has.
 - The backend has to run as one process. The queue is in its memory, so a second process would have a second one.
 - The backend receives a whole file before it checks the login and the size. The hosting should limit the size of uploads to a little more than 50 MB.
-- `N8N_MCP_URL` changes when n8n moves to its always-on host.
+- `N8N_MCP_URL` changes when n8n moves to its always-on host. It has to start with `https://` then, because the `mcp` client sends a token without encryption only to the same computer.
 
 ## Other decisions
 
@@ -417,6 +421,7 @@ Checked on 2026-12-28:
 - In n8n 3.7.6, a workflow can call itself. This was tried with a small test workflow, also with a list as input.
 - The answers 429 and 503 and a timeout were tried in n8n with a small server on my Mac, and each one leads to the right error.
 - The published tools were called with the `mcp` client. All three answered, and `embed_pages` returned the vectors of 25 pages in 2 seconds and 0.4 MB. A wrong token and a missing one get the status 403.
+- One upload of my Renault manual through the API got all 239 vectors in 10 calls and under 3 minutes, with a restart of the backend in the middle. No call failed, and the limit was never reached.
 - The `mcp` client refuses a reply over 1 MB. Vectors for 50 pages fit, for 100 they don't. This was tried before the spec.
 - The free plan allows about 100 texts and 30,000 tokens per minute and 1,000 texts per day for vectors. This was tried before the spec too.
 
@@ -429,5 +434,5 @@ My Renault manual, read on my Mac with `pypdf` and without Gemini:
 
 Not tried yet:
 
-- the migration and both searches, because PostgreSQL wasn't running
+- both searches
 - a manual in Cyrillic

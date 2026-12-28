@@ -7,7 +7,7 @@ from typing import BinaryIO
 
 from fastapi import HTTPException, status
 from pypdf import PasswordType, PdfReader
-from sqlalchemy import delete, func
+from sqlalchemy import delete, func, or_
 from sqlalchemy.orm import Session
 
 from app.mileage import lock_vehicle
@@ -31,6 +31,9 @@ SPLIT_WORD = re.compile(
 LIGATURES = {
     code: unicodedata.normalize("NFKC", chr(code)) for code in range(0xFB00, 0xFB07)
 }
+
+# A page without text needs no vector.
+PAGE_IS_READY = or_(ManualPage.embedding.is_not(None), ManualPage.content == "")
 
 # pypdf writes long warnings about PDFs that it can read without a problem.
 logging.getLogger("pypdf").setLevel(logging.ERROR)

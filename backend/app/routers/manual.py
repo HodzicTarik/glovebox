@@ -1,12 +1,13 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile, status
-from sqlalchemy import delete, func, or_, select
+from sqlalchemy import Row, delete, func, select
 from sqlalchemy.orm import Session
 
 from app.auth import OwnVehicle
 from app.database import get_session
-from app.manuals import MAX_FILE_SIZE, read_pages, save_manual
+from app.manual_vectors import vector_queue
+from app.manuals import MAX_FILE_SIZE, PAGE_IS_READY, read_pages, save_manual
 from app.mileage import lock_vehicle
 from app.models import Manual, ManualPage, Vehicle
 from app.schemas import ManualLanguage, ManualResponse
@@ -24,31 +25,37 @@ NOT_FOUND = {404: {"description": "The user has no such vehicle, or it has no ma
 TOO_LARGE = {413: {"description": "The file is larger than 50 MB"}}
 
 
-def to_response(session: Session, vehicle: Vehicle) -> ManualResponse | None:
-    is_ready = or_(ManualPage.embedding.is_not(None), ManualPage.content == "")
+def find_manual(session: Session, vehicle: Vehicle) -> Row | None:
+    """Return the manual with its number of pages, or None if there is none."""
     # One query, so another upload can't replace the manual in between. A manual
     # always has pages.
-    row = session.execute(
+    return session.execute(
         select(
+            Manual.id,
             Manual.file_name,
             Manual.language,
             func.count().label("page_count"),
-            func.count().filter(is_ready).label("ready_page_count"),
+            func.count().filter(PAGE_IS_READY).label("ready_page_count"),
         )
         .join(ManualPage, ManualPage.manual_id == Manual.id)
         .where(Manual.vehicle_id == vehicle.id)
         .group_by(Manual.id)
     ).one_or_none()
-    if row is None:
-        return None
-    return ManualResponse(**row._mapping, is_preparing=False)
+
+
+def to_response(manual: Row, is_preparing: bool) -> ManualResponse:
+    return ManualResponse(**manual._mapping, is_preparing=is_preparing)
 
 
 @router.get("")
 def get_manual(
     vehicle: OwnVehicle, session: Annotated[Session, Depends(get_session)]
 ) -> ManualResponse | None:
-    return to_response(session, vehicle)
+    # Read before the pages. Otherwise the last pages could become ready in between,
+    # and the answer would look as if the work had stopped without them.
+    preparing = vector_queue.get_manual_ids()
+    manual = find_manual(session, vehicle)
+    return to_response(manual, manual.id in preparing) if manual else None
 
 
 @router.put("", responses=TOO_LARGE)
@@ -65,9 +72,21 @@ def upload_manual(
     pages = read_pages(file.file)
     save_manual(session, vehicle, file.filename, language, pages)
     # Right after the commit, another request could delete the manual.
-    response = to_response(session, vehicle)
+    manual = find_manual(session, vehicle)
     session.commit()
-    return response
+    return to_response(manual, vector_queue.add(manual.id))
+
+
+@router.post("/prepare", responses=NOT_FOUND)
+def prepare_manual(
+    vehicle: OwnVehicle, session: Annotated[Session, Depends(get_session)]
+) -> ManualResponse:
+    """Continue with the pages that have no vector yet."""
+    manual = find_manual(session, vehicle)
+    if manual is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Manual not found")
+    is_ready = manual.ready_page_count == manual.page_count
+    return to_response(manual, not is_ready and vector_queue.add(manual.id))
 
 
 @router.delete("", status_code=status.HTTP_204_NO_CONTENT, responses=NOT_FOUND)

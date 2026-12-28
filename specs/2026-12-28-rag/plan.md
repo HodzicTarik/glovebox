@@ -68,16 +68,16 @@ If the workflow has to change later, for example a prompt in group 5, Claude cha
 4. Change `backend/tests/conftest.py`: both variables are empty in all tests, so no test can reach n8n, and no work starts in the background by itself.
 5. Create the tests. Waiting is replaced, so they take no time.
    - `backend/tests/test_n8n_tools.py`: right and wrong answers, both errors, no answer, and missing variables. The other side is a small MCP server inside the test, as in phase 7.
-   - `backend/tests/test_manual_vectors.py`: 25 pages per call, the times between two calls, saving after each call, continuing, the limit once and five times in a row, another error, two manuals, and a manual that is replaced or deleted during the work
-6. Run all tests. Then do one real upload of my Renault manual through the API.
+   - `backend/tests/test_manual_vectors.py`: 25 pages per call, the times between two calls, saving after each call, continuing, the limit once and five times in a row, another error once and three times in a row, two manuals, and a manual that is replaced or deleted during the work
+6. Run all tests. Then do one real upload of my Renault manual through the API, with the database `glovebox_test`. Its pages and vectors are kept in a file outside the repo, so group 5 needs no second upload.
 
 **Commit:** the vectors of the pages with their tests.
 
 ## 5. Questions
 
 1. Add both searches and the fusion to `backend/app/manuals.py`, and the check of the excerpts.
-2. Add `POST .../questions` to `backend/app/routers/manual.py`. It keeps no connection to the database open while it waits for n8n.
-3. Create `backend/tests/test_manual_questions.py`: both searches with made-up vectors, the three languages, the example of the fusion from `requirements.md`, a missing vector, no page found, every rule for excerpts, both sentences for 503, and that nothing is saved and only pages of this vehicle are used
+2. Add `POST .../questions` to `backend/app/routers/manual.py`. It keeps no connection to the database open while it waits for n8n, and calls a tool a second time after a quick failure.
+3. Create `backend/tests/test_manual_questions.py`: both searches with made-up vectors, the three languages, the example of the fusion from `requirements.md`, a missing vector, no page found, every rule for excerpts, the second call after a quick failure, both sentences for 503, and that nothing is saved and only pages of this vehicle are used
 4. Run all tests. Then ask the 10 questions from `validation.md`. If the rule isn't met, Claude shows me which ones are wrong and why, before it changes a prompt or the search.
 
 **Commit:** the answers to questions with their tests.
@@ -95,7 +95,7 @@ If the workflow has to change later, for example a prompt in group 5, Claude cha
 
 ## 7. The ask box
 
-1. Add the call for a question to `frontend/src/services/api.js`, with a longer time.
+1. Add the call for a question to `frontend/src/services/api.js`, with 120 seconds.
 2. Create `frontend/src/components/AskBox.jsx` with the question, the answer, the excerpts and all errors, and add it to `ManualSection.jsx`.
 3. Run lint and build, then try every situation at 375 px and 1280 px, also with n8n stopped.
 

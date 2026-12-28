@@ -51,6 +51,9 @@ def pytest_configure() -> None:
     os.environ["FRONTEND_URL"] = "http://frontend.test"
     os.environ["JWT_SECRET"] = "only for tests, not a real secret"
     os.environ["N8N_API_KEY"] = "only for tests, not a real key"
+    # No test can reach n8n, and no work starts in the background by itself.
+    os.environ["N8N_MCP_URL"] = ""
+    os.environ["N8N_MCP_TOKEN"] = ""
 
 
 @pytest.fixture(scope="session")

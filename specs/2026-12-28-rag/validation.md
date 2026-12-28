@@ -87,7 +87,9 @@ Covered by automated tests.
 
 - [ ] Each call has at most 25 pages, and there are 20 seconds between the starts of two calls, also with two manuals.
 - [ ] The vectors are saved after each call. After a stop, "prepare" sends only the pages that are missing.
-- [ ] After a reached limit, the next try comes after a minute. After five in a row, and after any other error at once, the work stops and `is_preparing` is `false`.
+- [ ] After a reached limit, the next try comes after a minute, and after five in a row the work stops.
+- [ ] After any other error, the same pages are sent again after a minute, and after three failures in a row the work stops.
+- [ ] After a stop, `is_preparing` is `false`, and another manual in the queue still gets its turn.
 - [ ] If the manual is replaced or deleted during the work, nothing is saved for the old one, and the new one gets its vectors.
 - [ ] A wrong number of vectors, or one with a wrong length, is an error and saves nothing.
 
@@ -106,6 +108,7 @@ Covered by automated tests.
 - [ ] An excerpt with other spaces, line breaks or typographic quotes is valid. One with a changed word, from another page, from a page that wasn't sent, or with less than 10 characters is not.
 - [ ] Without a valid excerpt, the answer isn't in the response at all.
 - [ ] Asking a question changes nothing in the database.
+- [ ] A tool that fails within 10 seconds is called once more after 2 seconds. After a slower failure, a timeout or a reached limit, it isn't called again.
 - [ ] A reached limit and every other failure give 503 with their sentence. The sentence contains no address and no token.
 
 ### Access
@@ -134,6 +137,7 @@ Checked in Chrome at 375 px and 1280 px.
 - [ ] A file over 50 MB is refused before it is sent. The sentences for a scan and a damaged file appear in the form.
 - [ ] A long file name, a long answer and long excerpts wrap, and nothing scrolls sideways.
 - [ ] Everything works with the keyboard, and every text has a contrast of at least 4.5 to 1.
+- [ ] The browser waits 120 seconds for an answer before it gives up.
 - [ ] With n8n stopped, the page of the vehicle loads as fast as before.
 
 ### README and secrets
