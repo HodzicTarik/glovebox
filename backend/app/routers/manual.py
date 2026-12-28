@@ -23,7 +23,7 @@ from app.n8n_tools import (
     ToolFailed,
     answer_question,
     prepare_question,
-    with_second_chance,
+    try_up_to_three_times,
 )
 from app.schemas import (
     AnswerResponse,
@@ -121,12 +121,12 @@ def find_answer(
     """
     no_answer = AnswerResponse(answer=None, excerpts=[])
     session.close()
-    prepared = with_second_chance(prepare_question, question, language)
+    prepared = try_up_to_three_times(prepare_question, question, language)
     pages = find_pages(session, manual_id, language, prepared)
     session.close()
     if not pages:
         return no_answer
-    answer = with_second_chance(answer_question, question, pages)
+    answer = try_up_to_three_times(answer_question, question, pages)
     excerpts = keep_valid_excerpts(answer.excerpts, pages)
     # Without an excerpt, nobody can check the answer. So it isn't shown.
     if not answer.answer.strip() or not excerpts:

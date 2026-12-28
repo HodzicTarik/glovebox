@@ -476,30 +476,40 @@ def test_after_a_quick_failure_the_tool_is_called_again(
     expected = ["prepare", "answer"]
     expected.insert(before, expected[before])
     assert n8n.names == expected
-    # The second call has the same inputs.
+    # The next call has the same inputs.
     assert n8n.calls[before] == n8n.calls[before + 1]
     assert n8n.pauses == [2]
 
 
-def test_both_tools_get_a_second_chance(user_client, vehicle, manual, n8n):
-    failure = (1, ToolFailed())
-    n8n.next_calls = [failure, (1, None), failure, (1, None)]
+def test_both_tools_are_called_up_to_three_times(user_client, vehicle, manual, n8n):
+    failure = (10, ToolFailed())
+    n8n.next_calls = [failure, failure, (1, None)] * 2
 
     assert ask(user_client, vehicle).status_code == 200
-    assert n8n.names == ["prepare", "prepare", "answer", "answer"]
-    assert n8n.pauses == [2, 2]
+    assert n8n.names == ["prepare"] * 3 + ["answer"] * 3
+    assert n8n.pauses == [2, 2, 2, 2]
 
 
 @pytest.mark.parametrize(
     ("events", "calls", "sentence"),
     [
-        ([(1, ToolFailed()), (1, ToolFailed())], 2, FAILED),
+        ([(1, ToolFailed())] * 3, 3, FAILED),
+        ([(1, ToolFailed()), (10.1, ToolFailed())], 2, FAILED),
         ([(1, ToolFailed()), (1, LimitReached())], 2, LIMIT),
+        ([(1, ToolFailed()), (1, ToolFailed()), (1, LimitReached())], 3, LIMIT),
         ([(10.1, ToolFailed())], 1, FAILED),
         ([(40, ToolFailed("prepare_question: TimeoutError"))], 1, FAILED),
         ([(1, LimitReached())], 1, LIMIT),
     ],
-    ids=["twice", "then the limit", "slow", "timeout", "limit"],
+    ids=[
+        "three times",
+        "then slow",
+        "then the limit",
+        "at last the limit",
+        "slow",
+        "timeout",
+        "limit",
+    ],
 )
 @pytest.mark.parametrize("before", [0, 1], ids=["prepare", "answer"])
 def test_the_user_gets_a_clear_message(

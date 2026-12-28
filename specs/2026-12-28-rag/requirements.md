@@ -219,7 +219,7 @@ If Gemini fails, the answer is `{"error": "limit"}` or `{"error": "failed"}`. Th
 
 The app waits at most 90 seconds for `embed_pages` and 40 seconds for each of the other two.
 
-For a question, a tool gets a second chance: if it fails within 10 seconds, the app calls it once more after 2 seconds. After a slower failure, a timeout or a reached limit, the app doesn't try again. So an answer takes at most 104 seconds, which is 10 + 2 + 40 for each of the two tools. For the vectors in the background, the rules are in "Vectors in the background".
+For a question, the app calls a tool up to three times: if a call fails within 10 seconds, the next one comes after 2 seconds. After a slower failure, a timeout or a reached limit, the app doesn't try again. So an answer takes at most 128 seconds, which is 10 + 2 + 10 + 2 + 40 for each of the two tools. For the vectors in the background, the rules are in "Vectors in the background".
 
 ### Settings
 
@@ -228,7 +228,7 @@ For a question, a tool gets a second chance: if it fails within 10 seconds, the 
 | `N8N_MCP_URL` | `http://localhost:5678/mcp/glovebox-manual` |
 | `N8N_MCP_TOKEN` | empty |
 
-The API starts without them. Uploading then works, but there are no vectors and no answers. `is_preparing` is always `false`, and a question gets its 503 at once, without a second call.
+The API starts without them. Uploading then works, but there are no vectors and no answers. `is_preparing` is always `false`, and a question gets its 503 at once, without another call.
 
 ## Workflow "Manual questions"
 
@@ -369,7 +369,7 @@ Below the fields, a sentence always says: "The text of the manual and your quest
 
 ### Small changes elsewhere
 
-- `api.js` stops every call after 10 seconds. An upload gets 5 minutes and a question 120 seconds, so the browser never stops before the API.
+- `api.js` stops every call after 10 seconds. An upload gets 5 minutes and a question 140 seconds, so the browser never stops before the API.
 - The shared form shows the sentence of the API for a 413 and a 422, if there is one.
 - The confirmation for deleting a vehicle says "Its mileage entries, items, past services and manual will be deleted too. This can't be undone."
 
@@ -381,7 +381,7 @@ Below the fields, a sentence always says: "The text of the manual and your quest
 - A hyphen that belongs to a word is lost at the end of a line. In the Renault manual "tell-tale" becomes "telltale" once.
 - Pictures, drawings and symbols are not read. The name of a warning light has to be in the text.
 - The table of contents and the index of a manual contain many search terms and can take the place of a better page.
-- If Gemini fails twice in a row, the owner gets the 503 and has to ask again. In the two final rounds, this happened with 2 of 20 questions.
+- If Gemini fails three times in a row, the owner gets the 503 and has to ask again. In the two final rounds, when the app only tried twice, this happened with 2 of 20 questions.
 - If Gemini skips a line in an excerpt, for example in a table, the app leaves this excerpt out. The answer is still shown if another excerpt is valid, but that one may not contain the number from the table.
 - The app checks that the excerpts are real, but not that the answer says the same.
 - If the owner chooses the wrong language, the search by words is worse. They have to upload the PDF again.

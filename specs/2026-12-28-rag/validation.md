@@ -52,7 +52,7 @@ All rounds were on 2026-12-28, with all 239 pages ready. The final prompt was as
 | 10 | right, no answer | wrong | right, no answer | 503, then right, no answer | none |
 | **Right** | 9 of 10 | 5 of 8 | 9 of 10 | 10 of 10 | |
 
-- **503:** in round 2, Gemini failed twice in a row for questions 5 and 10, so the app showed that it can't answer right now. Both were asked again after the round. Without that, round 2 has 8 of 10.
+- **503:** in round 2, Gemini failed twice in a row for questions 5 and 10, so the app showed that it can't answer right now. At that time, it only tried twice, and now it tries up to three times. Both were asked again after the round. Without that, round 2 has 8 of 10.
 - **Question 6** is a matter of luck, because the manual doesn't describe the picture. In round 1 Gemini took it for the seat belt light.
 - **The second prompt** added Bosnian words and separate excerpts for tables. Its answer 4 left out the coolant level, answer 7 converted miles into 193 km, and question 10 got a sentence as an answer. The final prompt has a rule for each of these, and the thinking level `LOW`.
 
@@ -128,7 +128,7 @@ Covered by automated tests.
 - [ ] An excerpt with other spaces, line breaks or typographic quotes is valid. One with a changed word, from another page, from a page that wasn't sent, or with less than 10 characters is not.
 - [ ] Without a valid excerpt, the answer isn't in the response at all.
 - [ ] Asking a question changes nothing in the database.
-- [ ] A tool that fails within 10 seconds is called once more after 2 seconds. After a slower failure, a timeout or a reached limit, it isn't called again.
+- [ ] A tool that fails within 10 seconds is called again after 2 seconds, up to three times in total. After a slower failure, a timeout or a reached limit, it isn't called again.
 - [ ] A reached limit and every other failure give 503 with their sentence. The sentence contains no address and no token.
 
 ### Access
@@ -157,7 +157,7 @@ Checked in Chrome at 375 px and 1280 px.
 - [ ] A file over 50 MB is refused before it is sent. The sentences for a scan and a damaged file appear in the form.
 - [ ] A long file name, a long answer and long excerpts wrap, and nothing scrolls sideways.
 - [ ] Everything works with the keyboard, and every text has a contrast of at least 4.5 to 1.
-- [ ] The browser waits 120 seconds for an answer before it gives up.
+- [ ] The browser waits 140 seconds for an answer before it gives up.
 - [ ] With n8n stopped, the page of the vehicle loads as fast as before.
 
 ### README and secrets

@@ -21,10 +21,11 @@ from app.models import EMBEDDING_DIMENSIONS
 MAX_SECONDS_FOR_PAGES = 90
 MAX_SECONDS_FOR_A_QUESTION = 40
 
-# A failure within this time gets a second call. Someone is waiting for the answer, so
-# a slow one doesn't.
+# A question calls a tool again if it fails within this time. Someone is waiting for the
+# answer, so a slow failure gets no other call.
+MAX_CALLS = 3
 QUICK_FAILURE_SECONDS = 10
-SECONDS_BEFORE_SECOND_CALL = 2
+SECONDS_BEFORE_NEXT_CALL = 2
 
 # How the prompts in n8n call the languages of MANUAL_LANGUAGES.
 LANGUAGE_NAMES = {
@@ -151,14 +152,15 @@ def answer_question(question: str, pages: dict[int, str]) -> Answer:
     )
 
 
-def with_second_chance[Result](tool: Callable[..., Result], *inputs) -> Result:
-    """Call a tool for a question, and once more if it fails quickly."""
-    start = time.monotonic()
-    try:
-        return tool(*inputs)
-    except ToolFailed:
-        # Without the variables, a second call can't work either.
-        if time.monotonic() - start > QUICK_FAILURE_SECONDS or not is_set_up():
-            raise
-    time.sleep(SECONDS_BEFORE_SECOND_CALL)
+def try_up_to_three_times[Result](tool: Callable[..., Result], *inputs) -> Result:
+    """Call a tool for a question, and again as long as it fails quickly."""
+    for _ in range(MAX_CALLS - 1):
+        start = time.monotonic()
+        try:
+            return tool(*inputs)
+        except ToolFailed:
+            # Without the variables, another call can't work either.
+            if time.monotonic() - start > QUICK_FAILURE_SECONDS or not is_set_up():
+                raise
+        time.sleep(SECONDS_BEFORE_NEXT_CALL)
     return tool(*inputs)

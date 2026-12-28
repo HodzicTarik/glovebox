@@ -76,8 +76,8 @@ If the workflow has to change later, for example a prompt in group 5, Claude cha
 ## 5. Questions
 
 1. Add both searches and the fusion to `backend/app/manuals.py`, and the check of the excerpts.
-2. Add `POST .../questions` to `backend/app/routers/manual.py`. It keeps no connection to the database open while it waits for n8n, and calls a tool a second time after a quick failure.
-3. Create `backend/tests/test_manual_questions.py`: both searches with made-up vectors, the three languages, the example of the fusion from `requirements.md`, a missing vector, no page found, every rule for excerpts, the second call after a quick failure, both sentences for 503, and that nothing is saved and only pages of this vehicle are used
+2. Add `POST .../questions` to `backend/app/routers/manual.py`. It keeps no connection to the database open while it waits for n8n, and calls a tool up to three times if it fails quickly.
+3. Create `backend/tests/test_manual_questions.py`: both searches with made-up vectors, the three languages, the example of the fusion from `requirements.md`, a missing vector, no page found, every rule for excerpts, the next calls after a quick failure, both sentences for 503, and that nothing is saved and only pages of this vehicle are used
 4. Run all tests. Then ask the 10 questions from `validation.md`. If the rule isn't met, Claude shows me which ones are wrong and why, before it changes a prompt or the search.
 
 **Commit:** the answers to questions with their tests.
@@ -95,7 +95,7 @@ If the workflow has to change later, for example a prompt in group 5, Claude cha
 
 ## 7. The ask box
 
-1. Add the call for a question to `frontend/src/services/api.js`, with 120 seconds.
+1. Add the call for a question to `frontend/src/services/api.js`, with 140 seconds.
 2. Create `frontend/src/components/AskBox.jsx` with the question, the answer, the excerpts and all errors, and add it to `ManualSection.jsx`.
 3. Run lint and build, then try every situation at 375 px and 1280 px, also with n8n stopped.
 
