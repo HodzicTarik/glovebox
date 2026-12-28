@@ -1,3 +1,4 @@
+import logging
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile, status
@@ -7,10 +8,31 @@ from sqlalchemy.orm import Session
 from app.auth import OwnVehicle
 from app.database import get_session
 from app.manual_vectors import vector_queue
-from app.manuals import MAX_FILE_SIZE, PAGE_IS_READY, read_pages, save_manual
+from app.manuals import (
+    MAX_FILE_SIZE,
+    PAGE_IS_READY,
+    find_pages,
+    keep_valid_excerpts,
+    read_pages,
+    save_manual,
+)
 from app.mileage import lock_vehicle
 from app.models import Manual, ManualPage, Vehicle
-from app.schemas import ManualLanguage, ManualResponse
+from app.n8n_tools import (
+    LimitReached,
+    ToolFailed,
+    answer_question,
+    prepare_question,
+    with_second_chance,
+)
+from app.schemas import (
+    AnswerResponse,
+    ManualLanguage,
+    ManualResponse,
+    QuestionInput,
+)
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/vehicles/{vehicle_id}/manual",
@@ -23,6 +45,7 @@ router = APIRouter(
 
 NOT_FOUND = {404: {"description": "The user has no such vehicle, or it has no manual"}}
 TOO_LARGE = {413: {"description": "The file is larger than 50 MB"}}
+NO_ANSWER_NOW = {503: {"description": "The limit is reached, or n8n doesn't respond"}}
 
 
 def find_manual(session: Session, vehicle: Vehicle) -> Row | None:
@@ -87,6 +110,48 @@ def prepare_manual(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Manual not found")
     is_ready = manual.ready_page_count == manual.page_count
     return to_response(manual, not is_ready and vector_queue.add(manual.id))
+
+
+def find_answer(
+    session: Session, manual_id: int, language: str, question: str
+) -> AnswerResponse:
+    """Search the manual and let Gemini answer from the pages that were found.
+
+    n8n can take a long time, so no connection to the database is open meanwhile.
+    """
+    no_answer = AnswerResponse(answer=None, excerpts=[])
+    session.close()
+    prepared = with_second_chance(prepare_question, question, language)
+    pages = find_pages(session, manual_id, language, prepared)
+    session.close()
+    if not pages:
+        return no_answer
+    answer = with_second_chance(answer_question, question, pages)
+    excerpts = keep_valid_excerpts(answer.excerpts, pages)
+    # Without an excerpt, nobody can check the answer. So it isn't shown.
+    if not answer.answer.strip() or not excerpts:
+        return no_answer
+    return AnswerResponse(answer=answer.answer, excerpts=excerpts)
+
+
+@router.post("/questions", responses=NOT_FOUND | NO_ANSWER_NOW)
+def ask_question(
+    data: QuestionInput,
+    vehicle: OwnVehicle,
+    session: Annotated[Session, Depends(get_session)],
+) -> AnswerResponse:
+    """Answer a question from the manual. The question isn't saved."""
+    manual = find_manual(session, vehicle)
+    if manual is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Manual not found")
+    try:
+        return find_answer(session, manual.id, manual.language, data.question)
+    except LimitReached:
+        reason = "The limit for questions is reached. Please try again later."
+    except ToolFailed as error:
+        logger.warning("No answer to a question: %s", error)
+        reason = "We can't answer questions right now. Please try again later."
+    raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, reason)
 
 
 @router.delete("", status_code=status.HTTP_204_NO_CONTENT, responses=NOT_FOUND)

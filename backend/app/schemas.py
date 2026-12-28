@@ -207,6 +207,23 @@ class ManualResponse(BaseModel):
     is_preparing: bool
 
 
+class QuestionInput(BaseModel):
+    question: Annotated[Text, Field(min_length=1, max_length=500)]
+
+
+class ExcerptResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    page_number: int
+    excerpt: str
+
+
+class AnswerResponse(BaseModel):
+    # Empty if the manual has no answer.
+    answer: str | None
+    excerpts: list[ExcerptResponse]
+
+
 class Reminder(BaseModel):
     """What an email says about one item. n8n sends it back once it was sent."""
 

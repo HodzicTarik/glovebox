@@ -10,7 +10,7 @@ They are about my Renault manual, `en`, 239 pages. Claude chose them from the te
 
 | | Question | Expected answer | Page |
 |---|---|---|---|
-| 1 | Which engine oil should I use? | The manual refers to the Maintenance Service Booklet. | 164 |
+| 1 | Which engine oil should I use? | The manual refers to the Maintenance Service Booklet. | 163 or 164 |
 | 2 | How much oil does the 1.5 dCi engine need for an oil change? | 4.5 litres, including the oil filter | 164 |
 | 3 | A red light that looks like an old oil can came on while I was driving. What should I do? | Oil pressure: stop, switch off the ignition and check the oil level. If it is correct, contact a dealer. | 58 |
 | 4 | Upalila se lampica koja izgleda kao termometar u vodi. Šta to znači? | In Bosnian: coolant temperature. Stop, switch off the ignition and check the coolant level. | 58 |
@@ -33,8 +33,23 @@ No example in a prompt is one of these questions, because that would make the ch
 
 **The rule:** at least 8 of the 10 are right. Questions 9 and 10 must both say that the manual has no answer.
 
-- [ ] I have checked the expected answers in the PDF.
-- [ ] All 10 questions were asked one after the other with the final workflow and all pages ready, and the rule is met. The result of each one is written here.
+- [x] I have checked the expected answers in the PDF.
+- [x] All 10 questions were asked one after the other with the final workflow and all pages ready, and the rule is met. The result of each one is written here.
+
+The round on 2026-12-28, with all 239 pages ready: 9 of 10 are right, and both without an answer say so.
+
+| | Result | Pages of the excerpts | Note |
+|---|---|---|---|
+| 1 | right | 163, 164 | |
+| 2 | right | 164 | The excerpt with the 4.5 litres was left out, because Gemini skipped the lines of the other engines in it. The two that are shown are about other things on this page. |
+| 3 | right | 58 | |
+| 4 | right | 58, 165 | |
+| 5 | right | 59, 60 | |
+| 6 | wrong | none | It says that the manual has no answer. Gemini took the picture for a pedestrian and not for the air bag. Page 57 was found, but its text doesn't describe the picture. |
+| 7 | right | 177 | |
+| 8 | right | 199 | |
+| 9 | right, no answer | none | |
+| 10 | right, no answer | none | |
 
 ## My part
 

@@ -7,6 +7,8 @@ until n8n has answered.
 import asyncio
 import json
 import logging
+import time
+from collections.abc import Callable
 from typing import Annotated
 
 from mcp import Client
@@ -18,6 +20,11 @@ from app.models import EMBEDDING_DIMENSIONS
 
 MAX_SECONDS_FOR_PAGES = 90
 MAX_SECONDS_FOR_A_QUESTION = 40
+
+# A failure within this time gets a second call. Someone is waiting for the answer, so
+# a slow one doesn't.
+QUICK_FAILURE_SECONDS = 10
+SECONDS_BEFORE_SECOND_CALL = 2
 
 # How the prompts in n8n call the languages of MANUAL_LANGUAGES.
 LANGUAGE_NAMES = {
@@ -142,3 +149,16 @@ def answer_question(question: str, pages: dict[int, str]) -> Answer:
             for number, content in pages.items()
         ],
     )
+
+
+def with_second_chance[Result](tool: Callable[..., Result], *inputs) -> Result:
+    """Call a tool for a question, and once more if it fails quickly."""
+    start = time.monotonic()
+    try:
+        return tool(*inputs)
+    except ToolFailed:
+        # Without the variables, a second call can't work either.
+        if time.monotonic() - start > QUICK_FAILURE_SECONDS or not is_set_up():
+            raise
+    time.sleep(SECONDS_BEFORE_SECOND_CALL)
+    return tool(*inputs)
