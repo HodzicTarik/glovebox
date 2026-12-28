@@ -1,0 +1,159 @@
+# Phase 8: RAG, validation
+
+Done when: the ask box on the vehicle page answers from that vehicle's manual, shows the page and excerpt, and says so when the manual has no answer.
+
+A box is ticked only after the check was really done. If one fails, it is fixed and repeated before phase 8 counts as finished.
+
+## The 10 questions
+
+They are about my Renault manual, `en`, 239 pages. Claude chose them from the text of the PDF. I check the expected answers in the PDF before group 5 starts.
+
+| | Question | Expected answer | Page |
+|---|---|---|---|
+| 1 | Which engine oil should I use? | The manual refers to the Maintenance Service Booklet. | 164 |
+| 2 | How much oil does the 1.5 dCi engine need for an oil change? | 4.5 litres, including the oil filter | 164 |
+| 3 | A red light that looks like an old oil can came on while I was driving. What should I do? | Oil pressure: stop, switch off the ignition and check the oil level. If it is correct, contact a dealer. | 58 |
+| 4 | Upalila se lampica koja izgleda kao termometar u vodi. Šta to znači? | In Bosnian: coolant temperature. Stop, switch off the ignition and check the coolant level. | 58 |
+| 5 | Koliko još mogu voziti kad se upali lampica za gorivo? | In Bosnian: about 50 km | 59 or 60 |
+| 6 | What does the light mean that shows a person with a ball in front of them? | Air bag: if it stays on or comes on while the engine runs, there is a fault. Contact a dealer. | 57 |
+| 7 | Koliko daleko i koliko brzo smijem voziti nakon popravke gume kompletom za napuhavanje? | In Bosnian: at most 200 km, and at most 80 km/h | 177 |
+| 8 | How do I change the battery in the key card? | With the emergency key: open the cover, take the battery out and put the new one in the right way round. | 199 |
+| 9 | How much horsepower does the 1.5 dCi engine have? | No answer. Page 218 has a table of the engines, but without their power. | none |
+| 10 | Kada treba promijeniti zupčasti remen? | No answer. The timing belt isn't in the manual. | none |
+
+An answer is right if all of these are true:
+
+- It says what is in the column "Expected answer", and nothing wrong.
+- It is in the language of the question.
+- At least one excerpt is from the page in the table.
+
+If another page says the same, I decide if it counts.
+
+No example in a prompt is one of these questions, because that would make the check worthless.
+
+**The rule:** at least 8 of the 10 are right. Questions 9 and 10 must both say that the manual has no answer.
+
+- [ ] I have checked the expected answers in the PDF.
+- [ ] All 10 questions were asked one after the other with the final workflow and all pages ready, and the rule is met. The result of each one is written here.
+
+## My part
+
+With PostgreSQL, the app and n8n running, and "Manual questions" published.
+
+1. Add my Renault manual to a car. The page of the car shows how many pages are ready, and the number grows without reloading.
+2. Ask question 3 right away, while the pages are not ready yet. An answer with a page and an excerpt arrives.
+3. Open this page in the PDF. The excerpt is there, word for word.
+4. Wait until all pages are ready, and ask questions 4 and 10. The first answer is in Bosnian, and for the second one the app says that the manual has no answer.
+5. Do steps 1 and 4 on a phone, or in a window that is as narrow as one. Everything can be read and tapped.
+6. Stop n8n and ask again. A clear message appears, and I can still enter a mileage. Start n8n again.
+7. Delete the manual. The ask box is gone, and the car is still there with everything else.
+
+- [ ] All seven steps work.
+
+## Claude's part
+
+Claude checks everything below and tells me what it couldn't check. Such a box stays open until I decide what happens with it.
+
+### All checks, run locally
+
+- [ ] `pytest` passes in `backend/` with all tests, including those from phases 1 to 7. None are skipped.
+- [ ] The tests from earlier phases still check the same as before.
+- [ ] The tests also pass while n8n is stopped.
+- [ ] `npm run lint` and `npm run build` pass in `frontend/`.
+- [ ] `git diff main` shows no change in the files under "Not changed" in `plan.md`. `backend/requirements.txt` has three new lines.
+
+### Database
+
+Covered by automated tests.
+
+- [ ] The migrations run up, down and up again, and the models match them.
+- [ ] A vector with another number of dimensions than 768 is refused.
+- [ ] Deleting a vehicle also deletes its manual and its pages.
+
+### Uploading
+
+Covered by automated tests.
+
+- [ ] Every row of the table for uploads in `requirements.md` gives its status code and its sentence, and saves nothing.
+- [ ] 1,000 pages are accepted and 1,001 are not. A file of exactly 50 MB is not refused because of its size.
+- [ ] A refused PDF leaves the old manual with its pages and vectors as it was. An accepted one replaces all of it.
+- [ ] Split words, ligatures and null characters are handled as described. A hyphen before an uppercase letter or a number stays.
+- [ ] The page numbers are the ones of the PDF, also if there are empty pages in between.
+- [ ] A PDF with only a short stamp on every page is refused as a scan.
+
+### Vectors
+
+Covered by automated tests.
+
+- [ ] Each call has at most 25 pages, and there are 20 seconds between the starts of two calls, also with two manuals.
+- [ ] The vectors are saved after each call. After a stop, "prepare" sends only the pages that are missing.
+- [ ] After a reached limit, the next try comes after a minute. After five in a row, and after any other error at once, the work stops and `is_preparing` is `false`.
+- [ ] If the manual is replaced or deleted during the work, nothing is saved for the old one, and the new one gets its vectors.
+- [ ] A wrong number of vectors, or one with a wrong length, is an error and saves nothing.
+
+Checked by hand:
+
+- [ ] The backend stops at once with Ctrl+C while the work is running. After a restart, `GET` shows the pages that are ready, and "prepare" continues.
+
+### Questions
+
+Covered by automated tests.
+
+- [ ] The search by words finds other forms of a word in English, German and Bosnian.
+- [ ] The example of the fusion in `requirements.md` gives the same sums and the same order.
+- [ ] At most six pages are sent, and all are from the manual of this vehicle.
+- [ ] Without vectors, or without the vector of the question, the search by words alone leads to an answer.
+- [ ] An excerpt with other spaces, line breaks or typographic quotes is valid. One with a changed word, from another page, from a page that wasn't sent, or with less than 10 characters is not.
+- [ ] Without a valid excerpt, the answer isn't in the response at all.
+- [ ] Asking a question changes nothing in the database.
+- [ ] A reached limit and every other failure give 503 with their sentence. The sentence contains no address and no token.
+
+### Access
+
+Covered by automated tests.
+
+- [ ] Every new endpoint answers 401 without a login, and 404 for the vehicle of someone else.
+- [ ] Without `N8N_MCP_URL` and `N8N_MCP_TOKEN`, the API starts, and everything except vectors and answers works.
+
+### Workflow
+
+- [ ] Every node has the name, the type and the fields from `requirements.md`. No other node exists.
+- [ ] Both prompts are word for word the ones from `requirements.md`.
+- [ ] A call without a token or with a wrong one is refused.
+- [ ] After a successful question, n8n has no saved run of it.
+- [ ] Claude has not published the workflow, and the four other workflows are unchanged.
+- [ ] `n8n/manual-questions.json` matches the published version. The test for the exports passes, and it fails if the file gets another address or the authentication is removed. Claude tries both once and undoes it.
+
+### Pages
+
+Checked in Chrome at 375 px and 1280 px.
+
+- [ ] Every row of the tables for the area "Manual" and the ask box shows what `requirements.md` says.
+- [ ] Below 1024 px, the area comes after "Maintenance". From 1024 px on, it is the first one in the right column.
+- [ ] The number of ready pages changes by itself. When all are ready, the page stops asking.
+- [ ] A file over 50 MB is refused before it is sent. The sentences for a scan and a damaged file appear in the form.
+- [ ] A long file name, a long answer and long excerpts wrap, and nothing scrolls sideways.
+- [ ] Everything works with the keyboard, and every text has a contrast of at least 4.5 to 1.
+- [ ] With n8n stopped, the page of the vehicle loads as fast as before.
+
+### README and secrets
+
+- [ ] The README has the same names as n8n and `backend/.env.example`, and its steps are complete.
+- [ ] No file in the repo contains a key, a token, my address or a text from my Renault manual, except the short examples in this folder. `git ls-files` lists no PDF and no `.env` file.
+
+## Not checked in this phase
+
+- Other manuals than my Renault one with the real Gemini. For Bosnian/Croatian/Serbian and German manuals, only the search by words is tested, with short made-up texts.
+- Manuals in Cyrillic
+- A manual with 1,000 pages with the real Gemini, because it would use the whole limit of a day
+- That the answers are always right. Gemini can answer the same question differently, so the 10 questions are only a sample.
+- The live app (phase 9)
+
+## GitHub
+
+- [ ] The jobs `backend` and `frontend` run on the pull request and are green.
+- [ ] The log of the `backend` job shows that the new tests ran and none were skipped.
+
+## Merge
+
+When every box is ticked, phase 8 is changed to `[x]` in `specs/roadmap.md` in the last commit. After the push, both jobs run again. I merge once both are green.
