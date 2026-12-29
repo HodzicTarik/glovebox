@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import Button from './Button.jsx'
 import { FIELD_STYLE, LABEL_STYLE } from './Field.jsx'
+import WakingUp from './WakingUp.jsx'
 
 // The form that login and registration share.
 // - isNewPassword: the user chooses a password instead of entering an old one
@@ -92,6 +93,7 @@ export default function AuthForm({
           {isSending ? sendingText : title}
         </Button>
       </div>
+      {isSending && <WakingUp />}
       <p className="mt-3 text-stone-600">{children}</p>
     </form>
   )

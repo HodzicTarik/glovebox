@@ -1,5 +1,6 @@
 const API_URL = `${import.meta.env.VITE_API_URL}/api`
-const TIMEOUT_MS = 10_000
+// The free server sleeps after 15 minutes and needs about a minute to wake up.
+const TIMEOUT_MS = 2 * 60_000
 // The API reads the whole PDF before it answers.
 const UPLOAD_TIMEOUT_MS = 5 * 60_000
 // The API itself gives up after at most 128 seconds.

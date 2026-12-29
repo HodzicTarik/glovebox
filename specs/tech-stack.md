@@ -39,25 +39,28 @@ Status and estimated mileage are calculated from saved dates and readings, never
 
 ## Configuration
 
-- All URLs, ports and keys are read from environment variables from the start, because the hosting provider is chosen later. The names of the Gemini models are in the n8n workflow that calls them.
+- All URLs, ports and keys are read from environment variables, so the same code runs on my Mac and on Render. The names of the Gemini models are in the n8n workflow that calls them.
 - `backend/.env` and `frontend/.env` hold the local values and are listed in `.gitignore`. Only the `.env.example` files are committed, with placeholders. The `.gitignore` is in the root of the repo and was added in part 1a, before any `.env` file existed.
+- On Render, Terraform sets the variables. `infra/terraform.tfvars` and the state file stay on my laptop and are listed in `.gitignore` too, because the state contains every password. Only `terraform.tfvars.example` is committed.
 - Variables that start with `VITE_` end up in the browser, so they never hold secrets.
 
 ## Tests and CI
 
-pytest covers all backend logic. GitHub Actions runs the tests, the frontend lint and the frontend build on every pull request. For the tests it starts a temporary PostgreSQL 18 container with pgvector on GitHub's machines. Tests never call n8n or Gemini. From phase 9 on, a merge to main also deploys.
+pytest covers all backend logic. GitHub Actions runs the tests, the frontend lint and the frontend build on every pull request. For the tests it starts a temporary PostgreSQL 18 container with pgvector on GitHub's machines. Tests never call n8n or Gemini.
+
+A merge to main runs the same checks again. If they pass, the job `deploy` asks Render to deploy exactly that commit, first the API and then the frontend, and checks the health endpoint. CI only deploys code and never runs Terraform.
 
 ## Automation
 
-n8n workflows on an always-on host. The ones for the emails call the API with their own key. Another one offers tools for the questions about the manual, which the app calls with a token.
+n8n workflows on n8n Cloud. For development, n8n runs in Docker on my Mac. The workflows for the emails call the API with their own key. Another one offers tools for the questions about the manual, which the app calls with a token.
 
-The credentials for the emails and the Gemini key stay inside n8n, and the exported workflows are committed without secrets. n8n has no access to the database.
+The credentials for the emails and the Gemini key stay inside n8n, and the exported workflows are committed without secrets. The exports have the local address of the API, and the README lists the nodes to change for the live app. n8n has no access to the database.
 
 ## MCP server
 
 `backend/app/mcp_server.py`, built with the official MCP Python SDK (the package `mcp`, version 2). It is a thin layer over the functions and schemas of the API, so the same rules apply.
 
-It runs on my Mac over stdio and isn't deployed. Claude Code starts it, and it uses the same database as the API. The phase 9 spec decides how it is tried against the live app.
+It runs on my Mac over stdio and isn't deployed. Claude Code starts it, and it uses the local database. This stays so after the deployment, because the course grades it from an agent. It never connects to the live database.
 
 It acts for one user. Their email is in the environment variable `MCP_USER_EMAIL`, which is set once when the server is connected to Claude Code. No tool has an email as input, so the model can't choose another user.
 
@@ -94,7 +97,19 @@ The workflow uses Gemini's free plan, with `gemini-3.5-flash-lite` for text and 
 
 ## Hosting
 
-Terraform creates the hosting. The provider is chosen before phase 9.
+Everything runs on Render's free plan in Frankfurt. Terraform creates it with the official provider `render-oss/render`, and `hashicorp/random` creates the keys and the token.
+
+| Part | On Render |
+|---|---|
+| Database | `render_postgres`, PostgreSQL 18 with pgvector |
+| API | `render_web_service` with the native Python runtime |
+| Frontend | `render_static_site` |
+
+- `terraform apply` runs only on my laptop. Render never deploys by itself, because GitHub Actions does it.
+- The API runs all migrations at every start and has exactly one process, because the queue for the vectors is in its memory.
+- Terraform can create a free web service but not change it, because of a bug in the provider. A value of the API is changed in Render's dashboard and in `terraform.tfvars`.
+- The free API sleeps after 15 minutes and needs about a minute to wake up. The free database expires after 30 days.
+- The seed is never run on the live database.
 
 ## Folders
 

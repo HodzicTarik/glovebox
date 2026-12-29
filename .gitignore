@@ -14,3 +14,10 @@ __pycache__/
 # Node
 node_modules/
 dist/
+
+# Terraform. The state contains every password.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example

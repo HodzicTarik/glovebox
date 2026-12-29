@@ -1,0 +1,11 @@
+# Copy this file to terraform.tfvars and replace the placeholders.
+# The Render key doesn't belong here. Terraform reads it from RENDER_API_KEY.
+
+# The ID of the Render workspace. It is in the address of its settings page.
+render_owner_id = "tea-YOUR-WORKSPACE"
+
+# The address of the workflow "Manual questions" on n8n Cloud.
+n8n_mcp_url = "https://YOUR-INSTANCE.app.n8n.cloud/mcp/glovebox-manual"
+
+# Only needed if Render adds a suffix to glovebox-app. Without a slash at the end.
+# frontend_url = "https://glovebox-app-SUFFIX.onrender.com"

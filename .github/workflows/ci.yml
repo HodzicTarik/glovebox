@@ -1,6 +1,9 @@
 name: CI
 
-on: pull_request
+on:
+  pull_request:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
@@ -34,7 +37,8 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.15"
+          # The same version as on Render, which only accepts a full one.
+          python-version: "3.15.3"
           cache: pip
           cache-dependency-path: backend/requirements.txt
       - run: pip install -r requirements.txt
@@ -59,3 +63,34 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+
+  # Only after a merge. On a pull request, GitHub skips this job.
+  deploy:
+    if: github.event_name == 'push'
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    # Only one deploy runs at a time. A second merge waits for the first one.
+    concurrency: deploy
+    steps:
+      - uses: actions/checkout@v7
+      - name: Deploy the API
+        run: .github/scripts/render-deploy.sh "$SERVICE_ID" "$GITHUB_SHA"
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          SERVICE_ID: ${{ vars.RENDER_API_SERVICE_ID }}
+      - name: Deploy the frontend
+        run: .github/scripts/render-deploy.sh "$SERVICE_ID" "$GITHUB_SHA"
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          SERVICE_ID: ${{ vars.RENDER_APP_SERVICE_ID }}
+      - name: Check the API
+        run: curl --silent --show-error --fail --max-time 60 --retry 5 --retry-delay 10 --retry-all-errors "$API_URL/api/health"
+        env:
+          API_URL: ${{ vars.API_URL }}
+      # This page exists only in React. A redirect would be an error, because the
+      # address has to stay the same.
+      - name: Check the frontend
+        run: curl --silent --show-error --fail --location --max-redirs 0 --max-time 60 --retry 5 --retry-delay 10 --retry-all-errors --output /dev/null "$APP_URL/login"
+        env:
+          APP_URL: ${{ vars.APP_URL }}

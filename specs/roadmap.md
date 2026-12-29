@@ -94,7 +94,9 @@ How it works is already decided in tech-stack.md.
 
 - [ ] 9 Deployment and CI/CD
 
-Done when: Terraform creates the hosting; a merge to main deploys once the tests pass; the health check passes; the live URL works; n8n, MCP and the ask box have been tried against the live app.
+Done when: Terraform creates the hosting; a merge to main deploys once the tests pass; the health check passes; the live URL works; n8n and the ask box have been tried against the live app.
+
+The MCP server stays on my Mac with the local database, because the course grades it from an agent.
 
 To settle in the spec:
 - The hosting provider. It has to run the app and PostgreSQL 18, and n8n needs an always-on host there or somewhere else.
