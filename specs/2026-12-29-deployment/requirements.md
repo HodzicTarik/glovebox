@@ -217,8 +217,8 @@ After the apply, I do everything else in n8n. The README has these steps:
    | SMTP account | as on my Mac |
    | Google Gemini(PaLM) Api account | as on my Mac |
 
-2. Import the five files from `n8n/` in the editor. There is no command line on n8n Cloud, so every workflow gets a new id.
-3. Change these nodes and settings:
+2. Import the five files from `n8n/` in the editor, in this order: "Error alert", "Send email", "Morning reminders", "Monthly mileage", "Manual questions". There is no command line on n8n Cloud, so every workflow gets a new id. Each workflow is changed and published before the next one is imported, because n8n only accepts "Error alert" and "Send email" in the others once they are published.
+3. Change these nodes and settings in each workflow, and then publish it:
 
    | Workflow | Node | What to change |
    |---|---|---|
@@ -236,8 +236,7 @@ After the apply, I do everything else in n8n. The README has these steps:
    | Morning reminders, Monthly mileage | Time zone: Europe/Sarajevo |
    | Manual questions | Save successful production executions: Do not save |
 
-4. Publish them in this order: "Error alert", "Send email", "Morning reminders", "Monthly mileage", "Manual questions".
-5. Unpublish "Morning reminders" and "Monthly mileage" on my Mac. Otherwise I get emails from both databases.
+4. Unpublish "Morning reminders" and "Monthly mileage" on my Mac. Otherwise I get emails from both databases.
 
 `terraform output -raw` shows a secret. I run it in my own terminal and never with `!` in Claude Code. With `| pbcopy` at the end, the value is copied and not shown.
 
