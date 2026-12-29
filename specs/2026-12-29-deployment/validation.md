@@ -1,0 +1,104 @@
+# Phase 9: Deployment and CI/CD, validation
+
+Done when: Terraform creates the hosting; a merge to main deploys once the tests pass; the health check passes; the live URL works; n8n and the ask box have been tried against the live app.
+
+A box is ticked only after the check was really done. If one fails, it is fixed and repeated before phase 9 counts as finished.
+
+## Before the first pull request
+
+### All checks, run locally by Claude
+
+- [ ] `pytest` passes in `backend/` with all tests from phases 1 to 8. None are skipped.
+- [ ] `npm run lint` and `npm run build` pass in `frontend/`.
+- [ ] `git diff main` shows no change in the files under "Not changed" in `plan.md`.
+
+### Waking up
+
+Checked by Claude in Chrome at 375 px and 1280 px, with a stand-in server that answers late.
+
+- [ ] On the login page, the register page and while a saved login is checked, the sentence appears after 5 seconds and not before.
+- [ ] It disappears when the answer arrives. A wrong password still shows "Wrong email or password."
+- [ ] An answer after 60 seconds still works. Without an answer, the error comes after 2 minutes.
+- [ ] A server that isn't running still gives the error at once.
+- [ ] Screen readers announce the sentence, and its contrast is at least 4.5 to 1.
+
+### Terraform
+
+- [ ] `terraform fmt -check` and `terraform validate` pass.
+- [ ] Every field and every variable is the one from `requirements.md`.
+- [ ] `git ls-files` lists `.terraform.lock.hcl` and `terraform.tfvars.example`, but no state file, no `terraform.tfvars` and no `.terraform/`.
+- [ ] No file in the repo contains a key, a password, my address or the ID of my workspace.
+
+Done by me:
+
+- [ ] `terraform apply` has created all three resources without an error.
+- [ ] `terraform plan` shows no changes after it.
+- [ ] `/api/health` of the live API says `"status":"ok"` and `"database":"ok"`. So all migrations ran, also the one with pgvector.
+
+### The script
+
+Checked by Claude against a stand-in for Render's API.
+
+- [ ] It sends exactly the commit that it was given.
+- [ ] Every row of the table in `requirements.md` leads to the right result: `live`, each of the five failed states, too slow, 202, 401 and 404.
+- [ ] The key never appears in what it prints.
+
+### Memory
+
+- [ ] Claude has measured the memory for a PDF with 1,000 pages and for one with 50 MB, and the results are written here. I have decided what happens if one is over 512 MB.
+
+## GitHub
+
+- [ ] On the first pull request, `backend` and `frontend` are green, and `deploy` is skipped.
+- [ ] After the merge, all three jobs are green. `deploy` started only after the two others.
+- [ ] In Render's dashboard, both services show the commit of the merge.
+- [ ] The log of `deploy` contains no key.
+
+## The live app, my part
+
+With n8n Cloud set up and all five workflows published. I use my own account.
+
+1. Open the live app on my phone and register. Add a car, set an interval, log a service and enter a mileage. Everything can be read and tapped.
+2. Reload the page of the car. It is still there, and no 404 appears.
+3. Close the app for at least 20 minutes and open it again with my saved login. After 5 seconds it says that the server is waking up, and then my cars appear.
+4. Add my Renault manual. The number of ready pages grows until all 239 are ready.
+5. Ask questions 3 and 10 from phase 8. The first answer has page 58 and an excerpt, and for the second one the app says that it found no answer.
+6. Set an expiry date in the next days. Leave the app closed for at least 20 minutes, and then start "Morning reminders" by hand. The email arrives, and its button opens the live app on my phone. Start the workflow again, and no second email comes.
+7. Start "Monthly mileage" by hand. The email arrives if I have no entry in the last 14 days.
+8. Look at the number of runs in n8n Cloud. The 1,000 runs are enough until the trial ends.
+9. Run `terraform plan`. It shows no changes.
+10. Ask Claude Code on my Mac "What is due on my cars?". The MCP server still answers from the local database.
+
+- [ ] All ten steps work.
+
+## The live app, Claude's part
+
+Claude only uses the public addresses, without a login. It tells me what it couldn't check. Such a box stays open until I decide what happens with it.
+
+- [ ] `/api/health` answers 200, and `http://` leads to `https://`.
+- [ ] `/login` and `/vehicles/1` of the frontend answer 200 with the page of the app.
+- [ ] The API allows calls from the live frontend, and not from another address or from `localhost`.
+- [ ] `/api/vehicles` answers 401 without a login. The four addresses for n8n answer 401 without a key and with a wrong one.
+- [ ] "Manual questions" on n8n Cloud refuses a call without a token and with a wrong one.
+- [ ] The JavaScript of the live frontend contains the address of the API, but no `localhost` and no secret.
+- [ ] After at least 20 minutes without a request, a call with the same `Accept` header as n8n gets JSON and not a loading page. The time until the answer is written here.
+
+## README
+
+- [ ] I have set up n8n Cloud only with the README. What was missing is corrected.
+- [ ] It has both tables with the nodes and settings to change, the steps for the end of the trial, and how a value of the API changes.
+- [ ] It says that this is a course project for users in Bosnia and Herzegovina, and lists all accepted risks from `requirements.md`.
+- [ ] The names are the same as in Terraform, GitHub and n8n.
+
+## Not checked in this phase
+
+- The automatic run of "Morning reminders" at 8:00. I look at it during phase 10.
+- Setting up n8n Cloud again after the trial. The steps are the same as the first time.
+- What happens when the database expires
+- Many users at the same time
+- A failed deploy on the real Render. The script is only tried against the stand-in.
+- The live pages in Claude's browser with a login
+
+## Merge
+
+When every box is ticked, phase 9 is changed to `[x]` in `specs/roadmap.md` in the last commit. I open the second pull request and merge once `backend` and `frontend` are green. After the merge, I check once more that `deploy` is green and that the live app works.
