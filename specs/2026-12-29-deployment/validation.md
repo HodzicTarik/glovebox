@@ -47,6 +47,21 @@ Checked by Claude against a stand-in for Render's API.
 
 - [ ] Claude has measured the memory for a PDF with 1,000 pages and for one with 50 MB, and the results are written here. I have decided what happens if one is over 512 MB.
 
+Measured on 2026-12-29 on my Mac, with PDFs that Claude made for this. Without an upload, the API needs 137 MB, and about 200 MB after the first login or registration.
+
+| PDF | Highest memory | Processor time |
+|---|---|---|
+| 1,000 pages of text, 3 MB | 230 MB | 4 seconds |
+| 300 pages with photos, 50 MB | 317 MB | 1 second |
+| 1,000 pages with photos, 50 MB | 321 MB, and 337 MB after six uploads in a row | 4 seconds |
+| 1,000 pages with drawings, 45 MB | 276 MB | 12 seconds |
+| 10 pages with huge drawings, 42 MB | 509 MB | 10 seconds |
+| Two uploads of 1,000 pages with photos at the same time, and a login | 339 MB | not measured |
+
+With a tenth of my Mac's processor, the 1,000 pages of text took 56 seconds. The health check still answered within 1.3 seconds.
+
+Decision: the limits of 50 MB and 1,000 pages stay. No PDF needed more than 512 MB, and only the one with 10 huge drawings came close.
+
 ## GitHub
 
 - [ ] On the first pull request, `backend` and `frontend` are green, and `deploy` is skipped.
