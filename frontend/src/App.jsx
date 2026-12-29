@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
 import { Band } from './components/Layout.jsx'
 import PageState from './components/PageState.jsx'
+import WakingUp from './components/WakingUp.jsx'
 import ItemFormPage from './pages/ItemFormPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import ManualFormPage from './pages/ManualFormPage.jsx'
@@ -85,7 +86,10 @@ function StartPage({ status }) {
           {status === 'loggedOut' ? (
             <LoggedOutRoutes />
           ) : (
-            <PageState status={status} onRetry={loadUser} />
+            <>
+              <PageState status={status} onRetry={loadUser} />
+              {status === 'loading' && <WakingUp />}
+            </>
           )}
         </section>
       </main>
