@@ -198,9 +198,30 @@ The free API sleeps after 15 minutes without a request. The next request wakes i
 
 ### Calls from n8n
 
-The four HTTP Request nodes for the emails have no timeout of their own. n8n then waits 5 minutes, which is long enough.
+While the API is asleep, Render answers n8n with a 503 at once. I saw this on 2026-12-29: "Morning reminders" failed in "Get reminders", because three tries with 5 seconds between them are too short. A minute later it worked. At 8:00 the API is always asleep, so no email would ever be sent.
 
-One thing is not certain: Render shows browsers a loading page while a service wakes up, and doesn't say what other programs get. n8n accepts HTML too, so it could get this page instead of the emails. This is tried on the live app before the phase ends. If it happens, Claude suggests a change to the workflows first.
+The reason is the `Accept` header. n8n also accepts HTML, so Render sends it the loading page for browsers, with a 503. The app doesn't ask for HTML, so its calls wait until the API is awake. The times are in `validation.md`.
+
+"Morning reminders" and "Monthly mileage" therefore have two more nodes between the schedule and the first call with the key.
+
+**Node "Wake up the API"**, type HTTP Request
+
+| Field | Name in the file | Value |
+|---|---|---|
+| Method | `method` | GET. This is n8n's default, so it isn't in the file. |
+| URL | `url` | `http://host.docker.internal:8000/api/health` |
+| Authentication | `authentication` | None. This is a default too. |
+| On Error | `onError` | Continue |
+
+**Node "Wait"**, type Wait
+
+| Field | Name in the file | Value |
+|---|---|---|
+| Resume | `resume` | After Time Interval. This is a default too. |
+| Wait Amount | `amount` | 2 |
+| Wait Unit | `unit` | Minutes |
+
+The answer of the first node doesn't matter, because the call only wakes up the API. The emails go out about two minutes after 8:00. If the API still doesn't answer then, the run fails as before and "Error alert" tells me.
 
 ## n8n Cloud
 
@@ -222,8 +243,8 @@ After the apply, I do everything else in n8n. The README has these steps:
 
    | Workflow | Node | What to change |
    |---|---|---|
-   | Morning reminders | Get reminders, Save as sent | `http://host.docker.internal:8000` becomes the live address of the API |
-   | Monthly mileage | Get mileage requests, Save as sent | the same |
+   | Morning reminders | Wake up the API, Get reminders, Save as sent | `http://host.docker.internal:8000` becomes the live address of the API |
+   | Monthly mileage | Wake up the API, Get mileage requests, Save as sent | the same |
    | Morning reminders, Monthly mileage | Send email | choose the workflow "Send email" |
    | Manual questions | embed_pages, prepare_question, answer_question | choose the workflow "Manual questions", and check that the inputs still have their values |
    | Error alert | Send alert | my address in From Email and To Email |
@@ -282,7 +303,7 @@ What earlier phases left for this one:
 | Phase 4 | The hosting needs time zone data. | The API loads the time zone when it starts. If the data is missing, it doesn't start, and the health check fails. |
 | Phase 5 | A real phone | in my part of `validation.md` |
 | Phase 6 | Registering with someone else's address | accepted risk |
-| Phase 6 | The address of the API is in four nodes. | the README |
+| Phase 6 | The address of the API is in four nodes. | With "Wake up the API" it is in six. The README lists them. |
 | Phase 7 | How MCP is tried against the live app | It isn't. |
 | Phase 8 | Gemini's terms | The free plan stays, because the app is for users in Bosnia and Herzegovina. |
 | Phase 8 | pgvector, and the right to turn it on | Render supports it. The first apply shows if migration `0004` runs. |
@@ -300,7 +321,7 @@ I was not asked about these. They count as decided once I approve this file.
 - A second Render key for GitHub with only one permission
 - The exact Python version in `ci.yml`
 - The step that opens `APP_URL/login`
-- `backend/` doesn't change in this phase.
+- The code in `backend/app/` doesn't change in this phase. Only the tests of the exported workflows do.
 
 ## Context
 
@@ -316,5 +337,4 @@ Checked on 2026-12-29:
 Not tried yet, because it needs the live app:
 
 - creating the three resources in my workspace
-- what n8n gets while the API wakes up
 - how many runs n8n Cloud counts for one question

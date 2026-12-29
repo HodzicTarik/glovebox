@@ -77,8 +77,14 @@ Group 4 starts when `/api/health` says `"status":"ok"`.
 ### Then I connect n8n and deploy
 
 1. Set up n8n Cloud with the README. What is wrong or missing there is fixed in group 6.
-2. Push the branch and open the first pull request. `backend` and `frontend` run, and `deploy` is skipped.
-3. Merge. All three jobs run on main, and the live app has the new version.
+2. Start "Morning reminders" by hand. It failed with a 503 while the API was asleep, so this is fixed before the first pull request:
+   - Claude adds "Wake up the API" and "Wait" to `morning-reminders.json` and `monthly-mileage.json`, with a test in `backend/tests/test_workflow_exports.py`.
+   - Claude tries both workflows in a temporary n8n against a stand-in API that answers 503 for the first minute. The emails go to a stand-in too.
+   - I add the two nodes by hand in n8n Cloud, because a new import would lose the settings.
+
+   **Commit:** the two nodes in both workflows.
+3. Push the branch and open the first pull request. `backend` and `frontend` run, and `deploy` is skipped.
+4. Merge. All three jobs run on main, and the live app has the new version.
 
 ## 6. Finish
 
@@ -93,7 +99,7 @@ I push the branch and open the second pull request. After the merge, I check tha
 
 ## Not changed
 
-- `backend/`, with all its tests and migrations
-- The five exports in `n8n/`
+- `backend/`, with all its tests and migrations. The only exception is `tests/test_workflow_exports.py`.
+- `error-alert.json`, `send-email.json` and `manual-questions.json` in `n8n/`
 - `frontend/package.json`, `frontend/package-lock.json` and both `.env.example` files
 - `specs/mission.md` and `CLAUDE.md`

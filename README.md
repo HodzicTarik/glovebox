@@ -159,7 +159,7 @@ After a restart of your Mac, start Docker Desktop and then n8n with `docker star
 
 ## Set up the emails
 
-This part is optional. n8n calls the API every morning at 8:00, and on the 1st of each month for the mileage. The API decides who gets an email, and n8n sends it through your Gmail account.
+This part is optional. n8n calls the API every morning at 8:00, and on the 1st of each month for the mileage. The API decides who gets an email, and n8n sends it through your Gmail account. The emails go out two minutes later, because the live API needs this time to wake up.
 
 You need n8n from the part above and an [app password](https://support.google.com/accounts/answer/185833) for your Gmail account.
 
@@ -190,9 +190,9 @@ You need n8n from the part above and an [app password](https://support.google.co
 
 5. Publish the workflows in this order: "Error alert", "Send email", "Morning reminders", "Monthly mileage".
 
-To try it right away, open "Morning reminders" and choose "Execute workflow". This sends real emails to all users in your database who have something due. The demo user never gets one.
+To try it right away, open "Morning reminders" and choose "Execute workflow". After two minutes, this sends real emails to all users in your database who have something due. The demo user never gets one.
 
-If you import the files in the n8n editor instead of step 3, every workflow gets a new id and loses its settings. Then follow [Import the workflows](#2-import-the-workflows) in the part about n8n Cloud, but leave the four URLs as they are.
+If you import the files in the n8n editor instead of step 3, every workflow gets a new id and loses its settings. Then follow [Import the workflows](#2-import-the-workflows) in the part about n8n Cloud, but leave the six URLs as they are.
 
 ### When emails are missing
 
@@ -456,9 +456,11 @@ The nodes to change:
 |---|---|---|
 | Error alert | Send alert | From Email and To Email: replace `you@example.com` with your address |
 | Send email | Send with Gmail | From Email: replace `you@example.com` with your address |
+| Morning reminders | Wake up the API | URL: `https://glovebox-api-zd9u.onrender.com/api/health` |
 | Morning reminders | Get reminders | URL: `https://glovebox-api-zd9u.onrender.com/api/n8n/reminders` |
 | Morning reminders | Send email | Workflow: choose "Send email" again |
 | Morning reminders | Save as sent | URL: `https://glovebox-api-zd9u.onrender.com/api/n8n/reminders/sent` |
+| Monthly mileage | Wake up the API | URL: `https://glovebox-api-zd9u.onrender.com/api/health` |
 | Monthly mileage | Get mileage requests | URL: `https://glovebox-api-zd9u.onrender.com/api/n8n/mileage-requests` |
 | Monthly mileage | Send email | Workflow: choose "Send email" again |
 | Monthly mileage | Save as sent | URL: `https://glovebox-api-zd9u.onrender.com/api/n8n/mileage-requests/sent` |
@@ -475,7 +477,7 @@ The settings to change:
 
 When you choose a workflow again, the field already shows the right name, but it still means the workflow from the file. Open the list. The name is there twice, and the lower one is right. If you open the list again after that, the name is there only once. The fields under "Workflow Inputs" stay as they are.
 
-A node with a red triangle has no credential yet. When you open it, n8n chooses one, and the triangle disappears. Check that it is the right one: "Glovebox API" in the nodes with a URL from the table, and "Google Gemini(PaLM) Api account" in the four nodes of "Manual questions". The other credentials are already chosen after the import.
+A node with a red triangle has no credential yet. When you open it, n8n chooses one, and the triangle disappears. Check that it is the right one: "Glovebox API" in "Get reminders", "Get mileage requests" and both "Save as sent", and "Google Gemini(PaLM) Api account" in the four nodes of "Manual questions". The other credentials are already chosen after the import.
 
 If something is missing, you see it here:
 
@@ -495,7 +497,7 @@ If you also use n8n in Docker, open "Morning reminders" and "Monthly mileage" th
 
 #### 5. Try it
 
-- Open "Morning reminders" and choose "Execute". This sends real emails to all users of the live app who have something due.
+- Open "Morning reminders" and choose "Execute". It stops at "Wait" for two minutes, so the API can wake up. Then it sends real emails to all users of the live app who have something due.
 - In the live app, add a manual to a car and ask a question. If it doesn't work, look for the message in "When questions don't work". The reason is in Render's dashboard, in the logs of `glovebox-api`.
 
 ### When the n8n trial ends

@@ -62,6 +62,16 @@ With a tenth of my Mac's processor, the 1,000 pages of text took 56 seconds. The
 
 Decision: the limits of 50 MB and 1,000 pages stay. No PDF needed more than 512 MB, and only the one with 10 huge drawings came close.
 
+### The emails while the API is asleep
+
+Checked by Claude in a temporary n8n, with a stand-in for the API and one for Gmail. No real email is sent.
+
+- [ ] The stand-in answers 503 for the first minute. "Morning reminders" and "Monthly mileage" still send one email per owner and save each one as sent.
+- [ ] The version without the two nodes fails in the same test.
+- [ ] A run also works if the API is already awake, and if it is started by hand.
+- [ ] If the API still answers 503 after the wait, the run fails and "Error alert" sends its email.
+- [ ] Both nodes, added by hand in the editor, have the same values as in the exports.
+
 ## GitHub
 
 - [ ] On the first pull request, `backend` and `frontend` are green, and `deploy` is skipped.
@@ -78,8 +88,8 @@ With n8n Cloud set up and all five workflows published. I use my own account.
 3. Close the app for at least 20 minutes and open it again with my saved login. After 5 seconds it says that the server is waking up, and then my cars appear.
 4. Add my Renault manual. The number of ready pages grows until all 239 are ready.
 5. Ask questions 3 and 10 from phase 8. The first answer has page 58 and an excerpt, and for the second one the app says that it found no answer.
-6. Set an expiry date in the next days. Leave the app closed for at least 20 minutes, and then start "Morning reminders" by hand. The email arrives, and its button opens the live app on my phone. Start the workflow again, and no second email comes.
-7. Start "Monthly mileage" by hand. The email arrives if I have no entry in the last 14 days.
+6. Set an expiry date in the next days. Leave the app closed for at least 20 minutes, and then start "Morning reminders" by hand. The email arrives after about two minutes, and its button opens the live app on my phone. Start the workflow again, and no second email comes.
+7. Start "Monthly mileage" by hand. The email arrives after about two minutes if I have no entry in the last 14 days.
 8. Look at the number of runs in n8n Cloud. The 1,000 runs are enough until the trial ends.
 9. Run `terraform plan`. It shows no changes.
 10. Ask Claude Code on my Mac "What is due on my cars?". The MCP server still answers from the local database.
@@ -96,7 +106,16 @@ Claude only uses the public addresses, without a login. It tells me what it coul
 - [ ] `/api/vehicles` answers 401 without a login. The four addresses for n8n answer 401 without a key and with a wrong one.
 - [ ] "Manual questions" on n8n Cloud refuses a call without a token and with a wrong one.
 - [ ] The JavaScript of the live frontend contains the address of the API, but no `localhost` and no secret.
-- [ ] After at least 20 minutes without a request, a call with the same `Accept` header as n8n gets JSON and not a loading page. The time until the answer is written here.
+- [ ] After at least 20 minutes without a request, a login from the live frontend waits for the API and gets its normal answer. A call with the same `Accept` header as n8n gets a 503 at once. The times are written here.
+
+Measured on 2026-12-29 after 22 minutes without a request. All calls started in the same second.
+
+| Call | Answer | After |
+|---|---|---|
+| `POST /api/auth/login` with a made-up address, in a browser on the live frontend | 401, as JSON | 48 seconds |
+| The same login without a browser | 401, as JSON | 48 seconds |
+| `GET /api/health` with `Accept: */*` | 200, as JSON | 48 seconds |
+| `GET /api/health` with the `Accept` header of n8n | 503, Render's loading page | 3 seconds |
 
 ## README
 
