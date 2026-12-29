@@ -334,7 +334,4 @@ Checked on 2026-12-29:
 - If an HTTP Request node has no timeout, n8n sets it to 5 minutes. This is in its source code.
 - On n8n Cloud, runs of "Send email", which another workflow starts, don't count for the 1,000 runs. Runs by hand don't count either.
 
-Not tried yet, because it needs the live app:
-
-- creating the three resources in my workspace
-- how many runs n8n Cloud counts for one question
+Not known exactly: how many runs n8n Cloud counts for one question. After all checks on the live app, it had counted 16 runs.
