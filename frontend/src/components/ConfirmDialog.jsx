@@ -52,7 +52,7 @@ export default function ConfirmDialog({
       closedby={isDeleting ? 'none' : 'closerequest'}
       onCancel={(event) => isDeleting && event.preventDefault()}
       onClose={onClose}
-      className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-xl bg-white p-5 text-stone-900 backdrop:bg-stone-900/40"
+      className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-xl border border-line bg-white p-5 text-stone-900 backdrop:bg-stone-900/40"
     >
       <h2 id={`${id}-question`} className="text-heading font-bold wrap-anywhere">
         {question}

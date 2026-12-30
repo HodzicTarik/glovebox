@@ -112,7 +112,7 @@ export default function Form({
     <Layout title={band}>
       <form
         onSubmit={submit}
-        className="mx-auto max-w-xl rounded-xl bg-white px-4 pt-0.5 pb-4 lg:px-6 lg:pt-2.5 lg:pb-6"
+        className="mx-auto max-w-xl rounded-xl border border-line bg-white px-4 pt-0.5 pb-4 lg:px-6 lg:pt-2.5 lg:pb-6"
       >
         {children}
 

@@ -25,7 +25,7 @@ All paths without a folder in front are in `frontend/src/`.
 
 ## 2. Colors, buttons and links
 
-1. Change the four colors in `index.css`.
+1. Change the four colors in `index.css`, and add `canvas-light` for a card or a row on hover. It is mixed from `canvas` and white.
 2. Change `components/Button.jsx`: the links, the border of the second button, and red-800 for the delete button on hover.
 3. Add the border to every white area: `components/Section.jsx`, `components/Form.jsx`, `components/ConfirmDialog.jsx`, `App.jsx` and the cards in `pages/VehiclesPage.jsx`. The cards also get their hover.
 4. Change "Show" in `components/AuthForm.jsx`, and the browser's button in `pages/ManualFormPage.jsx`.

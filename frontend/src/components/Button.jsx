@@ -3,17 +3,21 @@ import { Link } from 'react-router'
 const BOX =
   'inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center rounded-lg px-4 text-sm font-semibold disabled:cursor-default disabled:bg-stone-500 disabled:text-white lg:min-h-10'
 
-const TEXT =
-  'tap-area inline-block shrink-0 cursor-pointer hover:underline focus-visible:underline'
+const SECOND = `${BOX} border border-caramel/40 bg-sand hover:bg-line disabled:border-stone-500`
+
+const LINK =
+  'cursor-pointer font-semibold text-caramel underline decoration-caramel/40 decoration-1 underline-offset-4 hover:text-espresso hover:decoration-espresso'
+
+const ALONE = 'tap-area inline-block shrink-0'
 
 const LOOKS = {
   main: `${BOX} bg-espresso text-white hover:bg-espresso/90`,
-  second: `${BOX} bg-sand text-stone-900 hover:bg-line`,
-  delete: `${BOX} bg-sand text-red-700 hover:bg-line`,
+  second: `${SECOND} text-stone-900`,
+  delete: `${SECOND} text-red-700 hover:text-red-800`,
   confirm: `${BOX} bg-red-700 text-white hover:bg-red-800`,
-  link: `${TEXT} font-medium text-caramel hover:text-espresso`,
-  deleteLink: `${TEXT} text-red-700 hover:text-red-800`,
-  linkInSentence: 'text-caramel underline hover:text-espresso',
+  link: `${LINK} ${ALONE}`,
+  deleteLink: `${ALONE} cursor-pointer text-red-700 hover:text-red-800 hover:underline focus-visible:underline`,
+  linkInSentence: LINK,
 }
 
 // Every button, and every link that isn't a whole card or the logo.

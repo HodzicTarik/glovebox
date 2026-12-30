@@ -13,7 +13,7 @@ export default function Section({ title, link, hint, children }) {
           <p className="mt-0.5 text-sm/5.25 text-pretty text-stone-600">{hint}</p>
         )}
       </div>
-      <div className="rounded-xl bg-white px-4 py-0.5 lg:px-6 lg:py-1.5">{children}</div>
+      <div className="rounded-xl border border-line bg-white px-4 py-0.5 lg:px-6 lg:py-1.5">{children}</div>
     </section>
   )
 }
