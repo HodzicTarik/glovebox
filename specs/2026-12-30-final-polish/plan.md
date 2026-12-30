@@ -57,9 +57,9 @@ All paths without a folder in front are in `frontend/src/`.
 
 ### Then I take my picture
 
-1. I start the app and n8n on my Mac and log in as the demo user.
-2. I add a manual to one of the demo cars and ask a question that has an answer.
-3. I save the picture as `docs/images/manual-answer.png`. It shows only the area "Manual", so there is no license plate.
+1. I start the app and n8n on my Mac and log in to my own local account.
+2. I ask a question that has an answer in the manual of my car.
+3. I save the picture as `docs/images/manual-answer.png`. It shows only the area "Manual", without a license plate, email or name.
 
 Group 5 starts when the picture is there.
 

@@ -65,8 +65,10 @@ Claude checks everything below and tells me what it couldn't check. Such a box s
 
 ### README and docs
 
-- [ ] The README has the eleven parts from `requirements.md` in this order, without emojis.
+- [ ] The README has the twelve parts from `requirements.md` in this order, without emojis.
 - [ ] Every sentence, command, table and link of the old README is in one of the four files, or it is listed here with the reason why not.
+  - The introduction: the features, the diagram and the table of the technologies replace it. That the API sleeps after 15 minutes is in `docs/hosting.md`.
+  - "These steps run the app on your own computer", and where the live app is described: the heading "Run it locally" and the links at the end say this.
 - [ ] Every link to a file, a heading or a picture works. Every link to another website opens.
 - [ ] The pictures show the new look, and no real license plate, email or name.
 - [ ] No file contains a key, a password, my email or the ID of my Render workspace.

@@ -27,7 +27,7 @@ These were decided before the spec:
 - All other links stay links, semibold and always underlined.
 - The new values of the four colors, and a contrast of at least 4.5 to 1 for all text
 - The order of the README, and that nothing in it gets lost
-- The pictures come only from the local demo user. I take the one of an answer from the manual myself, without a license plate.
+- The two pictures of the vehicle page come from the local demo user. I take the one of an answer from the manual myself, in my own local account. It shows only the area "Manual", without a license plate, email or name.
 - The four small things, all only in the frontend
 - One pull request. After the merge, I go through the live app with a new account.
 
@@ -156,19 +156,21 @@ Browsers draw their own arrow close to the edge and ignore the padding of the fi
 `README.md` has these parts, in this order:
 
 1. The name with one sentence
-2. The link to the live app. Below it, that the first page can take about a minute, and that this is a course project for users in Bosnia and Herzegovina.
-3. A badge that shows if CI passes on main
-4. The pictures
-5. A short list of features
-6. A Mermaid diagram of how the parts work together
-7. A table of the technologies
-8. Run it locally: what is needed, the setup and the start
-9. Run the tests
-10. Connect the MCP server
-11. Links to `docs/`, `specs/mission.md` and `specs/roadmap.md`
+2. The link to the live app, with a badge that shows if CI passes on main. Below it, that the first page can take about a minute, and that this is a course project for users in Bosnia and Herzegovina.
+3. The picture of the desktop, so the first screen already shows what the app is
+4. A short list of links to the parts below
+5. The picture of the phone and my picture, next to each other at the same height
+6. A short list of features
+7. A Mermaid diagram of how the parts work together
+8. A table of the technologies
+9. Run it locally: what is needed, the setup and the start
+10. Run the tests
+11. Connect the MCP server
+12. Links to `docs/`, `specs/mission.md` and `specs/roadmap.md`
 
 - It has plain sentences, no emojis and no advertising language.
-- The diagram shows the app, the API, the database, n8n, Gmail, Gemini, Claude Code with the MCP server, and GitHub Actions. It also shows that the MCP server uses the local database.
+- It has short paragraphs and clear headings, and tables only where they help.
+- The diagram is small and readable on GitHub, in light and in dark mode. It shows the app, the API, the database, n8n, Gmail, Gemini, Claude Code with the MCP server, and GitHub Actions. It also shows that the MCP server uses the local database.
 
 ### Where the old parts go
 
@@ -178,7 +180,7 @@ Browsers draw their own arrow close to the edge and ignore the padding of the fi
 | Trying the API in its docs, If a port is taken | `docs/local.md` |
 | Start n8n | `docs/n8n.md` |
 | Set up the emails, When emails are missing | `docs/n8n.md` |
-| Set up the questions about the manual, with its four parts below it | `docs/n8n.md` |
+| Set up the questions about the manual, with its three parts below it | `docs/n8n.md` |
 | Connect Claude Code | README |
 | Using it in every folder, another email, a moved folder, If it doesn't connect | `docs/local.md` |
 | Run the checks | README |
@@ -190,11 +192,11 @@ The moved parts keep their text, except for links and sentences such as "from th
 
 | File in `docs/images/` | Content | From |
 |---|---|---|
-| `vehicle-desktop.png` | The page of the demo Golf in a window 1280 px wide | Claude |
+| `vehicle-desktop.png` | The upper part of the page of the demo Golf, in a window 1280 px wide | Claude |
 | `vehicle-phone.png` | The same page at 375 px | Claude |
 | `manual-answer.png` | A question about the manual with its answer, page and excerpt | me |
 
-Claude takes its two from the demo user in `glovebox_test`. All pictures show the new look and no real license plate, email or name.
+Claude takes its two from the demo user in `glovebox_test`. Mine is from my own local account and shows only the area "Manual". All pictures show the new look and no real license plate, email or name.
 
 ## The last check
 
