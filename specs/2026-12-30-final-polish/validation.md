@@ -54,7 +54,7 @@ Claude checks everything below and tells me what it couldn't check. Such a box s
 
 ### Small things
 
-- [ ] The tab shows the icon, in `npm run dev` and in the build. It is readable at 16 px, on a light and on a dark tab.
+- [ ] The tab shows the icon, a wrench in `sand` (#EADFCD) on espresso (#3D2B1F), in `npm run dev` and in the build. It is readable at 16 px, on a light and on a dark tab.
 - [ ] With a last entry of 84,800 km, the sentence isn't there for 94,800 and appears for 94,801. It disappears when the number gets smaller.
 - [ ] It works on Enter mileage, Log a service and Edit service. A mileage with this sentence can be saved.
 - [ ] A vehicle without an entry never shows it.

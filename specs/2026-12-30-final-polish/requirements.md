@@ -35,7 +35,7 @@ These were open:
 
 | Question | Decision |
 |---|---|
-| What does the tab icon show? | A bold white G on a rounded espresso square |
+| What does the tab icon show? | A wrench in `sand` (#EADFCD) on a rounded espresso square (#3D2B1F), without a letter |
 | How is the README split? | Three files: `docs/local.md`, `docs/n8n.md` and `docs/hosting.md`. The README keeps every command for the setup, the start, the tests and the MCP server. |
 | When do I take the picture of an answer? | After the frontend is finished and before the commit of the README |
 | Does the real user try the new look again? | No, I check it myself. |
@@ -119,7 +119,7 @@ Two things follow from this:
 
 ### Icon
 
-`frontend/public/icon.svg` is a rounded square in espresso with a white G. The G is drawn as a shape and not written as text, so it looks the same on every computer. `frontend/index.html` gets one line for it. The folder `frontend/public/` is new, and Vite copies it into the build.
+`frontend/public/icon.svg` is a rounded square in espresso (#3D2B1F) with a wrench in `sand` (#EADFCD). It has no letter. `frontend/index.html` gets one line for it. The folder `frontend/public/` is new, and Vite copies it into the build.
 
 ### Mileage
 

@@ -47,7 +47,7 @@ All paths without a folder in front are in `frontend/src/`.
 
 ## 4. Small things
 
-1. Create `frontend/public/icon.svg`, and add it to `frontend/index.html`.
+1. Create `frontend/public/icon.svg`, a wrench in `sand` (#EADFCD) on espresso (#3D2B1F), and add it to `frontend/index.html`.
 2. Add the sentence about the mileage to `EntryFields` in `components/SharedFields.jsx`. `components/Field.jsx` can show it below the hint.
 3. Change `pages/ItemFormPage.jsx`: the required date and the two hints.
 4. Add the arrow for every select to `components/Field.jsx`.
