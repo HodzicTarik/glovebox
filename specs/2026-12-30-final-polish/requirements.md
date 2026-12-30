@@ -28,6 +28,7 @@ These were decided before the spec:
 - The new values of the four colors, and a contrast of at least 4.5 to 1 for all text
 - The order of the README, and that nothing in it gets lost
 - The two pictures of the vehicle page come from the local demo user. I take the one of an answer from the manual myself, in my own local account. It shows only the area "Manual", without a license plate, email or name.
+- I also take two pictures that show that the MCP server and the workflow really work. The course asks for this, and I have no presentation.
 - The four small things, all only in the frontend
 - One pull request. After the merge, I go through the live app with a new account.
 
@@ -161,11 +162,11 @@ Browsers draw their own arrow close to the edge and ignore the padding of the fi
 4. A short list of links to the parts below
 5. The picture of the phone and my picture, next to each other at the same height
 6. A short list of features
-7. A Mermaid diagram of how the parts work together
+7. A Mermaid diagram of how the parts work together, and below it my picture of the workflow in n8n
 8. A table of the technologies
 9. Run it locally: what is needed, the setup and the start
 10. Run the tests
-11. Connect the MCP server
+11. Connect the MCP server, with my picture of Claude Code
 12. Links to `docs/`, `specs/mission.md` and `specs/roadmap.md`
 
 - It has plain sentences, no emojis and no advertising language.
@@ -195,8 +196,10 @@ The moved parts keep their text, except for links and sentences such as "from th
 | `vehicle-desktop.png` | The upper part of the page of the demo Golf, in a window 1280 px wide | Claude |
 | `vehicle-phone.png` | The same page at 375 px | Claude |
 | `manual-answer.png` | A question about the manual with its answer, page and excerpt | me |
+| `mcp-claude-code.png` | Claude Code shows what is due and then saves a mileage, in two parts of one session | me |
+| `n8n-morning-reminders.png` | The run of "Morning reminders" in n8n Cloud on 30 December 2026 at 8:00, which started by itself and sent an email | me |
 
-Claude takes its two from the demo user in `glovebox_test`. Mine is from my own local account and shows only the area "Manual". All pictures show the new look and no real license plate, email or name.
+Claude takes its two from the demo user in `glovebox_test`. The first two of mine are from my own local account, and the third one is from n8n Cloud. The pictures of the app show the new look. No picture shows a real license plate, email or name.
 
 ## The last check
 

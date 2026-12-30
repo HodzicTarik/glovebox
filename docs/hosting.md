@@ -180,7 +180,7 @@ If you also use n8n in Docker, open "Morning reminders" and "Monthly mileage" th
 
 ## When the n8n trial ends
 
-The trial has 14 days and 1,000 runs. Runs that you start by hand don't count. After the trial, n8n deletes everything, and the live app sends no emails and answers no questions. Before that, choose a paid plan or set it up again:
+A new trial has 14 days and 1,000 runs. Runs that you start by hand don't count. n8n extended the trial of the live app to 26 January 2027. After the trial, n8n deletes everything, and the live app sends no emails and answers no questions. Before that, choose a paid plan or set it up again:
 
 1. Create a new account at n8n Cloud.
 2. Follow "Set up n8n Cloud" again. The outputs of Terraform stay the same.
@@ -200,7 +200,7 @@ The trial has 14 days and 1,000 runs. Runs that you start by hand don't count. A
 This is a course project, so nothing is built against these:
 
 - The free database expires 30 days after it was created, at the end of January 2027. All data is lost then.
-- The course ends on 21 January 2027. After that, n8n Cloud isn't renewed, so there are no more emails and answers.
+- The course ends on 21 January 2027, and the n8n trial of the live app on 26 January 2027. n8n Cloud isn't renewed after that, so there are no more emails and answers.
 - There is no limit for login attempts.
 - There is no limit for questions and uploads per user. One user can use up Gemini's limit for everyone.
 - The API receives a whole file before it checks the login and the size.

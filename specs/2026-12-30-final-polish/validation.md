@@ -69,8 +69,9 @@ Claude checks everything below and tells me what it couldn't check. Such a box s
 - [ ] Every sentence, command, table and link of the old README is in one of the four files, or it is listed here with the reason why not.
   - The introduction: the features, the diagram and the table of the technologies replace it. That the API sleeps after 15 minutes is in `docs/hosting.md`.
   - "These steps run the app on your own computer", and where the live app is described: the heading "Run it locally" and the links at the end say this.
+  - The end of the n8n trial in `docs/hosting.md` is corrected, because n8n extended the trial of the live app to 26 January 2027.
 - [ ] Every link to a file, a heading or a picture works. Every link to another website opens.
-- [ ] The pictures show the new look, and no real license plate, email or name.
+- [ ] The pictures of the app show the new look. No picture shows a real license plate, email or name.
 - [ ] No file contains a key, a password, my email or the ID of my Render workspace.
 
 ### Fresh clone
@@ -84,7 +85,7 @@ Claude checks everything below and tells me what it couldn't check. Such a box s
 After the push, checked by me on the pull request:
 
 - [ ] The jobs `backend` and `frontend` are green, and `deploy` is skipped.
-- [ ] On the page of the branch, the README shows the badge, the three pictures and the diagram.
+- [ ] On the page of the branch, the README shows the badge, the five pictures and the diagram.
 
 ## Not checked in this phase
 

@@ -83,8 +83,9 @@ Group 5 starts when the picture is there.
    - At the end, Claude deletes the clone and these two databases, and nothing else.
 2. Claude goes through its part of `validation.md`, reports the results and lists what it couldn't check. I go through my steps.
 3. Claude fixes what doesn't work. A fix that isn't in the spec needs my OK first.
-4. I push the branch, open the pull request and do the steps under "GitHub" in `validation.md`.
-5. When every check has passed, Claude ticks the boxes in `validation.md` and changes phase 10 to `[x]` in `specs/roadmap.md`.
+4. I add `mcp-claude-code.png` and `n8n-morning-reminders.png` to `docs/images/`. Claude puts them in the README and corrects the end of the n8n trial in `docs/hosting.md`. This is a commit of its own.
+5. I push the branch, open the pull request and do the steps under "GitHub" in `validation.md`.
+6. When every check has passed, Claude ticks the boxes in `validation.md` and changes phase 10 to `[x]` in `specs/roadmap.md`.
 
 **Commit:** the ticked checks and the roadmap. If something had to be fixed, that is a commit of its own before it.
 

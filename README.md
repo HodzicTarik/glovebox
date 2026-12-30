@@ -40,6 +40,10 @@ flowchart LR
 
 The frontend, the API and the database of the live app run on Render. n8n asks the API every morning who gets a reminder and sends the emails with Gmail. For a question about the manual, the API finds the right pages, and n8n lets Gemini write the answer.
 
+This run of "Morning reminders" in n8n Cloud started by itself on 30 December 2026 at 8:00 and sent an email:
+
+![The workflow "Morning reminders" in n8n. Its six steps, from "Every day at 8:00" to "Send email" and "Save as sent", all have a green check](docs/images/n8n-morning-reminders.png)
+
 The MCP server runs on your own computer. It only uses the local database and never the live app.
 
 | Part | Technologies |
@@ -212,6 +216,10 @@ Then start Claude Code in the same folder and enter `/mcp`. It should show `glov
 - Do I have to renew anything soon?
 - My Golf has 85,200 km now.
 - I changed the engine oil on the Golf yesterday at 85,100 km. It cost 95 euros.
+
+Here, Claude Code first shows what is due and then saves a mileage, in two parts of one session:
+
+![Claude Code with the MCP server. It lists an overdue insurance and a registration that is due soon, and then saves a mileage of 400,000 km](docs/images/mcp-claude-code.png)
 
 Claude Code asks for your permission before it saves a mileage or a service, also in auto mode. To correct or delete something, use the app.
 
