@@ -60,7 +60,7 @@ function UrgentItems({ items }) {
 
 function VehicleCard({ vehicle, items }) {
   return (
-    <li className="relative rounded-xl border border-line bg-white px-4 hover:bg-canvas-light py-4.5 lg:grid lg:grid-cols-2 lg:gap-10 lg:px-6 lg:py-5.5">
+    <li className="relative rounded-xl border border-line bg-white px-4 transition-colors hover:bg-canvas-light py-4.5 lg:grid lg:grid-cols-2 lg:gap-10 lg:px-6 lg:py-5.5">
       <div>
         <h2 className="text-xl font-bold wrap-anywhere">
           {/* The link covers the whole card. */}

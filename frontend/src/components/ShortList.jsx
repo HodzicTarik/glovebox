@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Button from './Button.jsx'
+import { INSET } from './Section.jsx'
 
 const SHORT_LENGTH = 5
 
@@ -11,11 +12,13 @@ export default function ShortList({ rows }) {
 
   return (
     <>
-      <ul className="divide-y divide-sand">{visibleRows}</ul>
+      <ul className="divide-y divide-line">{visibleRows}</ul>
       {visibleRows.length < rows.length && (
-        <Button look="second" onClick={() => setIsLong(true)} className="mb-4">
-          Show all {rows.length}
-        </Button>
+        <div className={`${INSET} border-t border-line`}>
+          <Button look="second" onClick={() => setIsLong(true)}>
+            Show all {rows.length}
+          </Button>
+        </div>
       )}
     </>
   )

@@ -48,6 +48,7 @@ Claude checks everything below and tells me what it couldn't check. Such a box s
 - [ ] With the Tab key, a row is one stop, and "Please enter it." is another one. Enter opens the page, and the focus is visible.
 - [ ] A screen reader gets one link per row, with the same name as before.
 - [ ] A row, its button and a card on My vehicles change on hover, up to both edges of the white area and not over its corners.
+- [ ] Every color that changes on hover takes 150 ms, on every page. A row and its button start and end at the same time, and nothing moves or changes its size.
 - [ ] In the row of a mileage entry, only "Delete" does something. It still asks first.
 - [ ] At 375 px and 1023 px, every link and button that stands alone has an area to tap that is at least 44 px high.
 

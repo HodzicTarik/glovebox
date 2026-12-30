@@ -3,7 +3,7 @@ import { getManual, prepareManual } from '../services/api.js'
 import AskBox from './AskBox.jsx'
 import Button from './Button.jsx'
 import ManualError from './ManualError.jsx'
-import Section from './Section.jsx'
+import Section, { INSET } from './Section.jsx'
 
 const SECONDS_BETWEEN_CHECKS = 10
 
@@ -92,7 +92,7 @@ export default function ManualSection({ vehicleId, loadedManual }) {
   return (
     <Section title="Manual" link={link}>
       {manual ? (
-        <div className="py-4">
+        <div className={INSET}>
           <h3 className="font-semibold wrap-anywhere">{manual.file_name}</h3>
           {manual.ready_page_count < manual.page_count && (
             <Progress
@@ -104,7 +104,7 @@ export default function ManualSection({ vehicleId, loadedManual }) {
           <AskBox vehicleId={vehicleId} onManualMissing={() => setManual(null)} />
         </div>
       ) : (
-        <p className="py-4 text-sm text-stone-600">
+        <p className={`${INSET} text-sm text-stone-600`}>
           No manual yet. Add it as a PDF and ask questions about your car.
         </p>
       )}

@@ -79,6 +79,13 @@ The look follows my two pictures of the vehicle page, on a desktop and on a phon
 
 In a row that is a link, the button changes as soon as the row is hovered.
 
+### Transition on hover
+
+- Everything that changes its color on hover does this with a short transition of 150 ms, only for the colors.
+- This applies to all buttons, links, rows and the cards on My vehicles, on every page. It also applies to the browser's button in the field for the PDF.
+- A row and its button change at the same time.
+- Nothing moves or changes its size.
+
 ### Rows
 
 - The rows of items and past services are links to their edit page. There is only one link in the code, which is the small button. It covers the whole row, as the name on a card of My vehicles already does. Its name for screen readers stays, for example "Set interval: Brake pads".
@@ -86,7 +93,7 @@ In a row that is a link, the button changes as soon as the row is hovered.
 - "Please enter it." is a link of its own and lies above the row.
 - The rows of mileage entries are not a link. Only their button can be used.
 - The lines between rows go from one edge of the white area to the other, in all three lists.
-- From `xl` on, the row of an item keeps its three parts. The right one is a little wider, so "Set interval" fits.
+- From `xl` on, the row of an item keeps its three parts. The right one is a little wider, so "Set expiry date" fits.
 - Below `xl`, the name, what is left, the bar and "Last done" or "Last price" stand below each other on the left. The status and the button stand on the right. Long lines wrap.
 - On a phone, a row that is a link can be tapped everywhere. "Delete" has an area to tap that is at least 44 px high.
 

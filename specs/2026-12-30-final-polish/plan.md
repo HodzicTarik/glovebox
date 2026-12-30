@@ -36,11 +36,12 @@ All paths without a folder in front are in `frontend/src/`.
 ## 3. Rows of the lists
 
 1. Add the three looks of the small button to `components/Button.jsx`, and remove the look `deleteLink`, which nothing uses anymore.
-2. Move the space on the left and right from `components/Section.jsx` into the rows, so a row reaches both edges. The texts of an empty list and the content of `components/ManualSection.jsx` get the same space.
+2. Move the space on the left and right from `components/Section.jsx` into the rows, so a row reaches both edges. The texts of an empty list and the content of `components/ManualSection.jsx` get the same space. The classes for it are in `INSET`, and the ones for a row that is a link in `LINK_ROW`.
 3. Change `components/ItemList.jsx`: the link over the whole row, the hover, and the new order below `xl`. "Please enter it." stays above it.
 4. Change `components/ServiceList.jsx` in the same way.
-5. Change `components/MileageList.jsx` and `components/ShortList.jsx`: the small button "Delete", and the lines between the rows.
-6. Run lint and build. Then compare both demo cars with my pictures, and click and tab through all rows.
+5. Change `components/MileageList.jsx` and `components/ShortList.jsx`: the small button "Delete", and the lines between the rows. "Show all" gets a line above it too.
+6. Add the transition on hover to `components/Button.jsx`, `components/Section.jsx`, `pages/VehiclesPage.jsx` and `pages/ManualFormPage.jsx`.
+7. Run lint and build. Then compare both demo cars with my pictures, and click and tab through all rows.
 
 **Commit:** the rows that open their edit page.
 
