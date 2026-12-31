@@ -100,6 +100,6 @@ The MCP server stays on my Mac with the local database, because the course grade
 
 ## Phase 10: Final polish
 
-- [ ] 10 Final polish
+- [x] 10 Final polish
 
-Done when: the README covers the live URL, local setup, tests and MCP connection; all checks are green; there are no known bugs.
+Done when: links, buttons and white areas are easy to see on every page; the README covers the live URL, local setup, tests and MCP connection; all checks are green; there are no known bugs.

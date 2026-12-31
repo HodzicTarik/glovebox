@@ -82,7 +82,7 @@ function StartPage({ status }) {
       {/* The margins of the section center it. If the window is too low, they
           are 0, so the page scrolls and nothing is cut off. */}
       <main className="flex flex-1 px-4 py-6">
-        <section className="m-auto w-full max-w-sm rounded-xl bg-white p-4 lg:p-6">
+        <section className="m-auto w-full max-w-sm rounded-xl border border-line bg-white p-4 lg:p-6">
           {status === 'loggedOut' ? (
             <LoggedOutRoutes />
           ) : (

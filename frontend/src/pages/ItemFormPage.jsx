@@ -44,7 +44,7 @@ function readFields(fields, kind) {
   return {
     name,
     kind,
-    expiry_date: fields.get('expiry_date') || null,
+    expiry_date: fields.get('expiry_date'),
     last_price: readPrice(fields.get('last_price')),
   }
 }
@@ -80,7 +80,7 @@ function KindFields({ kind, item }) {
         />
         <Field
           label="Interval in months"
-          hint="Both are optional. Whichever comes first counts."
+          hint="Fill in one or both. Whichever comes first counts."
           name="interval_months"
           defaultValue={item?.interval_months}
           inputMode="numeric"
@@ -101,10 +101,11 @@ function KindFields({ kind, item }) {
         defaultValue={item?.expiry_date}
         min={FIRST_DATE}
         max="9999-12-31"
+        required
       />
       <PriceField
         label="Last price in EUR"
-        hint="Both are optional."
+        hint="Optional"
         name="last_price"
         defaultValue={item?.last_price}
       />

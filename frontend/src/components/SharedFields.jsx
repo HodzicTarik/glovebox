@@ -1,12 +1,21 @@
 // Fields that several forms have, so their limits are only written once. The
 // titles are the hints that the browser shows for a wrong value.
-import { FIRST_DATE, formatLastEntry, getToday } from '../format.js'
+import { useState } from 'react'
+import { FIRST_DATE, formatKm, formatLastEntry, getToday } from '../format.js'
 import Field from './Field.jsx'
+
+// More than this above the last entry is probably a typo.
+const MAX_KM_ABOVE_LAST_ENTRY = 10_000
 
 // The date and the mileage of a mileage entry or a service.
 // - entry: the saved values, if there are any
 // - lastEntry: the field of the vehicle, null if there is none
 export function EntryFields({ entry, lastEntry, dateHint }) {
+  const [mileage, setMileage] = useState(entry?.mileage)
+  // Without a last entry or with something that isn't a number, this is false.
+  const isTooHigh =
+    Number(mileage) > lastEntry?.mileage + MAX_KM_ABOVE_LAST_ENTRY
+
   return (
     <>
       <Field
@@ -23,8 +32,14 @@ export function EntryFields({ entry, lastEntry, dateHint }) {
       <Field
         label="Mileage in km"
         hint={lastEntry ? formatLastEntry(lastEntry) : 'No mileage yet'}
+        warning={
+          isTooHigh
+            ? `This is more than ${formatKm(MAX_KM_ABOVE_LAST_ENTRY)} above the last entry. Please check it.`
+            : null
+        }
         name="mileage"
         defaultValue={entry?.mileage}
+        onChange={(event) => setMileage(event.target.value)}
         inputMode="numeric"
         autoComplete="off"
         pattern="\d{1,7}"

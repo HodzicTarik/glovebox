@@ -2,11 +2,14 @@
 
 /* All other colors and sizes come from Tailwind. */
 @theme {
-  --color-canvas: #f7f5f1;
+  --color-canvas: #efe9df;
   --color-espresso: #3d2b1f;
-  --color-caramel: #8a5a2b;
-  --color-sand: #f1ece4;
-  --color-line: #eae4db;
+  --color-caramel: #8a4a12;
+  --color-sand: #eadfcd;
+  --color-line: #d9ccb8;
+  /* #f7f4ef, for something white on hover. If it were any darker, the green of a
+     status would have a contrast of less than 4.5 to 1. */
+  --color-canvas-light: color-mix(in srgb, var(--color-canvas), white);
 
   /* 24, 18, 17 and 15 px */
   --text-title: 1.5rem;

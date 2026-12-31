@@ -22,7 +22,7 @@ const LANGUAGES = {
 }
 
 // The browser's button in the field looks like the second button of the app.
-const FILE_FIELD_STYLE = `${FIELD_STYLE} py-1.25 pl-1.25 text-sm file:mr-3 file:min-h-8 file:cursor-pointer file:rounded-lg file:bg-sand file:px-4 file:font-semibold hover:file:bg-line lg:py-1 lg:pl-1`
+const FILE_FIELD_STYLE = `${FIELD_STYLE} py-1.25 pl-1.25 text-sm file:mr-3 file:min-h-8 file:cursor-pointer file:rounded-lg file:border file:border-caramel/40 file:bg-sand file:px-4 file:font-semibold file:transition-colors hover:file:bg-line lg:py-1 lg:pl-1`
 
 async function loadForm(vehicleId) {
   const [vehicle, manual] = await Promise.all([

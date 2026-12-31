@@ -67,14 +67,15 @@ export default function AuthForm({
           aria-describedby={isNewPassword ? `${id}-hint` : undefined}
           className={`${FIELD_STYLE} pr-18`}
         />
-        <button
-          type="button"
+        {/* It is as high as the field, so it needs no bigger area to tap. */}
+        <Button
+          look="linkInSentence"
           onClick={() => setIsPasswordShown(!isPasswordShown)}
           aria-label={isPasswordShown ? 'Hide password' : 'Show password'}
-          className="absolute inset-y-0 right-0 w-16 cursor-pointer rounded-lg text-sm font-medium text-stone-700 hover:text-stone-900"
+          className="absolute inset-y-0 right-0 w-16 rounded-lg text-sm"
         >
           {isPasswordShown ? 'Hide' : 'Show'}
-        </button>
+        </Button>
       </div>
       {isNewPassword && (
         <p id={`${id}-hint`} className="mt-1.25 text-sm text-stone-600">

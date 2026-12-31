@@ -54,7 +54,7 @@ A merge to main runs the same checks again. If they pass, the job `deploy` asks 
 
 n8n workflows on n8n Cloud. For development, n8n runs in Docker on my Mac. The workflows for the emails call the API with their own key. Another one offers tools for the questions about the manual, which the app calls with a token.
 
-The credentials for the emails and the Gemini key stay inside n8n, and the exported workflows are committed without secrets. The exports have the local address of the API, and the README lists the nodes to change for the live app. n8n has no access to the database.
+The credentials for the emails and the Gemini key stay inside n8n, and the exported workflows are committed without secrets. The exports have the local address of the API, and `docs/hosting.md` lists the nodes to change for the live app. n8n has no access to the database.
 
 ## MCP server
 
@@ -120,5 +120,6 @@ Everything runs on Render's free plan in Frankfurt. Terraform creates it with th
 | `frontend/` | React app | 1b |
 | `n8n/` | Exported workflows | Phase 6 |
 | `infra/` | Terraform files | Phase 9 |
+| `docs/` | The long parts of the README, and its pictures | Phase 10 |
 
 The README is started in 1b with the steps to run everything locally, and completed in phase 10.
