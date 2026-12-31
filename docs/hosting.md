@@ -10,7 +10,7 @@
 | Part | Where it runs | Address |
 |---|---|---|
 | Frontend | Render, `glovebox-app` | https://glovebox-app.onrender.com |
-| API | Render, `glovebox-api` | https://glovebox-api-zd9u.onrender.com |
+| API | Render, `glovebox-api` | https://glovebox-api-zd9u.onrender.com/api/health |
 | Database | Render, `glovebox-db` | Only the API can reach it. |
 | Emails and questions about the manual | n8n Cloud | |
 
